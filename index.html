@@ -3,27 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Santuario Silvestre | Tamagotchi</title>
+<title>Santuario Silvestre | Edición Completa</title>
 <style>
   :root {
-    --bg-ui: rgba(255, 255, 255, 0.92);
-    --bg-card: #f8fafc;
-    --text-main: #1e293b;
-    --text-muted: #64748b;
+    --bg-ui: rgba(255, 255, 255, 0.94);
+    --bg-card: #f1f5f9;
+    --text-main: #0f172a;
+    --text-muted: #475569;
     --accent: #10b981;
-    --accent-hover: #059669;
     --danger: #ef4444;
     --warning: #f59e0b;
-    --border: rgba(148, 163, 184, 0.35);
-    --shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    --border: rgba(148, 163, 184, 0.4);
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
   }
   body.dark-mode {
-    --bg-ui: rgba(15, 23, 42, 0.92);
+    --bg-ui: rgba(15, 23, 42, 0.94);
     --bg-card: #1e293b;
-    --text-main: #f1f5f9;
+    --text-main: #f8fafc;
     --text-muted: #94a3b8;
-    --border: rgba(71, 85, 105, 0.45);
-    --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    --border: rgba(71, 85, 105, 0.5);
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
   }
   * {
     box-sizing: border-box;
@@ -46,22 +45,18 @@
     display: block;
     width: 100%;
     height: 100%;
-    cursor: grab;
-  }
-  #gameCanvas:active {
-    cursor: grabbing;
   }
 
-  /* Compact Top-Left HUD (Coins, Time, Temp, Bag) */
+  /* Compact Top-Left HUD */
   #hud-compact {
     position: fixed;
-    top: 8px;
-    left: 8px;
+    top: 6px;
+    left: 6px;
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
     z-index: 20;
-    max-width: calc(100% - 62px);
+    max-width: calc(100% - 58px);
     pointer-events: none;
   }
   .pill {
@@ -69,8 +64,8 @@
     border: 1px solid var(--border);
     backdrop-filter: blur(8px);
     padding: 3px 7px;
-    border-radius: 14px;
-    font-size: 11px;
+    border-radius: 12px;
+    font-size: 10.5px;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -80,11 +75,38 @@
     white-space: nowrap;
   }
 
-  /* Top-Right Mini Menu Trigger & Drawer */
+  /* Silent Urgent Alarm Banner (Level 3 Sickness) */
+  #urgent-alarm {
+    position: fixed;
+    top: 52px;
+    left: 6px;
+    right: 56px;
+    background: rgba(220, 38, 38, 0.94);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    z-index: 35;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.8);
+    animation: pulseAlarm 1s infinite alternate;
+  }
+  #urgent-alarm.active {
+    display: flex;
+  }
+  @keyframes pulseAlarm {
+    from { opacity: 0.78; transform: scale(0.99); }
+    to { opacity: 1; transform: scale(1.01); }
+  }
+
+  /* Top-Right Mini Menu */
   #mini-menu-btn {
     position: fixed;
-    top: 8px;
-    right: 8px;
+    top: 6px;
+    right: 6px;
     width: 42px;
     height: 42px;
     border-radius: 14px;
@@ -94,22 +116,18 @@
     font-size: 20px;
     font-weight: bold;
     box-shadow: var(--shadow);
-    z-index: 40;
+    z-index: 45;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.15s;
-  }
-  #mini-menu-btn:active {
-    transform: scale(0.92);
   }
   #mini-drawer {
     position: fixed;
-    top: 56px;
-    right: 8px;
-    width: min(290px, calc(100vw - 16px));
-    max-height: calc(100vh - 96px);
+    top: 54px;
+    right: 6px;
+    width: min(300px, calc(100vw - 12px));
+    max-height: calc(100vh - 88px);
     overflow-y: auto;
     background: var(--bg-ui);
     backdrop-filter: blur(12px);
@@ -117,28 +135,27 @@
     border-radius: 16px;
     padding: 10px;
     box-shadow: var(--shadow);
-    z-index: 39;
+    z-index: 44;
     display: none;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
   #mini-drawer.open {
     display: flex;
   }
-  .drawer-section-title {
+  .drawer-title {
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     color: var(--text-muted);
     font-weight: 800;
-    margin-top: 2px;
   }
-  .drawer-grid {
+  .grid-2 {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
+    gap: 5px;
   }
-  .drawer-grid-3 {
+  .grid-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 5px;
@@ -148,34 +165,30 @@
     color: var(--text-main);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 7px 6px;
-    font-size: 11px;
-    font-weight: 600;
+    padding: 6px 5px;
+    font-size: 10.5px;
+    font-weight: 700;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 1px;
     text-align: center;
-    transition: all 0.15s;
   }
   .btn-tool.active {
     background: var(--accent);
     color: #fff;
     border-color: var(--accent);
   }
-  .btn-tool:active {
-    transform: scale(0.96);
-  }
   .btn-row {
     background: var(--bg-card);
     color: var(--text-main);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 8px 10px;
-    font-size: 12px;
-    font-weight: 600;
+    padding: 7px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -187,20 +200,20 @@
     border-color: rgba(239, 68, 68, 0.35);
   }
 
-  /* Zoom Controls Bottom Right */
+  /* Zoom Controls */
   #zoom-controls {
     position: fixed;
-    bottom: 28px;
-    right: 8px;
+    bottom: 26px;
+    right: 6px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     z-index: 25;
   }
   .zoom-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
     background: var(--bg-ui);
     color: var(--text-main);
     border: 1px solid var(--border);
@@ -208,24 +221,18 @@
     font-weight: 800;
     box-shadow: var(--shadow);
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .zoom-btn:active {
-    transform: scale(0.9);
   }
 
   /* Active Tool Banner */
   #tool-banner {
     position: fixed;
-    bottom: 28px;
-    left: 8px;
-    right: 52px;
+    bottom: 26px;
+    left: 6px;
+    right: 48px;
     background: var(--bg-ui);
-    border: 1px solid var(--accent);
+    border: 1.5px solid var(--accent);
     border-radius: 12px;
-    padding: 6px 10px;
+    padding: 6px 9px;
     font-size: 11px;
     font-weight: 700;
     display: none;
@@ -233,7 +240,7 @@
     justify-content: space-between;
     gap: 6px;
     box-shadow: var(--shadow);
-    z-index: 25;
+    z-index: 26;
   }
   #tool-banner.visible {
     display: flex;
@@ -249,22 +256,22 @@
     cursor: pointer;
   }
 
-  /* Creature Inspector Card (Bottom Compact) */
+  /* Creature Card */
   #creature-card {
     position: fixed;
-    bottom: 28px;
-    left: 8px;
-    right: 52px;
+    bottom: 26px;
+    left: 6px;
+    right: 48px;
     background: var(--bg-ui);
     backdrop-filter: blur(10px);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 8px 10px;
+    padding: 7px 9px;
     box-shadow: var(--shadow);
-    z-index: 26;
+    z-index: 27;
     display: none;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
   }
   #creature-card.visible {
     display: flex;
@@ -273,14 +280,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
   }
   .cc-bars {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 4px;
-    font-size: 10px;
+    font-size: 9.5px;
   }
   .bar-box {
     background: var(--bg-card);
@@ -298,42 +305,42 @@
   .bar-fill {
     height: 100%;
     border-radius: 3px;
-    transition: width 0.2s;
   }
   .cc-actions {
-    display: flex;
-    gap: 5px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
   }
   .cc-btn {
-    flex: 1;
-    padding: 5px 4px;
-    border-radius: 8px;
+    padding: 5px 2px;
+    border-radius: 7px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
     cursor: pointer;
+    text-align: center;
   }
 
-  /* Toast Notification */
+  /* Toast */
   #toast {
     position: fixed;
     top: 54px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.92);
+    background: rgba(15, 23, 42, 0.94);
     color: #fff;
-    padding: 6px 12px;
-    border-radius: 20px;
+    padding: 5px 11px;
+    border-radius: 18px;
     font-size: 11px;
     font-weight: 600;
     z-index: 60;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.25s;
+    transition: opacity 0.2s;
     text-align: center;
-    max-width: 85vw;
+    max-width: 86vw;
   }
   #toast.show {
     opacity: 1;
@@ -343,7 +350,7 @@
   .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.82);
+    background: rgba(2, 6, 23, 0.84);
     backdrop-filter: blur(6px);
     z-index: 50;
     display: flex;
@@ -362,14 +369,14 @@
     max-width: 420px;
     max-height: 88vh;
     overflow-y: auto;
-    padding: 14px;
+    padding: 12px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
   .modal-title {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     display: flex;
     justify-content: space-between;
@@ -378,15 +385,15 @@
   .season-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
+    gap: 5px;
   }
   .season-btn {
-    padding: 8px;
+    padding: 7px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -398,7 +405,7 @@
   .species-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    gap: 5px;
     max-height: 44vh;
     overflow-y: auto;
     padding: 2px;
@@ -407,35 +414,35 @@
     background: var(--bg-card);
     border: 2px solid var(--border);
     border-radius: 10px;
-    padding: 6px 4px;
+    padding: 5px 3px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
+    gap: 2px;
     cursor: pointer;
     text-align: center;
   }
   .species-card.selected {
     border-color: var(--accent);
-    background: rgba(16, 185, 129, 0.14);
+    background: rgba(16, 185, 129, 0.16);
   }
   .species-card.locked {
-    opacity: 0.45;
+    opacity: 0.42;
     cursor: not-allowed;
   }
   .species-name {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
     line-height: 1.1;
   }
   .species-trait {
-    font-size: 9px;
+    font-size: 8.5px;
     color: var(--text-muted);
     line-height: 1.1;
   }
   .input-field {
     width: 100%;
-    padding: 9px 10px;
+    padding: 8px 10px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--bg-card);
@@ -448,7 +455,7 @@
     color: #fff;
     border: none;
     border-radius: 12px;
-    padding: 10px;
+    padding: 9px;
     font-size: 13px;
     font-weight: 800;
     cursor: pointer;
@@ -458,35 +465,30 @@
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 8px;
+    padding: 7px;
     font-size: 11px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 6px;
   }
 
-  /* Footer */
   footer {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 22px;
-    background: rgba(15, 23, 42, 0.85);
+    height: 20px;
+    background: rgba(15, 23, 42, 0.88);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 30;
-    font-size: 10px;
+    font-size: 9.5px;
   }
   footer a {
     color: #cbd5e1;
     text-decoration: none;
     font-weight: 600;
-  }
-  footer a:hover {
-    color: #34d399;
   }
 </style>
 </head>
@@ -497,40 +499,49 @@
 <!-- Compact Top-Left HUD -->
 <div id="hud-compact">
   <div class="pill">🪙 <span id="hud-coins">200</span></div>
-  <div class="pill" id="hud-time">☀️ Día 1 08:00</div>
+  <div class="pill" id="hud-time">☀️ D1 08:00</div>
   <div class="pill" id="hud-season">🌸 Primavera</div>
-  <div class="pill" id="hud-temp">🌡️ 22°C</div>
+  <div class="pill" id="hud-temp">🌡️ Ext:22° | Cab:22°</div>
   <div class="pill">🎒 <span id="hud-bag">0/10</span> (🍎<span id="hud-food">0</span> 💧<span id="hud-water">0</span>)</div>
+  <div class="pill" id="hud-door-pill">🚪 Puerta Abierta</div>
+</div>
+
+<!-- Silent Urgent Alarm Banner (Sickness Level 3) -->
+<div id="urgent-alarm">
+  <span id="urgent-alarm-text">🚨 EMERGENCIA MÉDICA NIVEL 3: Lleva a la criatura a una cama y dale medicina</span>
 </div>
 
 <!-- Top-Right Mini Menu -->
 <button id="mini-menu-btn" aria-label="Menú">☰</button>
 <div id="mini-drawer">
-  <div class="drawer-section-title">Construcción y Santuario</div>
-  <div class="drawer-grid">
-    <button class="btn-tool" data-tool="move_cabin">🏠 Mover Cabaña<small>Gratis</small></button>
-    <button class="btn-tool" data-tool="door_cycle">🚪 Rotar Puerta<small>4 lados</small></button>
-    <button class="btn-tool" data-tool="build_fence">🪵 Cerca Madera<small>5 🪙</small></button>
-    <button class="btn-tool" data-tool="build_bed">🛏️ Cama Extra<small>15 🪙</small></button>
+  <div class="drawer-title">Mover y Puerta (Gratis)</div>
+  <div class="grid-3">
+    <button class="btn-tool" data-tool="move_any">✋ Mover Todo<small>Gratis</small></button>
+    <button class="btn-tool" data-tool="toggle_door">🚪 Puerta<small id="drawer-door-state">Abierta</small></button>
+    <button class="btn-tool" data-tool="door_cycle">🔄 Rotar<small>4 lados</small></button>
+  </div>
+
+  <div class="drawer-title">Construir Estructuras</div>
+  <div class="grid-2">
+    <button class="btn-tool" data-tool="build_fence">🪵 Cerca Madera<small>5 🪙 (Conecta)</small></button>
+    <button class="btn-tool" data-tool="build_bed">🛏️ Cama (Dormir/Curar)<small>15 🪙</small></button>
     <button class="btn-tool" data-tool="build_food">🥣 Comedero (5)<small>20 🪙</small></button>
     <button class="btn-tool" data-tool="build_water">🪣 Bebedero (5)<small>20 🪙</small></button>
     <button class="btn-tool" data-tool="build_bath">🚽 Baño 2x2<small>25 🪙</small></button>
-    <button class="btn-tool" data-tool="bulldoze">🪓 Quitar Objeto<small>Reembolso 50%</small></button>
+    <button class="btn-tool" data-tool="bulldoze">🪓 Retirar Objeto<small>Reembolso 50%</small></button>
   </div>
 
-  <div class="drawer-section-title">Cuidado y Criaturas</div>
-  <div class="drawer-grid">
-    <button class="btn-row" id="btn-open-adopt" style="grid-column: span 2;">🐾 Adoptar / Colección (30) <span>➔</span></button>
-    <button class="btn-row" id="btn-open-cemetery" style="grid-column: span 2;">🪦 Cementerio (<span id="cemetery-count">0</span>) <span>➔</span></button>
-  </div>
+  <div class="drawer-title">Criaturas y Adopción</div>
+  <button class="btn-row" id="btn-open-adopt">🐾 Adoptar (<span id="adopt-slots-txt">1/1</span> cupos) <span>➔</span></button>
+  <button class="btn-row" id="btn-open-cemetery">🪦 Cementerio (<span id="cemetery-count">0</span>) <span>➔</span></button>
 
-  <div class="drawer-section-title">Ajustes y Partida</div>
-  <div class="drawer-grid-3">
+  <div class="drawer-title">Sistema</div>
+  <div class="grid-3">
     <button class="btn-tool" id="btn-theme">🌓 Tema</button>
-    <button class="btn-tool" id="btn-sound">🔊 Sonido</button>
-    <button class="btn-tool" id="btn-center">🎯 Centrar</button>
+    <button class="btn-tool" id="btn-sound">🔊 Audio</button>
+    <button class="btn-tool" id="btn-center">🎯 Cabaña</button>
   </div>
-  <div class="drawer-grid">
+  <div class="grid-2">
     <button class="btn-row" id="btn-save">💾 Guardar</button>
     <button class="btn-row danger" id="btn-reset">🔄 Reiniciar</button>
   </div>
@@ -538,17 +549,17 @@
 
 <!-- Zoom Controls -->
 <div id="zoom-controls">
-  <button class="zoom-btn" id="zoom-in" aria-label="Acercar">+</button>
-  <button class="zoom-btn" id="zoom-out" aria-label="Alejar">−</button>
+  <button class="zoom-btn" id="zoom-in">+</button>
+  <button class="zoom-btn" id="zoom-out">−</button>
 </div>
 
 <!-- Active Tool Banner -->
 <div id="tool-banner">
-  <span id="tool-banner-text">Toca el mapa para colocar</span>
+  <span id="tool-banner-text">Toca el mapa</span>
   <button id="cancel-tool-btn">Listo</button>
 </div>
 
-<!-- Selected Creature Card -->
+<!-- Selected Creature Inspector -->
 <div id="creature-card">
   <div class="cc-header">
     <span id="cc-name">Criatura</span>
@@ -561,12 +572,12 @@
     <div class="bar-box">⚡ <span id="cc-energy-txt">100%</span><div class="bar-track"><div id="cc-energy-bar" class="bar-fill" style="background:#a855f7;"></div></div></div>
     <div class="bar-box">🚽 <span id="cc-potty-txt">0%</span><div class="bar-track"><div id="cc-potty-bar" class="bar-fill" style="background:#10b981;"></div></div></div>
   </div>
-  <div style="font-size:10px; color:var(--text-muted);" id="cc-meta">Edad: 0d | Baño: Paso 1/2 | Gusto: Frutas</div>
+  <div style="font-size:9.5px; color:var(--text-muted);" id="cc-meta">Edad: 0d | Baño: 0/2 | Salud: Sana</div>
   <div class="cc-actions">
     <button class="cc-btn" id="cc-pet">✋ Acariciar</button>
-    <button class="cc-btn" id="cc-feed-hand">🍎 Dar Fruta</button>
-    <button class="cc-btn" id="cc-water-hand">💧 Dar Agua</button>
-    <button class="cc-btn" id="cc-guide-potty">🚽 Guiar Baño</button>
+    <button class="cc-btn" id="cc-feed-hand">🍎 Fruta</button>
+    <button class="cc-btn" id="cc-water-hand">💧 Agua</button>
+    <button class="cc-btn" id="cc-meds" style="border-color:#ef4444;color:#ef4444;">💊 Medicina</button>
   </div>
 </div>
 
@@ -580,7 +591,7 @@
       <button id="close-adopt-btn" class="hidden" style="background:none;border:none;color:var(--text-main);font-size:18px;cursor:pointer;">✕</button>
     </div>
     <div id="season-selector-wrap">
-      <div style="font-size:11px;font-weight:700;margin-bottom:4px;color:var(--text-muted);">Elige estación inicial (2 horas reales c/u):</div>
+      <div style="font-size:11px;font-weight:700;margin-bottom:4px;color:var(--text-muted);">Estación inicial (2 horas reales c/u):</div>
       <div class="season-grid">
         <button class="season-btn selected" data-season="0">🌸 Primavera (22°C)</button>
         <button class="season-btn" data-season="1">☀️ Verano (31°C)</button>
@@ -588,7 +599,9 @@
         <button class="season-btn" data-season="3">❄️ Invierno (4°C)</button>
       </div>
     </div>
-    <div style="font-size:11px;font-weight:700;color:var(--text-muted);">Elige tu criatura (<span id="unlocked-count">10</span>/30 desbloqueadas):</div>
+    <div style="font-size:10.5px;font-weight:700;color:var(--text-muted);" id="adopt-rules-hint">
+      Al inicio adoptas 1 criatura. Al cuidarla 1 día podrás adoptar 2 más, y +2 cada estación.
+    </div>
     <div class="species-grid" id="species-grid"></div>
     <input type="text" id="creature-name-input" class="input-field" placeholder="Nombre de tu criatura..." maxlength="16">
     <button class="primary-btn" id="confirm-start-btn">Comenzar Aventura</button>
@@ -613,7 +626,7 @@
 <script>
 (() => {
   // ==========================================
-  // AUDIO SYNTHESIZER (Web Audio API)
+  // WEB AUDIO FX
   // ==========================================
   const AudioFX = {
     ctx: null,
@@ -638,128 +651,127 @@
       if (type === 'tap') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
-        gain.gain.setValueAtTime(0.08, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+        gain.gain.setValueAtTime(0.07, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
         osc.start(now); osc.stop(now + 0.09);
       } else if (type === 'coin') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(880, now);
         osc.frequency.setValueAtTime(1174, now + 0.07);
-        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.setValueAtTime(0.09, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
         osc.start(now); osc.stop(now + 0.22);
       } else if (type === 'build') {
         osc.type = 'square';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(330, now + 0.12);
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-        osc.start(now); osc.stop(now + 0.13);
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.11);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now); osc.stop(now + 0.12);
       } else if (type === 'thunder') {
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(95, now);
-        osc.frequency.exponentialRampToValueAtTime(32, now + 0.65);
-        gain.gain.setValueAtTime(0.16, now);
+        osc.frequency.setValueAtTime(90, now);
+        osc.frequency.exponentialRampToValueAtTime(30, now + 0.65);
+        gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
         osc.start(now); osc.stop(now + 0.7);
-      } else if (type === 'alert') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.setValueAtTime(340, now + 0.15);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.start(now); osc.stop(now + 0.35);
       }
     }
   };
 
   // ==========================================
-  // 30 DISTINCT ANIMAL SPECIES CATALOG
+  // 30 DISTINCT ANIMAL SPECIES WITH UNIQUE BEHAVIORS & QUIRKS
   // ==========================================
   const SPECIES = [
-    { id: 0, name: 'Zorro Rojo', body: '#e65c2e', ear: '#2d1e18', belly: '#fff5eb', tail: 'bushy', ears: 'pointy', quirk: 'Juguetón', fav: 'Bayas' },
-    { id: 1, name: 'Conejo Nube', body: '#f8fafc', ear: '#f4a2b8', belly: '#ffffff', tail: 'puff', ears: 'long', quirk: 'Saltarín', fav: 'Manzanas' },
-    { id: 2, name: 'Oso Pardo', body: '#7c4a2d', ear: '#54301b', belly: '#b57c56', tail: 'round', ears: 'round', quirk: 'Dormilón', fav: 'Miel y Fruta' },
-    { id: 3, name: 'Mapache', body: '#64748b', ear: '#1e293b', belly: '#cbd5e1', tail: 'ringed', ears: 'pointy', quirk: 'Curioso', fav: 'Frutos' },
-    { id: 4, name: 'Ciervo Moteado', body: '#c87d4b', ear: '#8c522b', belly: '#fef3c7', tail: 'puff', ears: 'antler', quirk: 'Tímido', fav: 'Brotes' },
-    { id: 5, name: 'Erizo Púas', body: '#85583f', ear: '#d6a887', belly: '#f3d5bd', tail: 'none', ears: 'round', quirk: 'Cauteloso', fav: 'Moras' },
-    { id: 6, name: 'Ardilla Roja', body: '#c2410c', ear: '#9a3412', belly: '#fed7aa', tail: 'curl', ears: 'tuft', quirk: 'Veloz', fav: 'Nueces' },
-    { id: 7, name: 'Búho Real', body: '#78553a', ear: '#452c1a', belly: '#e7d5c5', tail: 'fan', ears: 'horns', quirk: 'Nocturno', fav: 'Semillas' },
-    { id: 8, name: 'Nutria Río', body: '#6b442a', ear: '#472c1a', belly: '#d6b49c', tail: 'long', ears: 'round', quirk: 'Nadadora', fav: 'Agua Fresca' },
-    { id: 9, name: 'Gato Montés', body: '#d97706', ear: '#78350f', belly: '#fef3c7', tail: 'long', ears: 'pointy', quirk: 'Independiente', fav: 'Fruta Dulce' },
-    { id: 10, name: 'Lobo Ártico', body: '#e2e8f0', ear: '#94a3b8', belly: '#ffffff', tail: 'bushy', ears: 'pointy', quirk: 'Valiente', fav: 'Manzanas' },
-    { id: 11, name: 'Panda Rojo', body: '#c23b22', ear: '#ffffff', belly: '#291d18', tail: 'ringed', ears: 'pointy', quirk: 'Ágil', fav: 'Bambú y Bayas' },
-    { id: 12, name: 'Tejón Miel', body: '#334155', ear: '#f8fafc', belly: '#0f172a', tail: 'short', ears: 'round', quirk: 'Tenaz', fav: 'Frutos' },
-    { id: 13, name: 'Lince Ibérico', body: '#b4693e', ear: '#1e293b', belly: '#f8fafc', tail: 'short', ears: 'tuft', quirk: 'Sigiloso', fav: 'Bayas' },
-    { id: 14, name: 'Castor', body: '#6e3f24', ear: '#4a2815', belly: '#a87454', tail: 'flat', ears: 'round', quirk: 'Constructor', fav: 'Corteza' },
-    { id: 15, name: 'Capibara', body: '#9c6b43', ear: '#5c3c22', belly: '#c4966c', tail: 'none', ears: 'round', quirk: 'Sereno', fav: 'Naranjas' },
-    { id: 16, name: 'Zorrillo', body: '#1e293b', ear: '#ffffff', belly: '#f8fafc', tail: 'bushy', ears: 'round', quirk: 'Elegante', fav: 'Moras' },
-    { id: 17, name: 'Comadreja', body: '#b87333', ear: '#8a5220', belly: '#fffbeb', tail: 'long', ears: 'round', quirk: 'Inquieta', fav: 'Frutos' },
-    { id: 18, name: 'Koala', body: '#94a3b8', ear: '#cbd5e1', belly: '#f1f5f9', tail: 'none', ears: 'fluffy', quirk: 'Tranquilo', fav: 'Hojas' },
-    { id: 19, name: 'Suricata', body: '#d4a373', ear: '#3d2c1e', belly: '#faedcd', tail: 'long', ears: 'round', quirk: 'Vigilante', fav: 'Semillas' },
-    { id: 20, name: 'Fénix Polluelo', body: '#f97316', ear: '#facc15', belly: '#fef08a', tail: 'fan', ears: 'crest', quirk: 'Cálido', fav: 'Fruta Solar' },
-    { id: 21, name: 'Dragón Musgo', body: '#15803d', ear: '#86efac', belly: '#dcfce7', tail: 'long', ears: 'horns', quirk: 'Sabio', fav: 'Manzanas' },
-    { id: 22, name: 'Tanuki', body: '#855e42', ear: '#2e1f14', belly: '#d9bfa9', tail: 'bushy', ears: 'round', quirk: 'Alegre', fav: 'Bayas' },
-    { id: 23, name: 'Ajolote', body: '#f472b6', ear: '#ec4899', belly: '#fbcfe8', tail: 'fin', ears: 'gills', quirk: 'Tierno', fav: 'Agua Pura' },
-    { id: 24, name: 'Chinchilla', body: '#9ca3af', ear: '#f9a8d4', belly: '#f3f4f6', tail: 'bushy', ears: 'round', quirk: 'Suave', fav: 'Pasas' },
-    { id: 25, name: 'Hurón', body: '#e7d8c9', ear: '#7f5539', belly: '#fff8f0', tail: 'long', ears: 'round', quirk: 'Travieso', fav: 'Frutos' },
-    { id: 26, name: 'Puercoespín', body: '#5c4738', ear: '#a68a64', belly: '#cbbba0', tail: 'short', ears: 'round', quirk: 'Pacífico', fav: 'Manzanas' },
-    { id: 27, name: 'Jabalí Bebé', body: '#6b4c35', ear: '#3b281a', belly: '#9e7b5e', tail: 'curl', ears: 'pointy', quirk: 'Glotón', fav: 'Bellotas' },
-    { id: 28, name: 'Lemur', body: '#cbd5e1', ear: '#334155', belly: '#ffffff', tail: 'ringed', ears: 'round', quirk: 'Acróbata', fav: 'Plátanos' },
-    { id: 29, name: 'Ciervo Albino', body: '#f8fafc', ear: '#e2e8f0', belly: '#ffffff', tail: 'puff', ears: 'antler', quirk: 'Místico', fav: 'Fruto Estelar' }
+    { id: 0, name: 'Zorro Rojo', body: '#ea580c', ear: '#1e1b18', belly: '#fff7ed', tail: 'bushy', ears: 'pointy', speed: 78, quirk: 'Corre en zig-zag y juega', fav: 'Bayas' },
+    { id: 1, name: 'Conejo Nube', body: '#f8fafc', ear: '#f472b6', belly: '#ffffff', tail: 'puff', ears: 'long', speed: 82, quirk: 'Da saltitos al caminar', fav: 'Manzanas' },
+    { id: 2, name: 'Oso Pardo', body: '#78350f', ear: '#451a03', belly: '#b45309', tail: 'round', ears: 'round', speed: 54, quirk: 'Camina lento y busca siestas', fav: 'Miel y Fruta' },
+    { id: 3, name: 'Mapache', body: '#64748b', ear: '#0f172a', belly: '#e2e8f0', tail: 'ringed', ears: 'pointy', speed: 70, quirk: 'Curiosea cerca de comederos', fav: 'Frutos' },
+    { id: 4, name: 'Ciervo Moteado', body: '#d97706', ear: '#92400e', belly: '#fef3c7', tail: 'puff', ears: 'antler', speed: 80, quirk: 'Elegante y asustadizo', fav: 'Brotes' },
+    { id: 5, name: 'Erizo Púas', body: '#713f12', ear: '#d6a887', belly: '#fef3c7', tail: 'none', ears: 'round', speed: 50, quirk: 'Se detiene a olfatear', fav: 'Moras' },
+    { id: 6, name: 'Ardilla Roja', body: '#c2410c', ear: '#7c2d12', belly: '#ffedd5', tail: 'curl', ears: 'tuft', speed: 86, quirk: 'Hiperactiva, siempre trota', fav: 'Nueces' },
+    { id: 7, name: 'Búho Real', body: '#78553a', ear: '#3e2723', belly: '#efebe9', tail: 'fan', ears: 'horns', speed: 64, quirk: 'Activo al anochecer', fav: 'Semillas' },
+    { id: 8, name: 'Nutria Río', body: '#6d4c41', ear: '#3e2723', belly: '#d7ccc8', tail: 'long', ears: 'round', speed: 74, quirk: 'Adora rondar el pozo', fav: 'Agua Fresca' },
+    { id: 9, name: 'Gato Montés', body: '#d97706', ear: '#78350f', belly: '#fef3c7', tail: 'long', ears: 'pointy', speed: 76, quirk: 'Independiente y ágil', fav: 'Fruta Dulce' },
+    { id: 10, name: 'Lobo Ártico', body: '#f1f5f9', ear: '#94a3b8', belly: '#ffffff', tail: 'bushy', ears: 'pointy', speed: 78, quirk: 'Patrulla el perímetro', fav: 'Manzanas' },
+    { id: 11, name: 'Panda Rojo', body: '#b91c1c', ear: '#ffffff', belly: '#1c1917', tail: 'ringed', ears: 'pointy', speed: 68, quirk: 'Juguetón y acrobático', fav: 'Bambú y Bayas' },
+    { id: 12, name: 'Tejón Miel', body: '#334155', ear: '#f8fafc', belly: '#0f172a', tail: 'short', ears: 'round', speed: 65, quirk: 'Valiente y terco', fav: 'Frutos' },
+    { id: 13, name: 'Lince Ibérico', body: '#b45309', ear: '#1e293b', belly: '#f8fafc', tail: 'short', ears: 'tuft', speed: 80, quirk: 'Acecha mariposas', fav: 'Bayas' },
+    { id: 14, name: 'Castor', body: '#5d4037', ear: '#3e2723', belly: '#a1887f', tail: 'flat', ears: 'round', speed: 58, quirk: 'Inspecciona las cercas', fav: 'Corteza' },
+    { id: 15, name: 'Capibara', body: '#8d6e63', ear: '#4e342e', belly: '#bcaaa4', tail: 'none', ears: 'round', speed: 52, quirk: 'Muy sociable, busca amigos', fav: 'Naranjas' },
+    { id: 16, name: 'Zorrillo', body: '#1e293b', ear: '#ffffff', belly: '#f8fafc', tail: 'bushy', ears: 'round', speed: 64, quirk: 'Camina con porte', fav: 'Moras' },
+    { id: 17, name: 'Comadreja', body: '#b87333', ear: '#78350f', belly: '#fffbeb', tail: 'long', ears: 'round', speed: 84, quirk: 'Muy inquieta', fav: 'Frutos' },
+    { id: 18, name: 'Koala', body: '#94a3b8', ear: '#cbd5e1', belly: '#f1f5f9', tail: 'none', ears: 'fluffy', speed: 48, quirk: 'Tranquilo y abrazable', fav: 'Hojas' },
+    { id: 19, name: 'Suricata', body: '#d4a373', ear: '#3d2c1e', belly: '#faedcd', tail: 'long', ears: 'round', speed: 75, quirk: 'Vigila el horizonte', fav: 'Semillas' },
+    { id: 20, name: 'Fénix Polluelo', body: '#f97316', ear: '#facc15', belly: '#fef08a', tail: 'fan', ears: 'crest', speed: 76, quirk: 'Resiste el frío mejor', fav: 'Fruta Solar' },
+    { id: 21, name: 'Dragón Musgo', body: '#15803d', ear: '#86efac', belly: '#dcfce7', tail: 'long', ears: 'horns', speed: 62, quirk: 'Sereno y sabio', fav: 'Manzanas' },
+    { id: 22, name: 'Tanuki', body: '#795548', ear: '#3e2723', belly: '#d7ccc8', tail: 'bushy', ears: 'round', speed: 68, quirk: 'Alegre y glotón', fav: 'Bayas' },
+    { id: 23, name: 'Ajolote', body: '#f472b6', ear: '#db2777', belly: '#fbcfe8', tail: 'fin', ears: 'gills', speed: 60, quirk: 'Adora los días lluviosos', fav: 'Agua Pura' },
+    { id: 24, name: 'Chinchilla', body: '#9ca3af', ear: '#f9a8d4', belly: '#f3f4f6', tail: 'bushy', ears: 'round', speed: 82, quirk: 'Rebota al correr', fav: 'Pasas' },
+    { id: 25, name: 'Hurón', body: '#e7d8c9', ear: '#7f5539', belly: '#fff8f0', tail: 'long', ears: 'round', speed: 80, quirk: 'Travieso y juguetón', fav: 'Frutos' },
+    { id: 26, name: 'Puercoespín', body: '#5c4738', ear: '#a68a64', belly: '#cbbba0', tail: 'short', ears: 'round', speed: 52, quirk: 'Pacífico y pausado', fav: 'Manzanas' },
+    { id: 27, name: 'Jabalí Bebé', body: '#6b4c35', ear: '#3b281a', belly: '#9e7b5e', tail: 'curl', ears: 'pointy', speed: 72, quirk: 'Corre en línea recta', fav: 'Bellotas' },
+    { id: 28, name: 'Lemur', body: '#cbd5e1', ear: '#334155', belly: '#ffffff', tail: 'ringed', ears: 'round', speed: 79, quirk: 'Saltos acrobáticos', fav: 'Plátanos' },
+    { id: 29, name: 'Ciervo Albino', body: '#ffffff', ear: '#cbd5e1', belly: '#f8fafc', tail: 'puff', ears: 'antler', speed: 82, quirk: 'Místico y veloz', fav: 'Fruto Estelar' }
   ];
 
   // ==========================================
-  // GRID & WORLD CONFIGURATION
+  // WORLD CONSTANTS & GAME STATE
   // ==========================================
-  const GRID_COLS = 36;
-  const GRID_ROWS = 36;
-  const TILE_SIZE = 44; // World logical pixels per cell
-  const SEASON_DURATION_SEC = 7200; // 2 hours per season
-  const DAY_DURATION_SEC = 300; // 5 real minutes = 24 in-game hours
+  const GRID_COLS = 40;
+  const GRID_ROWS = 40;
+  const TILE_SIZE = 44;
+  const SEASON_DURATION_SEC = 7200; // 2 hours real time per season
+  const DAY_DURATION_SEC = 300; // 5 real minutes = 24h in-game
 
-  // Game State
   let state = {
     started: false,
-    coins: 200, // Requirement 5: Start with 200 coins
+    coins: 200, // 200 coins to buy lots of 5-coin wooden fences
     day: 1,
-    timeOfDay: 8 / 24, // 0..1 (8:00 AM)
-    seasonIndex: 0, // 0 Spring, 1 Summer, 2 Autumn, 3 Winter
+    timeOfDay: 8 / 24,
+    seasonIndex: 0,
     seasonElapsed: 0,
-    weather: 'clear', // clear, rain, storm
+    midSeasonSpawned: false,
+    weather: 'clear',
     lightningAlpha: 0,
     bagFood: 0,
     bagWater: 0,
-    unlockedSpecies: 10,
+    unlockedSpecies: 12,
+    seasonsCompleted: 0,
+    day1BonusUnlocked: false,
     lastNightPaidDay: 0,
-    lastWaveDay: 0,
+    lastRaiderDay: 0,
     cabin: {
-      gx: 15,
-      gy: 15,
+      gx: 17,
+      gy: 17,
       w: 4,
       h: 3,
-      doorSide: 'south' // south, north, east, west
+      doorSide: 'south',
+      doorOpen: true // Closed door regulates cabin temperature!
     },
-    well: { gx: 12, gy: 16 },
+    well: { gx: 14, gy: 18 },
     structures: [], // { id, type: 'fence'|'bed'|'food'|'water'|'bath', gx, gy, w, h, amount }
-    trees: [], // { gx, gy, type: 'pine'|'oak'|'berry', fruit: 0..3, regenTimer }
-    bushes: [], // { gx, gy, berry: boolean, regenTimer }
+    poops: [], // { id, creatureId, x, y, inBath: boolean }
+    trees: [],
+    bushes: [],
     creatures: [],
     cemetery: [],
-    wolves: []
+    predators: [] // { id, kind: 'midseason_alpha'|'raider_thief'|'night_wolf', x, y, hp, maxHp, coinsReward, stealsSupply, timer }
   };
 
-  // Camera & Viewport
+  // Camera
   const cam = {
-    x: (17 * TILE_SIZE),
-    y: (17 * TILE_SIZE),
+    x: 19 * TILE_SIZE,
+    y: 19 * TILE_SIZE,
     zoom: 1.0,
-    minZoom: 0.55,
+    minZoom: 0.5,
     maxZoom: 2.2
   };
 
-  let activeTool = null; // 'move_cabin', 'build_fence', 'build_bed', 'build_food', 'build_water', 'build_bath', 'bulldoze'
+  let activeTool = null; // 'move_any', 'build_fence', 'build_bed', 'build_food', 'build_water', 'build_bath', 'bulldoze'
+  let movingTarget = null; // { kind: 'cabin'|'well'|'structure', id }
+  let draggingEntity = null; // { kind: 'creature'|'poop', id }
   let selectedCreatureId = null;
   let selectedStartSpecies = 0;
   let selectedStartSeason = 0;
@@ -768,19 +780,30 @@
   const ctx = canvas.getContext('2d');
 
   // ==========================================
-  // INITIAL WORLD GENERATION
+  // ADOPTION SLOT LOGIC
+  // Initial: 1 creature. After 1 day caring for it: +2 slots (total 3).
+  // Each season completed: +2 more slots (so after 2 seasons, can adopt +4 more).
+  // ==========================================
+  function getMaxAdoptionSlots() {
+    let slots = 1;
+    if (state.day1BonusUnlocked) slots += 2;
+    slots += state.seasonsCompleted * 2;
+    return Math.min(30, slots);
+  }
+
+  // ==========================================
+  // WORLD GENERATION
   // ==========================================
   function generateNature() {
     state.trees = [];
     state.bushes = [];
     const occupied = new Set();
-    // Reserve central clearing around cabin & well
-    for (let x = 10; x <= 22; x++) {
-      for (let y = 10; y <= 22; y++) {
+    for (let x = 12; x <= 25; x++) {
+      for (let y = 12; y <= 25; y++) {
         occupied.add(`${x},${y}`);
       }
     }
-    for (let i = 0; i < 55; i++) {
+    for (let i = 0; i < 65; i++) {
       const gx = 2 + Math.floor(Math.random() * (GRID_COLS - 4));
       const gy = 2 + Math.floor(Math.random() * (GRID_ROWS - 4));
       const key = `${gx},${gy}`;
@@ -788,53 +811,44 @@
         occupied.add(key);
         const types = ['oak', 'pine', 'berry'];
         const t = types[i % 3];
-        state.trees.push({
-          gx, gy,
-          type: t,
-          fruit: t === 'berry' ? 3 : 0,
-          regenTimer: 0
-        });
+        state.trees.push({ gx, gy, type: t, fruit: t === 'berry' ? 3 : 0, regenTimer: 0 });
       }
     }
-    for (let i = 0; i < 45; i++) {
+    for (let i = 0; i < 50; i++) {
       const gx = 2 + Math.floor(Math.random() * (GRID_COLS - 4));
       const gy = 2 + Math.floor(Math.random() * (GRID_ROWS - 4));
       const key = `${gx},${gy}`;
       if (!occupied.has(key)) {
         occupied.add(key);
-        state.bushes.push({
-          gx, gy,
-          berry: Math.random() > 0.35,
-          regenTimer: 0
-        });
+        state.bushes.push({ gx, gy, berry: Math.random() > 0.35, regenTimer: 0 });
       }
     }
   }
 
   function initDefaultStructures() {
     state.structures = [
-      { id: 1, type: 'bed', gx: 15, gy: 15, w: 1, h: 1, amount: 0 },
-      { id: 2, type: 'food', gx: 14, gy: 18, w: 1, h: 1, amount: 3 },
-      { id: 3, type: 'water', gx: 19, gy: 18, w: 1, h: 1, amount: 3 }
+      { id: 1, type: 'bed', gx: 17, gy: 17, w: 1, h: 1, amount: 0 },
+      { id: 2, type: 'food', gx: 16, gy: 21, w: 1, h: 1, amount: 4 },
+      { id: 3, type: 'water', gx: 21, gy: 21, w: 1, h: 1, amount: 4 }
     ];
   }
 
   // ==========================================
-  // COLLISION MAP & A* PATHFINDING (Req 7)
+  // CABIN, TEMPERATURE & FENCE ENCLOSURE LOGIC
   // ==========================================
   function getCabinDoorTile() {
     const c = state.cabin;
-    if (state.cabin.doorSide === 'south') return { gx: c.gx + 1, gy: c.gy + c.h };
-    if (state.cabin.doorSide === 'north') return { gx: c.gx + 1, gy: c.gy - 1 };
-    if (state.cabin.doorSide === 'west') return { gx: c.gx - 1, gy: c.gy + 1 };
+    if (c.doorSide === 'south') return { gx: c.gx + 1, gy: c.gy + c.h };
+    if (c.doorSide === 'north') return { gx: c.gx + 1, gy: c.gy - 1 };
+    if (c.doorSide === 'west') return { gx: c.gx - 1, gy: c.gy + 1 };
     return { gx: c.gx + c.w, gy: c.gy + 1 };
   }
 
   function getCabinInnerDoorTile() {
     const c = state.cabin;
-    if (state.cabin.doorSide === 'south') return { gx: c.gx + 1, gy: c.gy + c.h - 1 };
-    if (state.cabin.doorSide === 'north') return { gx: c.gx + 1, gy: c.gy };
-    if (state.cabin.doorSide === 'west') return { gx: c.gx, gy: c.gy + 1 };
+    if (c.doorSide === 'south') return { gx: c.gx + 1, gy: c.gy + c.h - 1 };
+    if (c.doorSide === 'north') return { gx: c.gx + 1, gy: c.gy };
+    if (c.doorSide === 'west') return { gx: c.gx, gy: c.gy + 1 };
     return { gx: c.gx + c.w - 1, gy: c.gy + 1 };
   }
 
@@ -843,15 +857,80 @@
     return gx >= c.gx && gx < c.gx + c.w && gy >= c.gy && gy < c.gy + c.h;
   }
 
-  function isTileWalkable(gx, gy, allowCabinTransition = true) {
+  function getExteriorTemp() {
+    const baseTemps = [22, 31, 16, 4];
+    let t = baseTemps[state.seasonIndex];
+    const isNight = state.timeOfDay < 0.22 || state.timeOfDay > 0.82;
+    if (isNight) t -= 5;
+    if (state.weather === 'rain') t -= 3;
+    if (state.weather === 'storm') t -= 5;
+    return t;
+  }
+
+  // Cabin temperature becomes comfortable (21°C) when the door is closed!
+  function getCabinTemp() {
+    const ext = getExteriorTemp();
+    if (!state.cabin.doorOpen) {
+      return 21; // Insulated & climate-controlled when door is closed
+    }
+    return Math.round((ext + 21) / 2); // Partially drafts when door is open
+  }
+
+  // Flood-fill check from map border (0,0) to determine if a tile is enclosed by connected wooden fences
+  let safeZoneGrid = new Set();
+  function recomputeFenceSafeZones() {
+    const blocked = new Set();
+    for (const s of state.structures) {
+      if (s.type === 'fence') {
+        blocked.add(`${s.gx},${s.gy}`);
+      }
+    }
+    // Cabin walls also act as solid barrier when door is closed
+    for (let x = state.cabin.gx; x < state.cabin.gx + state.cabin.w; x++) {
+      for (let y = state.cabin.gy; y < state.cabin.gy + state.cabin.h; y++) {
+        blocked.add(`${x},${y}`);
+      }
+    }
+
+    const exteriorReachable = new Set();
+    const queue = [[0, 0]];
+    exteriorReachable.add('0,0');
+    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+    while (queue.length > 0) {
+      const [cx, cy] = queue.shift();
+      for (const [dx, dy] of dirs) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= GRID_COLS || ny >= GRID_ROWS) continue;
+        const key = `${nx},${ny}`;
+        if (!exteriorReachable.has(key) && !blocked.has(key)) {
+          exteriorReachable.add(key);
+          queue.push([nx, ny]);
+        }
+      }
+    }
+
+    safeZoneGrid.clear();
+    for (let x = 0; x < GRID_COLS; x++) {
+      for (let y = 0; y < GRID_ROWS; y++) {
+        const key = `${x},${y}`;
+        if (!exteriorReachable.has(key) && !blocked.has(key)) {
+          safeZoneGrid.add(key);
+        }
+      }
+    }
+  }
+
+  // ==========================================
+  // A* PATHFINDING
+  // ==========================================
+  function isTileWalkable(gx, gy) {
     if (gx < 0 || gy < 0 || gx >= GRID_COLS || gy >= GRID_ROWS) return false;
-    // Well blocks direct center
     if (gx === state.well.gx && gy === state.well.gy) return false;
-    // Trees block movement
     for (const t of state.trees) {
       if (t.gx === gx && t.gy === gy) return false;
     }
-    // Structures: fences block; food/water containers block center unless standing adjacent; bath 2x2 is walkable!
     for (const s of state.structures) {
       if (gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h) {
         if (s.type === 'fence' || s.type === 'food' || s.type === 'water') return false;
@@ -865,41 +944,31 @@
     const aIn = isCellInsideCabin(ax, ay);
     const bIn = isCellInsideCabin(bx, by);
     if (aIn === bIn) return true;
-    // Crossing cabin wall: ONLY allowed through door threshold
+    if (!state.cabin.doorOpen) return false; // Closed door blocks passage
     const outDoor = getCabinDoorTile();
     const inDoor = getCabinInnerDoorTile();
-    if ((ax === outDoor.gx && ay === outDoor.gy && bx === inDoor.gx && by === inDoor.gy) ||
-        (ax === inDoor.gx && ay === inDoor.gy && bx === outDoor.gx && by === outDoor.gy)) {
-      return true;
-    }
-    return false;
+    return (ax === outDoor.gx && ay === outDoor.gy && bx === inDoor.gx && by === inDoor.gy) ||
+           (ax === inDoor.gx && ay === inDoor.gy && bx === outDoor.gx && by === outDoor.gy);
   }
 
-  // A* Pathfinding on Grid so creatures navigate around fences, trees, walls, and doors without getting stuck
-  function findPath(startGx, startGy, goalGx, goalGy, maxNodes = 650) {
+  function findPath(startGx, startGy, goalGx, goalGy, maxNodes = 700) {
     startGx = Math.max(0, Math.min(GRID_COLS - 1, Math.round(startGx)));
     startGy = Math.max(0, Math.min(GRID_ROWS - 1, Math.round(startGy)));
     goalGx = Math.max(0, Math.min(GRID_COLS - 1, Math.round(goalGx)));
     goalGy = Math.max(0, Math.min(GRID_ROWS - 1, Math.round(goalGy)));
 
-    // If goal tile is unwalkable (e.g., feeder or tree), pick nearest walkable neighbor
     if (!isTileWalkable(goalGx, goalGy)) {
       const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]];
-      let best = null;
-      let bestDist = Infinity;
+      let best = null, bestDist = Infinity;
       for (const [dx, dy] of dirs) {
         const nx = goalGx + dx, ny = goalGy + dy;
         if (isTileWalkable(nx, ny)) {
           const d = Math.hypot(nx - startGx, ny - startGy);
-          if (d < bestDist) {
-            bestDist = d;
-            best = { gx: nx, gy: ny };
-          }
+          if (d < bestDist) { bestDist = d; best = { gx: nx, gy: ny }; }
         }
       }
       if (!best) return [];
-      goalGx = best.gx;
-      goalGy = best.gy;
+      goalGx = best.gx; goalGy = best.gy;
     }
 
     if (startGx === goalGx && startGy === goalGy) return [];
@@ -947,7 +1016,7 @@
   }
 
   // ==========================================
-  // CREATURE ENTITY & SMART AI (Req 7)
+  // CREATURES: BED SLEEPING, 3-LEVEL SICKNESS, POTTY TRAINING (2x)
   // ==========================================
   function createCreature(speciesId, name) {
     const door = getCabinDoorTile();
@@ -960,12 +1029,14 @@
       hunger: 85,
       thirst: 85,
       energy: 95,
-      potty: 15,
-      pottyStage: 1, // 1 = learning, 2 = trained
+      potty: 20,
+      pottyLessons: 0, // 0, 1, or 2 (trained at 2)
+      sicknessLevel: 0, // 0 = healthy, 1 = mild, 2 = moderate, 3 = critical (silent alarm)
+      sicknessProgress: 0,
       health: 100,
       ageDays: 0,
-      alive: true,
-      state: 'idle', // idle, moving, eating, drinking, sleeping, potty, fleeing
+      assignedBedId: null,
+      state: 'idle', // idle, moving, sleeping, playing, sick_bed
       path: [],
       targetAction: null,
       targetObjId: null,
@@ -992,53 +1063,109 @@
     return false;
   }
 
+  function isCreatureOnBed(c) {
+    const gx = Math.floor(c.x / TILE_SIZE);
+    const gy = Math.floor(c.y / TILE_SIZE);
+    return state.structures.find(s => s.type === 'bed' && s.gx === gx && s.gy === gy);
+  }
+
   function updateCreatures(dt) {
-    const temp = getCurrentTemperature();
+    const extTemp = getExteriorTemp();
+    const cabTemp = getCabinTemp();
     const isNight = state.timeOfDay < 0.22 || state.timeOfDay > 0.82;
     const isStorm = state.weather === 'storm';
 
+    let anyLevel3Sick = false;
+
+    // Release bed claims if creature is no longer sleeping or sick on it
+    const occupiedBedIds = new Set();
+    for (const c of state.creatures) {
+      if ((c.state === 'sleeping' || c.state === 'sick_bed') && c.assignedBedId) {
+        occupiedBedIds.add(c.assignedBedId);
+      } else {
+        c.assignedBedId = null;
+      }
+    }
+
     for (let i = state.creatures.length - 1; i >= 0; i--) {
       const c = state.creatures[i];
-      c.bobPhase += dt * 6;
+      if (draggingEntity && draggingEntity.kind === 'creature' && draggingEntity.id === c.id) continue;
+
+      const sp = SPECIES[c.speciesId];
+      c.bobPhase += dt * (sp.speed / 11);
       c.ageDays += dt / DAY_DURATION_SEC;
 
-      // Stat decay
-      c.hunger = Math.max(0, c.hunger - dt * 0.42);
-      c.thirst = Math.max(0, c.thirst - dt * 0.55);
-      c.potty = Math.min(100, c.potty + dt * 0.48);
+      // Unlock +2 adoption slots after caring for first creature for 1 full day
+      if (!state.day1BonusUnlocked && c.ageDays >= 1.0) {
+        state.day1BonusUnlocked = true;
+        showToast('🎉 ¡Cuidaste 1 día a tu criatura! Ya puedes adoptar 2 más');
+      }
 
+      // Needs decay
+      c.hunger = Math.max(0, c.hunger - dt * 0.38);
+      c.thirst = Math.max(0, c.thirst - dt * 0.48);
+      c.potty = Math.min(100, c.potty + dt * 0.45);
+
+      const gx = Math.floor(c.x / TILE_SIZE);
+      const gy = Math.floor(c.y / TILE_SIZE);
+      const insideCabin = isCellInsideCabin(gx, gy);
+      const localTemp = insideCabin ? cabTemp : extTemp;
+
+      // Requirement 1: Creatures ONLY sleep if they reach an available bed!
       if (c.state === 'sleeping') {
-        c.energy = Math.min(100, c.energy + dt * 3.2);
-        if (c.energy >= 98 && !isNight && !isStorm) {
+        const bedHere = isCreatureOnBed(c);
+        if (!bedHere) {
           c.state = 'idle';
+        } else {
+          c.energy = Math.min(100, c.energy + dt * 3.5);
+          if (c.energy >= 98 && !isNight && !isStorm && c.sicknessLevel === 0) {
+            c.state = 'idle';
+            c.assignedBedId = null;
+          }
         }
       } else {
-        c.energy = Math.max(0, c.energy - dt * 0.35);
+        c.energy = Math.max(0, c.energy - dt * 0.32);
       }
 
-      // Thermal comfort check
-      const insideCabin = isCellInsideCabin(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
-      if ((temp < 8 || temp > 33 || isStorm) && !insideCabin) {
-        c.health = Math.max(0, c.health - dt * 0.45);
-      } else if (c.hunger > 20 && c.thirst > 20) {
-        c.health = Math.min(100, c.health + dt * 0.3);
+      // Sickness progression (3 levels) due to cold/heat exposure, dirty ground, or low needs
+      const uncomfortableTemp = (localTemp < 9 || localTemp > 32);
+      const nearPoop = state.poops.some(p => !p.inBath && Math.hypot(p.x - c.x, p.y - c.y) < 90);
+      if (uncomfortableTemp || nearPoop || c.hunger < 10 || c.thirst < 10) {
+        c.sicknessProgress += dt * (uncomfortableTemp ? 1.4 : 0.9);
+        if (c.sicknessProgress >= 28 && c.sicknessLevel < 3) {
+          c.sicknessLevel++;
+          c.sicknessProgress = 0;
+          if (c.sicknessLevel < 3) {
+            showToast(`🤒 ${c.name} subió a enfermedad Nivel ${c.sicknessLevel}/3`);
+          }
+        }
       }
 
-      // Starvation / Dehydration health drain
+      if (c.sicknessLevel === 3) {
+        anyLevel3Sick = true;
+        c.health = Math.max(0, c.health - dt * 0.85);
+      } else if (c.sicknessLevel > 0) {
+        c.health = Math.max(0, c.health - dt * 0.25 * c.sicknessLevel);
+      } else if (c.hunger > 25 && c.thirst > 25 && !uncomfortableTemp) {
+        c.health = Math.min(100, c.health + dt * 0.35);
+      }
+
       if (c.hunger <= 0 || c.thirst <= 0) {
-        c.health = Math.max(0, c.health - dt * 1.1);
+        c.health = Math.max(0, c.health - dt * 1.0);
       }
 
-      // Death check -> Cemetery
+      // Death -> Cemetery
       if (c.health <= 0) {
         let cause = 'Causas naturales';
-        if (c.hunger <= 0) cause = 'Inanición';
+        if (c.sicknessLevel >= 3) cause = 'Enfermedad Nivel 3 sin tratar';
+        else if (c.hunger <= 0) cause = 'Inanición';
         else if (c.thirst <= 0) cause = 'Deshidratación';
-        else if (temp < 8) cause = 'Hipotermia invernal';
-        else if (temp > 33) cause = 'Golpe de calor';
+        else if (localTemp < 9) cause = 'Hipotermia';
+        else if (localTemp > 32) cause = 'Golpe de calor';
+
         state.cemetery.push({
           name: c.name,
-          speciesName: SPECIES[c.speciesId].name,
+          speciesName: sp.name,
           ageDays: Math.floor(c.ageDays),
           cause
         });
@@ -1052,69 +1179,83 @@
         continue;
       }
 
-      // Smart AI Decision Tree when idle
-      if (c.state === 'idle' || (c.state === 'moving' && c.path.length === 0)) {
-        c.state = 'idle';
+      // Autonomous AI Behavior
+      if (c.state === 'idle' || c.state === 'playing' || (c.state === 'moving' && c.path.length === 0)) {
+        if (c.state === 'moving') c.state = 'idle';
         let decided = false;
 
-        // 1. Seek shelter in cabin if night, storm, extreme cold/heat, or low energy
-        if ((isNight || isStorm || temp < 9 || temp > 32 || c.energy < 28) && !insideCabin) {
-          const beds = state.structures.filter(s => s.type === 'bed');
-          const targetBed = beds[i % Math.max(1, beds.length)];
-          const destGx = targetBed ? targetBed.gx : state.cabin.gx + 1;
-          const destGy = targetBed ? targetBed.gy : state.cabin.gy + 1;
-          decided = assignCreatureGoal(c, destGx, destGy, 'sleep');
-        } else if (c.energy < 28 && insideCabin) {
-          c.state = 'sleeping';
-          decided = true;
+        // 1. Seek bed if tired, night, storm, or extreme temperature (ONLY sleeps if a free bed exists!)
+        if ((isNight || isStorm || uncomfortableTemp || c.energy < 26) && c.sicknessLevel === 0) {
+          const freeBed = state.structures.find(s => s.type === 'bed' && !occupiedBedIds.has(s.id));
+          if (freeBed) {
+            if (gx === freeBed.gx && gy === freeBed.gy) {
+              c.state = 'sleeping';
+              c.assignedBedId = freeBed.id;
+              occupiedBedIds.add(freeBed.id);
+              decided = true;
+            } else if (state.cabin.doorOpen || insideCabin) {
+              decided = assignCreatureGoal(c, freeBed.gx, freeBed.gy, 'sleep', freeBed.id);
+            }
+          } else if (!insideCabin && state.cabin.doorOpen) {
+            // If no bed is free, still shelter inside cabin without sleeping
+            decided = assignCreatureGoal(c, state.cabin.gx + 1, state.cabin.gy + 1, 'wander');
+          }
         }
 
-        // 2. Drink if thirsty
+        // 2. Thirst
         if (!decided && c.thirst < 55) {
-          const troughs = state.structures.filter(s => s.type === 'water' && s.amount > 0);
-          if (troughs.length > 0) {
-            const t = troughs[0];
-            decided = assignCreatureGoal(c, t.gx, t.gy, 'drink', t.id);
-          }
+          const w = state.structures.find(s => s.type === 'water' && s.amount > 0);
+          if (w) decided = assignCreatureGoal(c, w.gx, w.gy, 'drink', w.id);
         }
 
-        // 3. Eat if hungry
+        // 3. Hunger
         if (!decided && c.hunger < 55) {
-          const feeders = state.structures.filter(s => s.type === 'food' && s.amount > 0);
-          if (feeders.length > 0) {
-            const f = feeders[0];
-            decided = assignCreatureGoal(c, f.gx, f.gy, 'eat', f.id);
-          }
+          const f = state.structures.find(s => s.type === 'food' && s.amount > 0);
+          if (f) decided = assignCreatureGoal(c, f.gx, f.gy, 'eat', f.id);
         }
 
-        // 4. Potty 2x2 zone if potty >= 70
-        if (!decided && c.potty >= 70) {
-          const baths = state.structures.filter(s => s.type === 'bath');
-          if (baths.length > 0 && (c.pottyStage === 2 || Math.random() < 0.55)) {
-            const b = baths[0];
-            const bx = b.gx + Math.floor(Math.random() * 2);
-            const by = b.gy + Math.floor(Math.random() * 2);
-            decided = assignCreatureGoal(c, bx, by, 'potty', b.id);
-          } else if (c.potty >= 95) {
-            // Accident outside if untrained or no bath
+        // 4. Potty logic: Initially poops anywhere! Only uses 2x2 bath after 2 lessons!
+        if (!decided && c.potty >= 78) {
+          const bath = state.structures.find(s => s.type === 'bath');
+          if (c.pottyLessons >= 2 && bath) {
+            const bx = bath.gx + Math.floor(Math.random() * 2);
+            const by = bath.gy + Math.floor(Math.random() * 2);
+            decided = assignCreatureGoal(c, bx, by, 'potty_bath', bath.id);
+          } else if (c.potty >= 92) {
+            // Poops wherever it currently stands!
             c.potty = 0;
-            showToast(`💩 ${c.name} hizo fuera del baño (entrenamiento paso ${c.pottyStage}/2)`);
+            state.poops.push({
+              id: Date.now() + Math.random(),
+              creatureId: c.id,
+              x: c.x,
+              y: c.y + 8,
+              inBath: false
+            });
+            showToast(`💩 ${c.name} hizo popó en el suelo. Arrástrala al baño 2x2 y lleva a ${c.name} a verla.`);
           }
         }
 
-        // 5. Gentle autonomous exploration
-        if (!decided && Math.random() < 0.03) {
-          const curGx = Math.floor(c.x / TILE_SIZE);
-          const curGy = Math.floor(c.y / TILE_SIZE);
-          const rx = curGx + Math.floor(Math.random() * 7) - 3;
-          const ry = curGy + Math.floor(Math.random() * 7) - 3;
+        // 5. Play with another creature on the open map!
+        if (!decided && state.creatures.length > 1 && Math.random() < 0.025) {
+          const buddy = state.creatures.find(other => other.id !== c.id && other.state !== 'sleeping');
+          if (buddy) {
+            const bgx = Math.floor(buddy.x / TILE_SIZE);
+            const bgy = Math.floor(buddy.y / TILE_SIZE);
+            decided = assignCreatureGoal(c, bgx, bgy, 'play');
+          }
+        }
+
+        // 6. Run & explore freely around the wide map
+        if (!decided && Math.random() < 0.04) {
+          const rx = gx + Math.floor(Math.random() * 11) - 5;
+          const ry = gy + Math.floor(Math.random() * 11) - 5;
           if (isTileWalkable(rx, ry)) {
             assignCreatureGoal(c, rx, ry, 'wander');
           }
         }
       }
 
-      // Execute Movement along A* Path with Anti-Stuck Detection
+      // Movement execution along A* Path
       if (c.state === 'moving' && c.path.length > 0) {
         const nextNode = c.path[0];
         const targetPx = (nextNode.gx + 0.5) * TILE_SIZE;
@@ -1124,24 +1265,23 @@
         const dist = Math.hypot(dx, dy);
 
         if (Math.abs(dx) > 1) c.facing = dx >= 0 ? 1 : -1;
+        const moveSpeed = c.sicknessLevel > 0 ? sp.speed * 0.55 : sp.speed;
 
-        const speed = 68; // px per sec
-        if (dist <= speed * dt + 2) {
+        if (dist <= moveSpeed * dt + 2) {
           c.x = targetPx;
           c.y = targetPy;
           c.path.shift();
           c.stuckTimer = 0;
           if (c.path.length === 0) {
-            completeCreatureAction(c);
+            completeCreatureAction(c, occupiedBedIds);
           }
         } else {
-          c.x += (dx / dist) * speed * dt;
-          c.y += (dy / dist) * speed * dt;
+          c.x += (dx / dist) * moveSpeed * dt;
+          c.y += (dy / dist) * moveSpeed * dt;
 
-          // Anti-stuck check: if creature hasn't displaced meaningfully in 1.2s, recalculate A*
           if (Math.hypot(c.x - c.lastX, c.y - c.lastY) < 0.3) {
             c.stuckTimer += dt;
-            if (c.stuckTimer > 1.2) {
+            if (c.stuckTimer > 1.1) {
               c.path = [];
               c.state = 'idle';
               c.stuckTimer = 0;
@@ -1154,11 +1294,30 @@
         }
       }
     }
+
+    // Silent Urgent Alarm Banner toggle for Level 3 Sickness
+    const alarmEl = document.getElementById('urgent-alarm');
+    if (anyLevel3Sick) {
+      const sickOne = state.creatures.find(c => c.sicknessLevel === 3);
+      document.getElementById('urgent-alarm-text').textContent =
+        `🚨 URGENCIA NIVEL 3: Arrastra a ${sickOne.name} a una cama y dale 💊 Medicina`;
+      alarmEl.classList.add('active');
+    } else {
+      alarmEl.classList.remove('active');
+    }
   }
 
-  function completeCreatureAction(c) {
+  function completeCreatureAction(c, occupiedBedIds) {
     if (c.targetAction === 'sleep') {
-      c.state = 'sleeping';
+      const bed = state.structures.find(s => s.id === c.targetObjId);
+      // Only sleep if bed is still free!
+      if (bed && !occupiedBedIds.has(bed.id)) {
+        c.state = 'sleeping';
+        c.assignedBedId = bed.id;
+        occupiedBedIds.add(bed.id);
+      } else {
+        c.state = 'idle';
+      }
     } else if (c.targetAction === 'eat') {
       const f = state.structures.find(s => s.id === c.targetObjId);
       if (f && f.amount > 0) {
@@ -1175,14 +1334,13 @@
         AudioFX.play('tap');
       }
       c.state = 'idle';
-    } else if (c.targetAction === 'potty') {
+    } else if (c.targetAction === 'potty_bath') {
       c.potty = 0;
-      if (c.pottyStage === 1) {
-        c.pottyStage = 2;
-        showToast(`🎓 ¡${c.name} avanzó al Paso 2/2 del baño!`);
-      }
       AudioFX.play('coin');
       c.state = 'idle';
+    } else if (c.targetAction === 'play') {
+      c.state = 'playing';
+      setTimeout(() => { if (c.state === 'playing') c.state = 'idle'; }, 2000);
     } else {
       c.state = 'idle';
     }
@@ -1190,149 +1348,196 @@
   }
 
   // ==========================================
-  // PREDATOR WOLVES & NIGHT ECONOMY
+  // PREDATORS:
+  // 1) Mid-season Alpha Predators (8 clicks HP, drops 3 coins each)
+  // 2) Supply Raiders / Thieves (3 clicks HP, drops 0 coins, steals food/water from containers!)
   // ==========================================
-  function updateEnvironmentAndWolves(dt) {
-    const prevDay = state.day;
+  function spawnPredatorGroup(kind, count) {
+    for (let i = 0; i < count; i++) {
+      const edge = Math.floor(Math.random() * 4);
+      let gx = 1, gy = 1;
+      if (edge === 0) { gx = 2 + Math.floor(Math.random() * (GRID_COLS - 4)); gy = 1; }
+      if (edge === 1) { gx = 2 + Math.floor(Math.random() * (GRID_COLS - 4)); gy = GRID_ROWS - 2; }
+      if (edge === 2) { gx = 1; gy = 2 + Math.floor(Math.random() * (GRID_ROWS - 4)); }
+      if (edge === 3) { gx = GRID_COLS - 2; gy = 2 + Math.floor(Math.random() * (GRID_ROWS - 4)); }
+
+      if (kind === 'midseason_alpha') {
+        state.predators.push({
+          id: Date.now() + Math.random(),
+          kind: 'midseason_alpha',
+          x: gx * TILE_SIZE + 22,
+          y: gy * TILE_SIZE + 22,
+          hp: 8,
+          maxHp: 8,
+          coinsReward: 3,
+          stealsSupply: false,
+          timer: 75
+        });
+      } else {
+        state.predators.push({
+          id: Date.now() + Math.random(),
+          kind: 'raider_thief',
+          x: gx * TILE_SIZE + 22,
+          y: gy * TILE_SIZE + 22,
+          hp: 3,
+          maxHp: 3,
+          coinsReward: 0,
+          stealsSupply: true,
+          timer: 65
+        });
+      }
+    }
+  }
+
+  function updateEnvironmentAndPredators(dt) {
     state.timeOfDay += dt / DAY_DURATION_SEC;
     if (state.timeOfDay >= 1) {
       state.timeOfDay -= 1;
       state.day++;
-      // Unlock more species every 3 days
       if (state.day % 3 === 0 && state.unlockedSpecies < 30) {
-        state.unlockedSpecies = Math.min(30, state.unlockedSpecies + 5);
-        showToast(`🎉 ¡5 nuevas especies desbloqueadas!`);
+        state.unlockedSpecies = Math.min(30, state.unlockedSpecies + 4);
+        showToast('🎉 ¡Nuevas especies desbloqueadas!');
       }
     }
 
-    // Nightly coin reward (1 coin per living creature)
+    // Nightly coin reward (+1 coin per creature)
     const isNight = state.timeOfDay > 0.84;
     if (isNight && state.lastNightPaidDay < state.day && state.creatures.length > 0) {
       state.lastNightPaidDay = state.day;
-      const earned = state.creatures.length;
-      state.coins += earned;
+      state.coins += state.creatures.length;
       AudioFX.play('coin');
-      showToast(`🌙 Bono nocturno: +${earned} 🪙`);
+      showToast(`🌙 Bono nocturno: +${state.creatures.length} 🪙`);
     }
 
-    // Wolf wave spawn at night every 2 days
-    if (isNight && state.day >= 2 && state.day % 2 === 0 && state.lastWaveDay < state.day && state.creatures.length > 0) {
-      state.lastWaveDay = state.day;
-      const count = Math.min(4, 1 + Math.floor(state.day / 3));
-      for (let w = 0; w < count; w++) {
-        const edge = Math.floor(Math.random() * 4);
-        let wx = 1, wy = 1;
-        if (edge === 0) { wx = Math.random() * GRID_COLS; wy = 1; }
-        if (edge === 1) { wx = Math.random() * GRID_COLS; wy = GRID_ROWS - 2; }
-        if (edge === 2) { wx = 1; wy = Math.random() * GRID_ROWS; }
-        if (edge === 3) { wx = GRID_COLS - 2; wy = Math.random() * GRID_ROWS; }
-        state.wolves.push({
-          id: Date.now() + w,
-          x: wx * TILE_SIZE,
-          y: wy * TILE_SIZE,
-          hp: 3,
-          timer: 45
-        });
-      }
-      AudioFX.play('alert');
-      showToast(`🐺 ¡Alerta! ${count} lobo(s) merodean. ¡Tócalos para ahuyentarlos!`);
+    // Spawn Supply Raiders (3 clicks HP, 0 coins, steal food/water from containers)
+    if (state.day >= 1 && Math.floor(state.timeOfDay * 24) === 15 && state.lastRaiderDay < state.day) {
+      state.lastRaiderDay = state.day;
+      spawnPredatorGroup('raider_thief', 2);
+      showToast('🦝 ¡Depredadores saqueadores buscan comerse la comida y agua!');
     }
 
-    // Update wolves
-    for (let i = state.wolves.length - 1; i >= 0; i--) {
-      const wolf = state.wolves[i];
-      wolf.timer -= dt;
-      if (wolf.timer <= 0 || wolf.hp <= 0) {
-        if (wolf.hp <= 0) {
-          state.coins += 3;
-          AudioFX.play('coin');
-          showToast('🐺 Lobo ahuyentado (+3 🪙)');
-        }
-        state.wolves.splice(i, 1);
-        continue;
-      }
-      // Move toward nearest outdoor creature, blocked by fences & cabin
-      let target = null;
-      let minD = Infinity;
-      for (const c of state.creatures) {
-        const inCab = isCellInsideCabin(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
-        if (!inCab) {
-          const d = Math.hypot(c.x - wolf.x, c.y - wolf.y);
-          if (d < minD) { minD = d; target = c; }
-        }
-      }
-      if (target) {
-        const dx = target.x - wolf.x;
-        const dy = target.y - wolf.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 14) {
-          const nx = wolf.x + (dx / dist) * 48 * dt;
-          const ny = wolf.y + (dy / dist) * 48 * dt;
-          const ngx = Math.floor(nx / TILE_SIZE);
-          const ngy = Math.floor(ny / TILE_SIZE);
-          // Fences block wolves!
-          const hitFence = state.structures.some(s => s.type === 'fence' && s.gx === ngx && s.gy === ngy);
-          if (!hitFence && !isCellInsideCabin(ngx, ngy)) {
-            wolf.x = nx;
-            wolf.y = ny;
-          }
-        } else {
-          target.health = Math.max(0, target.health - dt * 12);
-        }
-      }
-    }
-
-    // Season progression (2 hours = 7200s)
+    // Season progression (2 hours = 7200s) & Mid-Season Alpha Predators (8 clicks HP, 3 coins each)
     state.seasonElapsed += dt;
+    if (!state.midSeasonSpawned && state.seasonElapsed >= SEASON_DURATION_SEC * 0.5) {
+      state.midSeasonSpawned = true;
+      spawnPredatorGroup('midseason_alpha', 2);
+      showToast('🐺 ¡Mitad de estación! Depredadores Alfa llegaron (8 toques, sueltan 3 🪙 c/u)');
+    }
     if (state.seasonElapsed >= SEASON_DURATION_SEC) {
       state.seasonElapsed = 0;
+      state.midSeasonSpawned = false;
       state.seasonIndex = (state.seasonIndex + 1) % 4;
-      if (state.unlockedSpecies < 30) {
-        state.unlockedSpecies = Math.min(30, state.unlockedSpecies + 5);
-      }
-      showToast(`🌎 Nueva estación: ${['Primavera','Verano','Otoño','Invierno'][state.seasonIndex]}`);
+      state.seasonsCompleted++;
+      showToast(`🌎 ¡Nueva estación! Se desbloquean +2 espacios de adopción`);
     }
 
-    // Random weather & lightning
+    // Update Predators (Blocked by connected wooden fences!)
+    for (let i = state.predators.length - 1; i >= 0; i--) {
+      const p = state.predators[i];
+      p.timer -= dt;
+      if (p.hp <= 0) {
+        if (p.coinsReward > 0) {
+          state.coins += p.coinsReward;
+          AudioFX.play('coin');
+          showToast(`🐺 Depredador derrotado: +${p.coinsReward} 🪙`);
+        } else {
+          AudioFX.play('build');
+          showToast('💨 Saqueador ahuyentado (0 🪙)');
+        }
+        state.predators.splice(i, 1);
+        continue;
+      }
+      if (p.timer <= 0) {
+        state.predators.splice(i, 1);
+        continue;
+      }
+
+      // Target selection: Supply thieves seek full feeders/waterers; Alphas seek creatures
+      let targetPos = null;
+      let targetObj = null;
+
+      if (p.stealsSupply) {
+        const fullContainer = state.structures.find(s => (s.type === 'food' || s.type === 'water') && s.amount > 0);
+        if (fullContainer) {
+          targetPos = { x: (fullContainer.gx + 0.5) * TILE_SIZE, y: (fullContainer.gy + 0.5) * TILE_SIZE };
+          targetObj = fullContainer;
+        }
+      }
+      if (!targetPos) {
+        let minD = Infinity;
+        for (const c of state.creatures) {
+          const inCab = isCellInsideCabin(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
+          if (!inCab) {
+            const d = Math.hypot(c.x - p.x, c.y - p.y);
+            if (d < minD) { minD = d; targetPos = { x: c.x, y: c.y }; targetObj = c; }
+          }
+        }
+      }
+
+      if (targetPos) {
+        const dx = targetPos.x - p.x;
+        const dy = targetPos.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 24) {
+          const spd = p.stealsSupply ? 56 : 46;
+          const nx = p.x + (dx / dist) * spd * dt;
+          const ny = p.y + (dy / dist) * spd * dt;
+          const ngx = Math.floor(nx / TILE_SIZE);
+          const ngy = Math.floor(ny / TILE_SIZE);
+
+          // Connected wooden fences & safe enclosed zones block predators!
+          const hitsFence = state.structures.some(s => s.type === 'fence' && s.gx === ngx && s.gy === ngy);
+          const entersSafeZone = safeZoneGrid.has(`${ngx},${ngy}`);
+          if (!hitsFence && !entersSafeZone && !isCellInsideCabin(ngx, ngy)) {
+            p.x = nx;
+            p.y = ny;
+          }
+        } else if (targetObj) {
+          if (p.stealsSupply && targetObj.amount !== undefined) {
+            // Eat/drink container supplies!
+            p.eatAccum = (p.eatAccum || 0) + dt;
+            if (p.eatAccum >= 1.5 && targetObj.amount > 0) {
+              targetObj.amount--;
+              p.eatAccum = 0;
+              showToast(`⚠️ ¡Un saqueador consumió ${targetObj.type === 'food' ? 'comida' : 'agua'} del contenedor!`);
+            }
+          } else if (targetObj.health !== undefined) {
+            targetObj.health = Math.max(0, targetObj.health - dt * 11);
+          }
+        }
+      }
+    }
+
+    // Weather & lightning
     if (Math.random() < dt * 0.015) {
       const weathers = ['clear', 'clear', 'rain', 'storm'];
       state.weather = weathers[Math.floor(Math.random() * weathers.length)];
     }
-    if (state.weather === 'storm' && Math.random() < dt * 0.18) {
-      state.lightningAlpha = 0.75;
+    if (state.weather === 'storm' && Math.random() < dt * 0.16) {
+      state.lightningAlpha = 0.72;
       AudioFX.play('thunder');
     }
     if (state.lightningAlpha > 0) {
       state.lightningAlpha = Math.max(0, state.lightningAlpha - dt * 2.2);
     }
 
-    // Tree & bush fruit regeneration
+    // Regenerate fruits
     for (const t of state.trees) {
       if (t.type === 'berry' && t.fruit < 3) {
         t.regenTimer += dt;
-        if (t.regenTimer > 25) { t.fruit++; t.regenTimer = 0; }
+        if (t.regenTimer > 24) { t.fruit++; t.regenTimer = 0; }
       }
     }
     for (const b of state.bushes) {
       if (!b.berry) {
         b.regenTimer += dt;
-        if (b.regenTimer > 20) { b.berry = true; b.regenTimer = 0; }
+        if (b.regenTimer > 18) { b.berry = true; b.regenTimer = 0; }
       }
     }
   }
 
-  function getCurrentTemperature() {
-    const baseTemps = [22, 31, 16, 4];
-    let t = baseTemps[state.seasonIndex];
-    const isNight = state.timeOfDay < 0.22 || state.timeOfDay > 0.82;
-    if (isNight) t -= 5;
-    if (state.weather === 'rain') t -= 3;
-    if (state.weather === 'storm') t -= 5;
-    return t;
-  }
-
   // ==========================================
-  // ENHANCED VECTOR ART RENDERER (Req 3 & 4)
+  // CUSTOM DETAILED ARTWORK RENDERER
   // ==========================================
   function drawWorld() {
     const dpr = window.devicePixelRatio || 1;
@@ -1341,92 +1546,105 @@
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    // Season ground palette
+    // Rich seasonal meadow base
     const groundColors = ['#4ade80', '#84cc16', '#d97706', '#e2e8f0'];
     const patchColors = ['#22c55e', '#65a30d', '#b45309', '#cbd5e1'];
     ctx.fillStyle = groundColors[state.seasonIndex];
     ctx.fillRect(0, 0, w, h);
 
-    // Camera Transform
     ctx.translate(w / 2, h / 2);
     ctx.scale(cam.zoom, cam.zoom);
     ctx.translate(-cam.x, -cam.y);
 
-    // Subtle Grid & Grass Tufts
+    // Meadow tiles, flowers & safe-zone tint
     for (let gx = 0; gx < GRID_COLS; gx++) {
       for (let gy = 0; gy < GRID_ROWS; gy++) {
         const px = gx * TILE_SIZE;
         const py = gy * TILE_SIZE;
         if ((gx + gy) % 2 === 0) {
           ctx.fillStyle = patchColors[state.seasonIndex];
-          ctx.globalAlpha = 0.22;
+          ctx.globalAlpha = 0.2;
           ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
           ctx.globalAlpha = 1;
         }
-        // Decorative grass blades
-        if ((gx * 7 + gy * 13) % 5 === 0) {
+        // Highlight enclosed safe fence zone softly
+        if (safeZoneGrid.has(`${gx},${gy}`)) {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+          ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        }
+        // Wildflowers & grass tufts
+        const hash = (gx * 17 + gy * 31) % 11;
+        if (hash === 0) {
           ctx.strokeStyle = state.seasonIndex === 3 ? '#94a3b8' : '#15803d';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.moveTo(px + 10, py + 24); ctx.lineTo(px + 8, py + 18);
-          ctx.moveTo(px + 14, py + 24); ctx.lineTo(px + 16, py + 17);
+          ctx.moveTo(px + 12, py + 28); ctx.lineTo(px + 9, py + 21);
+          ctx.moveTo(px + 15, py + 28); ctx.lineTo(px + 18, py + 20);
           ctx.stroke();
+        } else if (hash === 3 && state.seasonIndex !== 3) {
+          ctx.fillStyle = state.seasonIndex === 2 ? '#fb923c' : '#fef08a';
+          ctx.beginPath();
+          ctx.arc(px + 26, py + 16, 2.3, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
     }
 
-    // World Border
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-    ctx.lineWidth = 4;
+    // Map perimeter fence/border
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+    ctx.lineWidth = 5;
     ctx.strokeRect(0, 0, GRID_COLS * TILE_SIZE, GRID_ROWS * TILE_SIZE);
 
-    // Draw Stone Well (Detailed)
-    drawWell(state.well.gx * TILE_SIZE, state.well.gy * TILE_SIZE);
+    // Draw Stone Well
+    drawDetailedWell(state.well.gx * TILE_SIZE, state.well.gy * TILE_SIZE);
 
-    // Draw 2x2 Bathroom Zones (Floor layer first)
+    // Draw 2x2 Sanitary Bathroom Zone
     for (const s of state.structures) {
-      if (s.type === 'bath') {
-        drawBath2x2(s.gx * TILE_SIZE, s.gy * TILE_SIZE);
-      }
+      if (s.type === 'bath') drawDetailedBath2x2(s.gx * TILE_SIZE, s.gy * TILE_SIZE);
     }
 
-    // Draw Cabin (Floor, Walls, Roof, 4-Side Door, Interior)
-    drawCabin();
+    // Draw Cabin
+    drawDetailedCabin();
 
-    // Draw Other Structures (Fences, Beds, Feeders, Water Troughs)
+    // Draw Connected Wooden Fences, Beds, Feeders & Water Troughs
     for (const s of state.structures) {
       const px = s.gx * TILE_SIZE;
       const py = s.gy * TILE_SIZE;
-      if (s.type === 'fence') drawFence(px, py);
-      else if (s.type === 'bed') drawBed(px, py);
-      else if (s.type === 'food') drawContainer(px, py, 'food', s.amount);
-      else if (s.type === 'water') drawContainer(px, py, 'water', s.amount);
+      if (s.type === 'fence') drawConnectedFence(s.gx, s.gy, px, py);
+      else if (s.type === 'bed') drawDetailedBed(px, py);
+      else if (s.type === 'food') drawDetailedContainer(px, py, 'food', s.amount);
+      else if (s.type === 'water') drawDetailedContainer(px, py, 'water', s.amount);
     }
 
     // Draw Bushes
     for (const b of state.bushes) {
-      drawBush(b.gx * TILE_SIZE, b.gy * TILE_SIZE, b.berry);
+      drawDetailedBush(b.gx * TILE_SIZE, b.gy * TILE_SIZE, b.berry);
     }
 
-    // Draw Creatures (Sorted by Y)
+    // Draw Poops (Draggable to 2x2 bathroom!)
+    for (const poop of state.poops) {
+      drawPoop(poop.x, poop.y, poop.inBath);
+    }
+
+    // Draw Creatures
     const sortedCreatures = [...state.creatures].sort((a, b) => a.y - b.y);
     for (const c of sortedCreatures) {
-      drawCreature(c);
+      drawDetailedCreature(c);
     }
 
-    // Draw Predator Wolves
-    for (const wolf of state.wolves) {
-      drawWolf(wolf);
+    // Draw Predators
+    for (const p of state.predators) {
+      drawDetailedPredator(p);
     }
 
-    // Draw Trees (Canopy overlaps slightly for depth)
+    // Draw Trees
     for (const t of state.trees) {
-      drawTree(t.gx * TILE_SIZE, t.gy * TILE_SIZE, t.type, t.fruit);
+      drawDetailedTree(t.gx * TILE_SIZE, t.gy * TILE_SIZE, t.type, t.fruit);
     }
 
-    // Placement Preview Grid Highlight when tool is active
-    if (activeTool && activeTool !== 'door_cycle') {
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    // Grid overlay when placing/moving
+    if (activeTool || movingTarget) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.42)';
       ctx.lineWidth = 1;
       for (let gx = 0; gx < GRID_COLS; gx++) {
         for (let gy = 0; gy < GRID_ROWS; gy++) {
@@ -1437,7 +1655,7 @@
 
     ctx.restore();
 
-    // Day/Night & Weather Screen Overlay
+    // Day/Night & Weather Overlay
     ctx.save();
     ctx.scale(dpr, dpr);
     const nightAlpha = getNightDarkness();
@@ -1446,15 +1664,15 @@
       ctx.fillRect(0, 0, w, h);
     }
     if (state.weather === 'rain' || state.weather === 'storm') {
-      ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
-      ctx.lineWidth = 1.2;
-      const t = performance.now() * 0.5;
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.5)';
+      ctx.lineWidth = 1.3;
+      const t = performance.now() * 0.55;
       ctx.beginPath();
-      for (let i = 0; i < 65; i++) {
+      for (let i = 0; i < 75; i++) {
         const rx = ((i * 73 + t * 0.4) % w);
-        const ry = ((i * 137 + t * 1.4) % h);
+        const ry = ((i * 137 + t * 1.45) % h);
         ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - 4, ry + 12);
+        ctx.lineTo(rx - 4, ry + 13);
       }
       ctx.stroke();
     }
@@ -1468,362 +1686,487 @@
   function getNightDarkness() {
     const t = state.timeOfDay;
     if (t >= 0.25 && t <= 0.75) return 0;
-    if (t > 0.75 && t <= 0.85) return ((t - 0.75) / 0.1) * 0.52;
-    if (t >= 0.15 && t < 0.25) return ((0.25 - t) / 0.1) * 0.52;
-    return 0.52;
+    if (t > 0.75 && t <= 0.85) return ((t - 0.75) / 0.1) * 0.5;
+    if (t >= 0.15 && t < 0.25) return ((0.25 - t) / 0.1) * 0.5;
+    return 0.5;
   }
 
-  function drawWell(px, py) {
-    // Shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  function drawDetailedWell(px, py) {
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath();
-    ctx.ellipse(px + 22, py + 34, 18, 8, 0, 0, Math.PI * 2);
+    ctx.ellipse(px + 22, py + 36, 19, 8, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Stone base
+
+    // Cobblestone base
     ctx.fillStyle = '#64748b';
     ctx.beginPath();
-    ctx.roundRect(px + 6, py + 16, 32, 20, 6);
+    ctx.roundRect(px + 5, py + 15, 34, 22, 8);
     ctx.fill();
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    // Water pool inside
-    ctx.fillStyle = '#0ea5e9';
+
+    // Stone brick lines
     ctx.beginPath();
-    ctx.ellipse(px + 22, py + 18, 12, 5, 0, 0, Math.PI * 2);
+    ctx.moveTo(px + 6, py + 25); ctx.lineTo(px + 38, py + 25);
+    ctx.moveTo(px + 16, py + 15); ctx.lineTo(px + 16, py + 25);
+    ctx.moveTo(px + 28, py + 25); ctx.lineTo(px + 28, py + 37);
+    ctx.stroke();
+
+    // Shimmering water
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath();
+    ctx.ellipse(px + 22, py + 18, 13, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Wooden posts & pitched roof
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(px + 8, py + 4, 3, 14);
-    ctx.fillRect(px + 33, py + 4, 3, 14);
-    ctx.fillStyle = '#b45309';
+    ctx.fillStyle = '#7dd3fc';
     ctx.beginPath();
-    ctx.moveTo(px + 3, py + 8);
-    ctx.lineTo(px + 22, py - 4);
-    ctx.lineTo(px + 41, py + 8);
+    ctx.ellipse(px + 19, py + 17, 5, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Timber posts & shingled roof
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(px + 7, py + 3, 3.5, 15);
+    ctx.fillRect(px + 33.5, py + 3, 3.5, 15);
+    ctx.fillStyle = '#9a3412';
+    ctx.beginPath();
+    ctx.moveTo(px + 2, py + 8);
+    ctx.lineTo(px + 22, py - 5);
+    ctx.lineTo(px + 42, py + 8);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = '#431407';
+    ctx.stroke();
   }
 
-  function drawCabin() {
+  function drawDetailedCabin() {
     const c = state.cabin;
     const px = c.gx * TILE_SIZE;
     const py = c.gy * TILE_SIZE;
     const pw = c.w * TILE_SIZE;
     const ph = c.h * TILE_SIZE;
 
-    // Warm wooden plank floor
-    ctx.fillStyle = '#d9a066';
+    // Drop shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.fillRect(px + 5, py + 6, pw, ph);
+
+    // Hardwood floor planks with wood grain
+    ctx.fillStyle = '#deb887';
     ctx.fillRect(px, py, pw, ph);
-    ctx.strokeStyle = '#b07840';
+    ctx.strokeStyle = '#b8864b';
     ctx.lineWidth = 1;
     for (let y = py + 11; y < py + ph; y += 11) {
       ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + pw, y); ctx.stroke();
     }
 
-    // Hearth / Thermal Stove in corner (top-right inside)
-    ctx.fillStyle = '#334155';
+    // Woven circular rug in center
+    ctx.fillStyle = '#0d9488';
     ctx.beginPath();
-    ctx.roundRect(px + pw - 34, py + 6, 26, 22, 4);
+    ctx.ellipse(px + pw / 2, py + ph / 2 + 4, 26, 16, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Thermal Comfort Stove / Fireplace (Top-Right corner)
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.roundRect(px + pw - 36, py + 6, 28, 24, 5);
+    ctx.fill();
+    // Warm glow aura when door is closed
+    if (!c.doorOpen) {
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.25)';
+      ctx.beginPath();
+      ctx.arc(px + pw - 22, py + 18, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = '#f97316';
     ctx.beginPath();
-    ctx.arc(px + pw - 21, py + 18, 6, 0, Math.PI * 2);
+    ctx.arc(px + pw - 22, py + 19, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(px + pw - 22, py + 20, 3, 0, Math.PI * 2);
     ctx.fill();
 
-    // Thick log walls
+    // Log Cabin Walls
     ctx.strokeStyle = '#5c3317';
-    ctx.lineWidth = 7;
+    ctx.lineWidth = 7.5;
     ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
 
-    // Door Opening on selected side
-    ctx.fillStyle = '#fef08a';
+    // Door Frame & Swing Leaf (Open vs Closed)
+    ctx.fillStyle = c.doorOpen ? '#fde047' : '#92400e';
     if (c.doorSide === 'south') {
-      ctx.fillRect(px + TILE_SIZE + 4, py + ph - 6, TILE_SIZE - 8, 10);
+      ctx.fillRect(px + TILE_SIZE + 4, py + ph - 6, TILE_SIZE - 8, 9);
     } else if (c.doorSide === 'north') {
-      ctx.fillRect(px + TILE_SIZE + 4, py - 4, TILE_SIZE - 8, 10);
+      ctx.fillRect(px + TILE_SIZE + 4, py - 3, TILE_SIZE - 8, 9);
     } else if (c.doorSide === 'west') {
-      ctx.fillRect(px - 4, py + TILE_SIZE + 4, 10, TILE_SIZE - 8);
+      ctx.fillRect(px - 3, py + TILE_SIZE + 4, 9, TILE_SIZE - 8);
     } else {
-      ctx.fillRect(px + pw - 6, py + TILE_SIZE + 4, 10, TILE_SIZE - 8);
+      ctx.fillRect(px + pw - 6, py + TILE_SIZE + 4, 9, TILE_SIZE - 8);
     }
 
-    // Translucent roof eaves so interior & creatures remain clearly visible
-    ctx.fillStyle = 'rgba(153, 27, 27, 0.25)';
-    ctx.fillRect(px - 3, py - 3, pw + 6, 12);
+    // Translucent roof border
+    ctx.fillStyle = 'rgba(153, 27, 27, 0.28)';
+    ctx.fillRect(px - 3, py - 3, pw + 6, 11);
   }
 
-  function drawFence(px, py) {
+  // Connected Wooden Fences (visually link horizontally & vertically!)
+  function drawConnectedFence(gx, gy, px, py) {
+    const hasLeft = state.structures.some(s => s.type === 'fence' && s.gx === gx - 1 && s.gy === gy);
+    const hasRight = state.structures.some(s => s.type === 'fence' && s.gx === gx + 1 && s.gy === gy);
+    const hasUp = state.structures.some(s => s.type === 'fence' && s.gx === gx && s.gy === gy - 1);
+    const hasDown = state.structures.some(s => s.type === 'fence' && s.gx === gx && s.gy === gy + 1);
+
+    ctx.fillStyle = '#92400e';
+    // Horizontal rails connecting neighbors
+    const railX1 = hasLeft ? px : px + 14;
+    const railX2 = hasRight ? px + TILE_SIZE : px + 30;
+    ctx.fillRect(railX1, py + 16, railX2 - railX1, 5);
+    ctx.fillRect(railX1, py + 27, railX2 - railX1, 5);
+
+    // Vertical rails connecting neighbors
+    if (hasUp) ctx.fillRect(px + 19, py, 6, 22);
+    if (hasDown) ctx.fillRect(px + 19, py + 22, 6, 22);
+
+    // Central sturdy wooden post with cap
     ctx.fillStyle = '#78350f';
-    ctx.fillRect(px + 4, py + 16, 36, 6);
-    ctx.fillRect(px + 4, py + 26, 36, 6);
-    ctx.fillStyle = '#92400e';
     ctx.beginPath();
-    ctx.roundRect(px + 6, py + 8, 8, 30, 2);
-    ctx.roundRect(px + 30, py + 8, 8, 30, 2);
+    ctx.roundRect(px + 16, py + 8, 12, 30, 3);
+    ctx.fill();
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(px + 17, py + 9, 10, 4);
+  }
+
+  function drawDetailedBed(px, py) {
+    // Wooden frame
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath();
+    ctx.roundRect(px + 4, py + 5, 36, 34, 6);
+    ctx.fill();
+    // Cozy quilted blanket
+    ctx.fillStyle = '#0ea5e9';
+    ctx.beginPath();
+    ctx.roundRect(px + 7, py + 14, 30, 22, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#bae6fd';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + 9, py + 16, 26, 18);
+    // Fluffy white pillow
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(px + 10, py + 7, 24, 8, 4);
     ctx.fill();
   }
 
-  function drawBed(px, py) {
-    ctx.fillStyle = '#7c2d12';
+  function drawDetailedContainer(px, py, type, amount) {
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
     ctx.beginPath();
-    ctx.roundRect(px + 5, py + 6, 34, 32, 6);
+    ctx.ellipse(px + 22, py + 36, 17, 6, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.roundRect(px + 8, py + 14, 28, 21, 4);
-    ctx.fill();
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.roundRect(px + 10, py + 8, 24, 8, 3);
-    ctx.fill();
-  }
 
-  function drawContainer(px, py, type, amount) {
-    // Wooden bowl/trough
-    ctx.fillStyle = '#92400e';
+    ctx.fillStyle = '#78350f';
     ctx.beginPath();
-    ctx.roundRect(px + 6, py + 12, 32, 24, 8);
+    ctx.roundRect(px + 5, py + 12, 34, 24, 8);
     ctx.fill();
     ctx.fillStyle = '#451a03';
     ctx.beginPath();
-    ctx.roundRect(px + 9, py + 15, 26, 18, 6);
+    ctx.roundRect(px + 8, py + 15, 28, 18, 6);
     ctx.fill();
 
     if (amount > 0) {
       if (type === 'water') {
         ctx.fillStyle = '#38bdf8';
         ctx.beginPath();
-        ctx.roundRect(px + 10, py + 16, 24, 16, 5);
+        ctx.roundRect(px + 9, py + 16, 26, 16, 5);
         ctx.fill();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(px + 13, py + 18, 12, 2);
       } else {
-        // Draw individual apples/berries up to amount (1..5)
-        const coords = [[15,21],[27,21],[21,25],[15,28],[27,28]];
+        const spots = [[15,21],[28,21],[21,25],[15,28],[28,28]];
         for (let i = 0; i < amount; i++) {
           ctx.fillStyle = i % 2 === 0 ? '#ef4444' : '#f59e0b';
           ctx.beginPath();
-          ctx.arc(px + coords[i][0], py + coords[i][1], 4, 0, Math.PI * 2);
+          ctx.arc(px + spots[i][0], py + spots[i][1], 4.2, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
-    // Capacity badge
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`${amount}/5`, px + 22, py + 10);
   }
 
-  // Requirement 4: 2x2 Sanitary Bathroom Zone
-  function drawBath2x2(px, py) {
+  function drawDetailedBath2x2(px, py) {
     const size = TILE_SIZE * 2;
-    // Tiled sanitary floor
     ctx.fillStyle = '#e0f2fe';
     ctx.beginPath();
-    ctx.roundRect(px + 2, py + 2, size - 4, size - 4, 10);
+    ctx.roundRect(px + 2, py + 2, size - 4, size - 4, 12);
     ctx.fill();
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Tile cross grid
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    // Tile lines
+    ctx.strokeStyle = 'rgba(2, 132, 199, 0.25)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(px + TILE_SIZE, py + 4); ctx.lineTo(px + TILE_SIZE, py + size - 4);
     ctx.moveTo(px + 4, py + TILE_SIZE); ctx.lineTo(px + size - 4, py + TILE_SIZE);
     ctx.stroke();
 
-    // Sandbox / Litter tray + Clean symbol
+    // Sand tray
     ctx.fillStyle = '#fef3c7';
     ctx.beginPath();
-    ctx.roundRect(px + 14, py + 14, size - 28, size - 28, 8);
+    ctx.roundRect(px + 12, py + 12, size - 24, size - 24, 10);
     ctx.fill();
     ctx.strokeStyle = '#d97706';
-    ctx.strokeRect(px + 14, py + 14, size - 28, size - 28);
+    ctx.stroke();
 
-    ctx.fillStyle = '#0284c7';
+    ctx.fillStyle = '#0369a1';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('WC 2x2', px + TILE_SIZE, py + TILE_SIZE + 4);
+    ctx.fillText('BAÑO 2x2', px + TILE_SIZE, py + 24);
   }
 
-  function drawBush(px, py, hasBerry) {
-    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  function drawPoop(x, y, inBath) {
+    ctx.fillStyle = '#5c3317';
     ctx.beginPath();
-    ctx.ellipse(px + 22, py + 34, 15, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 3, 7, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, 5, 3, 0, 0, Math.PI * 2);
+    ctx.arc(x, y - 3, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    if (!inBath) {
+      // Stink wavy line
+      ctx.strokeStyle = '#84cc16';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x - 3, y - 7); ctx.lineTo(x - 1, y - 12);
+      ctx.moveTo(x + 3, y - 7); ctx.lineTo(x + 5, y - 12);
+      ctx.stroke();
+    }
+  }
+
+  function drawDetailedBush(px, py, hasBerry) {
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.beginPath();
+    ctx.ellipse(px + 22, py + 35, 16, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = state.seasonIndex === 3 ? '#cbd5e1' : '#16a34a';
+    ctx.fillStyle = state.seasonIndex === 3 ? '#cbd5e1' : '#15803d';
     ctx.beginPath();
-    ctx.arc(px + 15, py + 25, 10, 0, Math.PI * 2);
-    ctx.arc(px + 29, py + 25, 10, 0, Math.PI * 2);
-    ctx.arc(px + 22, py + 19, 11, 0, Math.PI * 2);
+    ctx.arc(px + 14, py + 25, 10, 0, Math.PI * 2);
+    ctx.arc(px + 30, py + 25, 10, 0, Math.PI * 2);
+    ctx.arc(px + 22, py + 18, 12, 0, Math.PI * 2);
     ctx.fill();
 
     if (hasBerry) {
       ctx.fillStyle = '#f43f5e';
       ctx.beginPath();
-      ctx.arc(px + 16, py + 22, 3, 0, Math.PI * 2);
-      ctx.arc(px + 27, py + 24, 3, 0, Math.PI * 2);
-      ctx.arc(px + 22, py + 16, 3, 0, Math.PI * 2);
+      ctx.arc(px + 15, py + 23, 3.2, 0, Math.PI * 2);
+      ctx.arc(px + 28, py + 24, 3.2, 0, Math.PI * 2);
+      ctx.arc(px + 22, py + 15, 3.2, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  function drawTree(px, py, type, fruitCount) {
-    // Ground shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  function drawDetailedTree(px, py, type, fruitCount) {
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
     ctx.beginPath();
-    ctx.ellipse(px + 22, py + 38, 16, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(px + 22, py + 39, 17, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Trunk
+    // Bark trunk
     ctx.fillStyle = '#5c3317';
-    ctx.fillRect(px + 18, py + 20, 8, 18);
+    ctx.fillRect(px + 18, py + 19, 8, 20);
+    ctx.fillStyle = '#3e2723';
+    ctx.fillRect(px + 21, py + 21, 2, 16);
 
     if (type === 'pine') {
       const col = state.seasonIndex === 3 ? '#e2e8f0' : '#065f46';
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.moveTo(px + 6, py + 24); ctx.lineTo(px + 22, py + 4); ctx.lineTo(px + 38, py + 24);
-      ctx.moveTo(px + 9, py + 14); ctx.lineTo(px + 22, py - 6); ctx.lineTo(px + 35, py + 14);
+      ctx.moveTo(px + 5, py + 25); ctx.lineTo(px + 22, py + 4); ctx.lineTo(px + 39, py + 25);
+      ctx.moveTo(px + 8, py + 15); ctx.lineTo(px + 22, py - 7); ctx.lineTo(px + 36, py + 15);
       ctx.fill();
     } else {
       const leafCols = ['#15803d', '#16a34a', '#ea580c', '#f1f5f9'];
       ctx.fillStyle = leafCols[state.seasonIndex];
       ctx.beginPath();
-      ctx.arc(px + 14, py + 14, 12, 0, Math.PI * 2);
-      ctx.arc(px + 30, py + 14, 12, 0, Math.PI * 2);
-      ctx.arc(px + 22, py + 6, 14, 0, Math.PI * 2);
+      ctx.arc(px + 13, py + 14, 12.5, 0, Math.PI * 2);
+      ctx.arc(px + 31, py + 14, 12.5, 0, Math.PI * 2);
+      ctx.arc(px + 22, py + 5, 14.5, 0, Math.PI * 2);
       ctx.fill();
 
       if (type === 'berry' && fruitCount > 0) {
         ctx.fillStyle = '#ef4444';
-        const spots = [[15,12],[28,13],[22,5]];
+        const spots = [[14,12],[29,13],[22,4]];
         for (let i = 0; i < fruitCount; i++) {
           ctx.beginPath();
-          ctx.arc(px + spots[i][0], py + spots[i][1], 3.5, 0, Math.PI * 2);
+          ctx.arc(px + spots[i][0], py + spots[i][1], 3.8, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
   }
 
-  function drawCreature(c) {
+  function drawDetailedCreature(c) {
     const sp = SPECIES[c.speciesId];
-    const bob = c.state === 'moving' ? Math.sin(c.bobPhase) * 2.5 : 0;
+    const bob = c.state === 'moving' ? Math.abs(Math.sin(c.bobPhase)) * 3.5 : 0;
     const x = c.x;
-    const y = c.y + bob;
+    const y = c.y - bob;
 
     // Selection ring
     if (c.id === selectedCreatureId) {
       ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.ellipse(x, c.y + 12, 16, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, c.y + 12, 17, 8, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     // Shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.fillStyle = 'rgba(0,0,0,0.26)';
     ctx.beginPath();
     ctx.ellipse(x, c.y + 12, 12, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Little paws
+    ctx.fillStyle = sp.ear;
+    const stepOffset = c.state === 'moving' ? Math.sin(c.bobPhase) * 3 : 0;
+    ctx.beginPath();
+    ctx.arc(x - 5 + stepOffset, y + 11, 3, 0, Math.PI * 2);
+    ctx.arc(x + 5 - stepOffset, y + 11, 3, 0, Math.PI * 2);
     ctx.fill();
 
     // Tail
     ctx.fillStyle = sp.ear;
     ctx.beginPath();
     if (sp.tail === 'bushy' || sp.tail === 'curl') {
-      ctx.arc(x - c.facing * 11, y + 4, 6, 0, Math.PI * 2);
+      ctx.arc(x - c.facing * 12, y + 4, 6.5, 0, Math.PI * 2);
     } else if (sp.tail === 'long' || sp.tail === 'ringed') {
-      ctx.ellipse(x - c.facing * 12, y + 5, 8, 3, -0.3 * c.facing, 0, Math.PI * 2);
+      ctx.ellipse(x - c.facing * 13, y + 5, 9, 3.2, -0.3 * c.facing, 0, Math.PI * 2);
     } else if (sp.tail === 'puff') {
-      ctx.arc(x - c.facing * 10, y + 6, 4, 0, Math.PI * 2);
+      ctx.arc(x - c.facing * 10, y + 6, 4.2, 0, Math.PI * 2);
     }
     ctx.fill();
 
-    // Body
+    // Torso
     ctx.fillStyle = sp.body;
     ctx.beginPath();
-    ctx.ellipse(x, y + 4, 11, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 4, 11.5, 9.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Belly patch
+    // Belly
     ctx.fillStyle = sp.belly;
     ctx.beginPath();
-    ctx.ellipse(x + c.facing * 2, y + 5, 6, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + c.facing * 2.5, y + 5, 6.5, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Head
     ctx.fillStyle = sp.body;
     ctx.beginPath();
-    ctx.arc(x + c.facing * 4, y - 6, 9, 0, Math.PI * 2);
+    ctx.arc(x + c.facing * 4.5, y - 6.5, 9.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ears
+    // Ears / Antlers / Crest
     ctx.fillStyle = sp.ear;
     if (sp.ears === 'long') {
       ctx.beginPath();
-      ctx.ellipse(x + c.facing * 2, y - 18, 2.5, 7, -0.15, 0, Math.PI * 2);
-      ctx.ellipse(x + c.facing * 6, y - 18, 2.5, 7, 0.15, 0, Math.PI * 2);
+      ctx.ellipse(x + c.facing * 2, y - 19, 2.6, 7.5, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(x + c.facing * 6.5, y - 19, 2.6, 7.5, 0.15, 0, Math.PI * 2);
       ctx.fill();
     } else if (sp.ears === 'pointy' || sp.ears === 'tuft') {
       ctx.beginPath();
-      ctx.moveTo(x + c.facing * 1, y - 12); ctx.lineTo(x + c.facing * 3, y - 20); ctx.lineTo(x + c.facing * 6, y - 12);
+      ctx.moveTo(x + c.facing * 1, y - 12); ctx.lineTo(x + c.facing * 3.5, y - 21); ctx.lineTo(x + c.facing * 7, y - 12);
       ctx.fill();
+    } else if (sp.ears === 'antler') {
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + c.facing * 3, y - 14); ctx.lineTo(x + c.facing * 1, y - 23);
+      ctx.moveTo(x + c.facing * 6, y - 14); ctx.lineTo(x + c.facing * 8, y - 23);
+      ctx.stroke();
     } else {
       ctx.beginPath();
-      ctx.arc(x + c.facing * 1, y - 13, 3.5, 0, Math.PI * 2);
-      ctx.arc(x + c.facing * 7, y - 13, 3.5, 0, Math.PI * 2);
+      ctx.arc(x + c.facing * 1, y - 13.5, 3.8, 0, Math.PI * 2);
+      ctx.arc(x + c.facing * 7.5, y - 13.5, 3.8, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Eyes (Closed if sleeping)
+    // Expressive Eyes & Nose
     ctx.fillStyle = '#0f172a';
     if (c.state === 'sleeping') {
-      ctx.fillRect(x + c.facing * 5, y - 7, 4, 1.5);
+      ctx.fillRect(x + c.facing * 5, y - 7, 4.5, 1.5);
       ctx.fillStyle = '#38bdf8';
       ctx.font = 'bold 10px sans-serif';
-      ctx.fillText('zZ', x + 8, y - 16);
+      ctx.fillText('zZ', x + 9, y - 17);
     } else {
       ctx.beginPath();
-      ctx.arc(x + c.facing * 7, y - 7, 1.8, 0, Math.PI * 2);
+      ctx.arc(x + c.facing * 7.5, y - 7.5, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      // Eye shine
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x + c.facing * 8, y - 8.2, 0.8, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Name tag above head
-    ctx.fillStyle = 'rgba(15,23,42,0.75)';
+    // Sickness badge above creature if sick
+    if (c.sicknessLevel > 0) {
+      ctx.fillStyle = c.sicknessLevel === 3 ? '#ef4444' : '#f59e0b';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`🤒 Nv.${c.sicknessLevel}`, x, y - 32);
+    }
+
+    // Name tag
+    ctx.fillStyle = 'rgba(15,23,42,0.82)';
     ctx.font = 'bold 9px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(c.name, x, y - 22);
   }
 
-  function drawWolf(w) {
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+  function drawDetailedPredator(p) {
+    const isAlpha = p.kind === 'midseason_alpha';
+    ctx.fillStyle = isAlpha ? 'rgba(220, 38, 38, 0.28)' : 'rgba(245, 158, 11, 0.25)';
     ctx.beginPath();
-    ctx.arc(w.x, w.y, 18, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, isAlpha ? 22 : 18, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#1e293b';
+    // Body
+    ctx.fillStyle = isAlpha ? '#18181b' : '#475569';
     ctx.beginPath();
-    ctx.ellipse(w.x, w.y + 3, 13, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(w.x + 6, w.y - 5, 8, 0, Math.PI * 2);
+    ctx.ellipse(p.x, p.y + 3, isAlpha ? 15 : 12, isAlpha ? 10 : 8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Glowing red eyes
-    ctx.fillStyle = '#ef4444';
+    // Snout & Head
     ctx.beginPath();
-    ctx.arc(w.x + 9, w.y - 6, 2, 0, Math.PI * 2);
+    ctx.arc(p.x + 7, p.y - 5, isAlpha ? 9.5 : 7.5, 0, Math.PI * 2);
     ctx.fill();
+
+    // Pointed ears
+    ctx.beginPath();
+    ctx.moveTo(p.x + 3, p.y - 11); ctx.lineTo(p.x + 5, p.y - 19); ctx.lineTo(p.x + 8, p.y - 11);
+    ctx.fill();
+
+    // Glowing eyes
+    ctx.fillStyle = isAlpha ? '#ef4444' : '#facc15';
+    ctx.beginPath();
+    ctx.arc(p.x + 10, p.y - 6, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // HP Bar above predator
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillRect(p.x - 14, p.y - 24, 28, 4);
+    ctx.fillStyle = isAlpha ? '#ef4444' : '#f59e0b';
+    ctx.fillRect(p.x - 14, p.y - 24, 28 * (p.hp / p.maxHp), 4);
   }
 
   // ==========================================
-  // TOUCH, DRAG, PINCH ZOOM & INTERACTION
+  // TOUCH, DRAG ENTITIES (CREATURES & POOP), PINCH ZOOM
   // ==========================================
-  let isDragging = false;
+  let isPanning = false;
   let dragStart = { x: 0, y: 0 };
   let camStart = { x: 0, y: 0 };
   let pointerDownPos = { x: 0, y: 0 };
@@ -1839,19 +2182,131 @@
     return { wx, wy, gx: Math.floor(wx / TILE_SIZE), gy: Math.floor(wy / TILE_SIZE) };
   }
 
+  function handlePointerDown(clientX, clientY) {
+    pointerDownPos = { x: clientX, y: clientY };
+    const { wx, wy } = screenToWorld(clientX, clientY);
+
+    // Check if grabbing a poop to drag into 2x2 bathroom
+    for (const poop of state.poops) {
+      if (Math.hypot(wx - poop.x, wy - poop.y) < 18) {
+        draggingEntity = { kind: 'poop', id: poop.id };
+        return;
+      }
+    }
+
+    // Check if grabbing a creature (to drag to bed when sick, or to 2x2 bath to see poop!)
+    if (!activeTool && !movingTarget) {
+      for (const c of state.creatures) {
+        if (Math.hypot(wx - c.x, wy - c.y) < 20) {
+          draggingEntity = { kind: 'creature', id: c.id };
+          return;
+        }
+      }
+    }
+
+    isPanning = true;
+    dragStart = { x: clientX, y: clientY };
+    camStart = { x: cam.x, y: cam.y };
+  }
+
+  function handlePointerMove(clientX, clientY) {
+    if (draggingEntity) {
+      const { wx, wy } = screenToWorld(clientX, clientY);
+      if (draggingEntity.kind === 'poop') {
+        const p = state.poops.find(x => x.id === draggingEntity.id);
+        if (p) { p.x = wx; p.y = wy; }
+      } else if (draggingEntity.kind === 'creature') {
+        const c = state.creatures.find(x => x.id === draggingEntity.id);
+        if (c) { c.x = wx; c.y = wy; c.path = []; c.state = 'idle'; }
+      }
+      return;
+    }
+
+    if (isPanning) {
+      const dx = (clientX - dragStart.x) / cam.zoom;
+      const dy = (clientY - dragStart.y) / cam.zoom;
+      cam.x = Math.max(0, Math.min(GRID_COLS * TILE_SIZE, camStart.x - dx));
+      cam.y = Math.max(0, Math.min(GRID_ROWS * TILE_SIZE, camStart.y - dy));
+    }
+  }
+
+  function handlePointerUp(clientX, clientY) {
+    const movedDist = Math.hypot(clientX - pointerDownPos.x, clientY - pointerDownPos.y);
+
+    if (draggingEntity) {
+      const { wx, wy, gx, gy } = screenToWorld(clientX, clientY);
+
+      if (draggingEntity.kind === 'poop') {
+        const p = state.poops.find(x => x.id === draggingEntity.id);
+        const bath = state.structures.find(s => s.type === 'bath' && gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
+        if (p && bath) {
+          p.inBath = true;
+          AudioFX.play('build');
+          showToast('🚽 Popó puesta en el baño 2x2. Ahora arrastra aquí a la criatura para que la vea.');
+        }
+      } else if (draggingEntity.kind === 'creature') {
+        const c = state.creatures.find(x => x.id === draggingEntity.id);
+        if (c) {
+          // 1. Check if dropped on a Bed (for sleeping or curing sickness)
+          const bed = state.structures.find(s => s.type === 'bed' && s.gx === gx && s.gy === gy);
+          if (bed) {
+            c.x = (bed.gx + 0.5) * TILE_SIZE;
+            c.y = (bed.gy + 0.5) * TILE_SIZE;
+            c.state = c.sicknessLevel > 0 ? 'sick_bed' : 'sleeping';
+            c.assignedBedId = bed.id;
+            AudioFX.play('tap');
+            showToast(c.sicknessLevel > 0
+              ? `🛏️ ${c.name} está en cama. Presiona 💊 Medicina para curarla.`
+              : `💤 ${c.name} se acostó en la cama.`);
+          }
+
+          // 2. Check if dropped in 2x2 Bathroom where its poop is placed -> Potty Training Lesson (2x required)
+          const bath = state.structures.find(s => s.type === 'bath' && gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
+          if (bath) {
+            const poopIndex = state.poops.findIndex(p => p.inBath && p.creatureId === c.id);
+            if (poopIndex !== -1) {
+              state.poops.splice(poopIndex, 1); // Clean up poop after lesson
+              if (c.pottyLessons < 2) {
+                c.pottyLessons++;
+                AudioFX.play('coin');
+                if (c.pottyLessons === 1) {
+                  showToast(`🎓 Lección 1/2: ${c.name} vio su popó en el baño. Repítelo 1 vez más.`);
+                } else {
+                  showToast(`🎉 ¡Lección 2/2 completada! ${c.name} ya aprendió a usar el baño 2x2.`);
+                }
+              }
+            }
+          }
+
+          if (movedDist < 10) {
+            selectedCreatureId = c.id;
+            updateCreatureCard();
+            document.getElementById('creature-card').classList.add('visible');
+          }
+        }
+      }
+      draggingEntity = null;
+      isPanning = false;
+      return;
+    }
+
+    if (isPanning && movedDist < 10) {
+      handleMapTap(clientX, clientY);
+    }
+    isPanning = false;
+  }
+
   canvas.addEventListener('touchstart', (e) => {
     if (e.touches.length === 2) {
-      isDragging = false;
+      isPanning = false;
+      draggingEntity = null;
       pinchDistStart = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
         e.touches[0].clientY - e.touches[1].clientY
       );
       pinchZoomStart = cam.zoom;
     } else if (e.touches.length === 1) {
-      isDragging = true;
-      dragStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      pointerDownPos = { ...dragStart };
-      camStart = { x: cam.x, y: cam.y };
+      handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
     }
   }, { passive: false });
 
@@ -1863,47 +2318,21 @@
         e.touches[0].clientY - e.touches[1].clientY
       );
       setZoom(pinchZoomStart * (dist / pinchDistStart));
-    } else if (e.touches.length === 1 && isDragging) {
-      const dx = (e.touches[0].clientX - dragStart.x) / cam.zoom;
-      const dy = (e.touches[0].clientY - dragStart.y) / cam.zoom;
-      cam.x = Math.max(0, Math.min(GRID_COLS * TILE_SIZE, camStart.x - dx));
-      cam.y = Math.max(0, Math.min(GRID_ROWS * TILE_SIZE, camStart.y - dy));
+    } else if (e.touches.length === 1) {
+      handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
     }
   }, { passive: false });
 
   canvas.addEventListener('touchend', (e) => {
-    if (e.changedTouches.length === 1 && isDragging) {
-      const t = e.changedTouches[0];
-      if (Math.hypot(t.clientX - pointerDownPos.x, t.clientY - pointerDownPos.y) < 12) {
-        handleMapTap(t.clientX, t.clientY);
-      }
+    if (e.changedTouches.length === 1) {
+      handlePointerUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
     }
-    isDragging = false;
     pinchDistStart = 0;
   });
 
-  canvas.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    dragStart = { x: e.clientX, y: e.clientY };
-    pointerDownPos = { ...dragStart };
-    camStart = { x: cam.x, y: cam.y };
-  });
-
-  window.addEventListener('mousemove', (e) => {
-    if (!isDragging) return;
-    const dx = (e.clientX - dragStart.x) / cam.zoom;
-    const dy = (e.clientY - dragStart.y) / cam.zoom;
-    cam.x = Math.max(0, Math.min(GRID_COLS * TILE_SIZE, camStart.x - dx));
-    cam.y = Math.max(0, Math.min(GRID_ROWS * TILE_SIZE, camStart.y - dy));
-  });
-
-  window.addEventListener('mouseup', (e) => {
-    if (isDragging && Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 8) {
-      handleMapTap(e.clientX, e.clientY);
-    }
-    isDragging = false;
-  });
-
+  canvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+  window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+  window.addEventListener('mouseup', (e) => handlePointerUp(e.clientX, e.clientY));
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     setZoom(cam.zoom * (e.deltaY < 0 ? 1.12 : 0.88));
@@ -1919,42 +2348,91 @@
     const { wx, wy, gx, gy } = screenToWorld(clientX, clientY);
     if (gx < 0 || gy < 0 || gx >= GRID_COLS || gy >= GRID_ROWS) return;
 
-    // 1. Check Wolf tap first (defense)
-    for (const w of state.wolves) {
-      if (Math.hypot(wx - w.x, wy - w.y) < 26) {
-        w.hp--;
+    // 1. Tap Predators to defend sanctuary
+    for (const p of state.predators) {
+      if (Math.hypot(wx - p.x, wy - p.y) < 28) {
+        p.hp--;
         AudioFX.play('build');
-        showToast(`💥 ¡Golpe al lobo! (Vida: ${w.hp})`);
+        showToast(`💥 ¡Golpe! Vida restante: ${Math.max(0, p.hp)}/${p.maxHp}`);
         return;
       }
     }
 
-    // 2. Active Construction / Cabin Move Tool
-    if (activeTool) {
-      handleToolPlacement(gx, gy);
+    // 2. Requirement 2: Move ANY Object for FREE ('move_any')
+    if (activeTool === 'move_any') {
+      if (!movingTarget) {
+        // Select object to move
+        if (isCellInsideCabin(gx, gy)) {
+          movingTarget = { kind: 'cabin' };
+          document.getElementById('tool-banner-text').textContent = 'Toca nueva ubicación para la Cabaña';
+          AudioFX.play('tap');
+          return;
+        }
+        if (gx === state.well.gx && gy === state.well.gy) {
+          movingTarget = { kind: 'well' };
+          document.getElementById('tool-banner-text').textContent = 'Toca nueva ubicación para el Pozo';
+          AudioFX.play('tap');
+          return;
+        }
+        const st = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
+        if (st) {
+          movingTarget = { kind: 'structure', id: st.id };
+          document.getElementById('tool-banner-text').textContent = 'Toca nueva celda destino (Gratis)';
+          AudioFX.play('tap');
+          return;
+        }
+        showToast('Toca la cabaña, pozo o estructura que quieras mover');
+      } else {
+        // Place selected object at (gx, gy) for FREE
+        if (movingTarget.kind === 'cabin') {
+          const w = state.cabin.w, h = state.cabin.h;
+          if (gx < 1 || gy < 1 || gx + w >= GRID_COLS - 1 || gy + h >= GRID_ROWS - 1) return;
+          state.trees = state.trees.filter(t => !(t.gx >= gx && t.gx < gx + w && t.gy >= gy && t.gy < gy + h));
+          state.bushes = state.bushes.filter(b => !(b.gx >= gx && b.gx < gx + w && b.gy >= gy && b.gy < gy + h));
+          const dx = gx - state.cabin.gx;
+          const dy = gy - state.cabin.gy;
+          state.cabin.gx = gx;
+          state.cabin.gy = gy;
+          for (const s of state.structures) {
+            if (s.type === 'bed') { s.gx += dx; s.gy += dy; }
+          }
+        } else if (movingTarget.kind === 'well') {
+          state.well.gx = gx;
+          state.well.gy = gy;
+        } else if (movingTarget.kind === 'structure') {
+          const st = state.structures.find(s => s.id === movingTarget.id);
+          if (st) {
+            if (st.type === 'bed' && !isCellInsideCabin(gx, gy)) {
+              showToast('🛏️ Las camas deben ir dentro de la cabaña');
+              return;
+            }
+            st.gx = gx;
+            st.gy = gy;
+          }
+        }
+        recomputeFenceSafeZones();
+        AudioFX.play('build');
+        showToast('✅ Objeto movido gratis');
+        movingTarget = null;
+        document.getElementById('tool-banner-text').textContent = 'Toca otro objeto para mover (Gratis)';
+      }
       return;
     }
 
-    // 3. Check Creature Tap
-    for (const c of state.creatures) {
-      if (Math.hypot(wx - c.x, wy - c.y) < 22) {
-        selectedCreatureId = c.id;
-        updateCreatureCard();
-        document.getElementById('creature-card').classList.add('visible');
-        AudioFX.play('tap');
-        return;
-      }
+    // 3. Build / Bulldoze Tools
+    if (activeTool) {
+      handleBuildPlacement(gx, gy);
+      return;
     }
 
     // 4. Collect Water from Well
     if (Math.abs(gx - state.well.gx) <= 1 && Math.abs(gy - state.well.gy) <= 1) {
-      const totalBag = state.bagFood + state.bagWater;
-      if (totalBag < 10) {
+      if (state.bagFood + state.bagWater < 10) {
         state.bagWater++;
         AudioFX.play('tap');
         showToast(`💧 Agua recogida (${state.bagFood + state.bagWater}/10)`);
       } else {
-        showToast('🎒 Mochila llena (máx. 10 unidades)');
+        showToast('🎒 Mochila llena (10/10)');
       }
       return;
     }
@@ -1968,7 +2446,7 @@
         AudioFX.play('tap');
         showToast(`🍎 Fruto cosechado (${state.bagFood + state.bagWater}/10)`);
       } else {
-        showToast('🎒 Mochila llena (máx. 10 unidades)');
+        showToast('🎒 Mochila llena (10/10)');
       }
       return;
     }
@@ -1980,74 +2458,46 @@
         AudioFX.play('tap');
         showToast(`🍓 Baya recogida (${state.bagFood + state.bagWater}/10)`);
       } else {
-        showToast('🎒 Mochila llena (máx. 10 unidades)');
+        showToast('🎒 Mochila llena (10/10)');
       }
       return;
     }
 
-    // 6. Refill Food / Water Containers from Bag
-    const container = state.structures.find(s => s.gx === gx && s.gy === gy && (s.type === 'food' || s.type === 'water'));
-    if (container) {
-      if (container.type === 'food' && state.bagFood > 0 && container.amount < 5) {
-        const add = Math.min(state.bagFood, 5 - container.amount);
-        container.amount += add;
+    // 6. Refill Food/Water Containers
+    const cont = state.structures.find(s => s.gx === gx && s.gy === gy && (s.type === 'food' || s.type === 'water'));
+    if (cont) {
+      if (cont.type === 'food' && state.bagFood > 0 && cont.amount < 5) {
+        const add = Math.min(state.bagFood, 5 - cont.amount);
+        cont.amount += add;
         state.bagFood -= add;
         AudioFX.play('build');
-        showToast(`🥣 Comedero rellenado (${container.amount}/5)`);
-      } else if (container.type === 'water' && state.bagWater > 0 && container.amount < 5) {
-        const add = Math.min(state.bagWater, 5 - container.amount);
-        container.amount += add;
+        showToast(`🥣 Comedero rellenado (${cont.amount}/5)`);
+      } else if (cont.type === 'water' && state.bagWater > 0 && cont.amount < 5) {
+        const add = Math.min(state.bagWater, 5 - cont.amount);
+        cont.amount += add;
         state.bagWater -= add;
         AudioFX.play('build');
-        showToast(`🪣 Bebedero rellenado (${container.amount}/5)`);
+        showToast(`🪣 Bebedero rellenado (${cont.amount}/5)`);
       } else {
-        showToast(container.type === 'food' ? 'Necesitas frutos en tu mochila' : 'Necesitas agua del pozo');
+        showToast(cont.type === 'food' ? 'Recolecta frutos de árboles/arbustos' : 'Recolecta agua del pozo');
       }
       return;
     }
 
-    // Dismiss creature card if tapping empty ground
     selectedCreatureId = null;
     document.getElementById('creature-card').classList.remove('visible');
   }
 
-  function handleToolPlacement(gx, gy) {
-    // Requirement 1: Move Cabin anytime
-    if (activeTool === 'move_cabin') {
-      const w = state.cabin.w;
-      const h = state.cabin.h;
-      if (gx < 1 || gy < 1 || gx + w >= GRID_COLS - 1 || gy + h >= GRID_ROWS - 1) {
-        showToast('⚠️ Muy cerca del borde del mapa');
-        return;
-      }
-      // Clear any trees/bushes overlapping new cabin footprint
-      state.trees = state.trees.filter(t => !(t.gx >= gx && t.gx < gx + w && t.gy >= gy && t.gy < gy + h));
-      state.bushes = state.bushes.filter(b => !(b.gx >= gx && b.gx < gx + w && b.gy >= gy && b.gy < gy + h));
-      const dx = gx - state.cabin.gx;
-      const dy = gy - state.cabin.gy;
-      state.cabin.gx = gx;
-      state.cabin.gy = gy;
-      // Move beds along with cabin
-      for (const s of state.structures) {
-        if (s.type === 'bed') {
-          s.gx += dx;
-          s.gy += dy;
-        }
-      }
-      AudioFX.play('build');
-      showToast('🏠 ¡Cabaña reubicada!');
-      clearTool();
-      return;
-    }
-
+  function handleBuildPlacement(gx, gy) {
     if (activeTool === 'bulldoze') {
       const idx = state.structures.findIndex(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
       if (idx !== -1) {
         const rem = state.structures.splice(idx, 1)[0];
         const refunds = { fence: 2, bed: 7, food: 10, water: 10, bath: 12 };
         state.coins += refunds[rem.type] || 2;
+        recomputeFenceSafeZones();
         AudioFX.play('build');
-        showToast('🪓 Objeto retirado');
+        showToast('🪓 Estructura retirada');
       }
       return;
     }
@@ -2059,22 +2509,19 @@
       return;
     }
 
-    // Check container limits (max 3 food, max 3 water)
     if (activeTool === 'build_food' && state.structures.filter(s => s.type === 'food').length >= 3) {
-      showToast('⚠️ Máximo 3 comederos permitidos');
+      showToast('⚠️ Máximo 3 comederos');
       return;
     }
     if (activeTool === 'build_water' && state.structures.filter(s => s.type === 'water').length >= 3) {
-      showToast('⚠️ Máximo 3 bebederos permitidos');
+      showToast('⚠️ Máximo 3 bebederos');
       return;
     }
 
-    // Requirement 4: 2x2 Bathroom placement check
     const w = activeTool === 'build_bath' ? 2 : 1;
     const h = activeTool === 'build_bath' ? 2 : 1;
     if (gx + w > GRID_COLS || gy + h > GRID_ROWS) return;
 
-    // Validate free space
     for (let ix = gx; ix < gx + w; ix++) {
       for (let iy = gy; iy < gy + h; iy++) {
         if (activeTool === 'build_bed') {
@@ -2089,11 +2536,11 @@
           }
         }
         if (state.structures.some(s => ix >= s.gx && ix < s.gx + s.w && iy >= s.gy && iy < s.gy + s.h)) {
-          showToast('⚠️ Ya hay una estructura aquí');
+          showToast('⚠️ Ya existe una estructura ahí');
           return;
         }
         if (state.trees.some(t => t.gx === ix && t.gy === iy)) {
-          showToast('⚠️ Hay un árbol en esta celda');
+          showToast('⚠️ Hay un árbol ahí');
           return;
         }
       }
@@ -2114,100 +2561,99 @@
       gx, gy, w, h,
       amount: 0
     });
+    recomputeFenceSafeZones();
     AudioFX.play('build');
-    showToast('✅ ¡Construido!');
+    if (activeTool === 'build_fence' && safeZoneGrid.size > 0) {
+      showToast(`🛡️ ¡Zona segura cercada activa! (${safeZoneGrid.size} celdas protegidas)`);
+    } else {
+      showToast('✅ ¡Construido!');
+    }
   }
 
   // ==========================================
-  // UI & MINI-MENU BINDINGS (Req 2 & 6)
+  // MINI-MENU & UI CONTROLS
   // ==========================================
   const drawer = document.getElementById('mini-drawer');
   document.getElementById('mini-menu-btn').addEventListener('click', (e) => {
     e.stopPropagation();
+    document.getElementById('adopt-slots-txt').textContent = `${state.creatures.length}/${getMaxAdoptionSlots()}`;
     drawer.classList.toggle('open');
     AudioFX.play('tap');
   });
+  function closeDrawer() { drawer.classList.remove('open'); }
 
-  function closeDrawer() {
-    drawer.classList.remove('open');
-  }
-
-  // Tool selection buttons inside mini menu
   document.querySelectorAll('[data-tool]').forEach(btn => {
     btn.addEventListener('click', () => {
       const tool = btn.getAttribute('data-tool');
+      if (tool === 'toggle_door') {
+        state.cabin.doorOpen = !state.cabin.doorOpen;
+        recomputeFenceSafeZones();
+        document.getElementById('drawer-door-state').textContent = state.cabin.doorOpen ? 'Abierta' : 'Cerrada';
+        AudioFX.play('build');
+        showToast(state.cabin.doorOpen
+          ? '🚪 Puerta abierta'
+          : '🔒 Puerta cerrada: Temperatura de cabaña cómoda (21°C)');
+        return;
+      }
       if (tool === 'door_cycle') {
         const order = ['south', 'west', 'north', 'east'];
-        const labels = { south: 'Sur (Abajo)', west: 'Oeste (Izq)', north: 'Norte (Arriba)', east: 'Este (Der)' };
-        const next = order[(order.indexOf(state.cabin.doorSide) + 1) % 4];
-        state.cabin.doorSide = next;
+        state.cabin.doorSide = order[(order.indexOf(state.cabin.doorSide) + 1) % 4];
         AudioFX.play('build');
-        showToast(`🚪 Puerta movida al ${labels[next]}`);
+        showToast('🔄 Puerta rotada de pared');
         return;
       }
       activeTool = tool;
+      movingTarget = null;
       closeDrawer();
-      const names = {
-        move_cabin: 'Toca donde mover la cabaña',
-        build_fence: 'Toca para poner cerca (5 🪙)',
-        build_bed: 'Toca dentro de cabaña (15 🪙)',
-        build_food: 'Toca para poner comedero (20 🪙)',
-        build_water: 'Toca para poner bebedero (20 🪙)',
+      const hints = {
+        move_any: 'Toca cualquier objeto para moverlo (Gratis)',
+        build_fence: 'Toca celdas para cercar y rodear zona (5 🪙)',
+        build_bed: 'Toca dentro de la cabaña para cama (15 🪙)',
+        build_food: 'Toca para comedero (20 🪙)',
+        build_water: 'Toca para bebedero (20 🪙)',
         build_bath: 'Toca para baño 2x2 (25 🪙)',
-        bulldoze: 'Toca estructura a quitar'
+        bulldoze: 'Toca estructura a retirar'
       };
-      document.getElementById('tool-banner-text').textContent = names[tool];
+      document.getElementById('tool-banner-text').textContent = hints[tool];
       document.getElementById('tool-banner').classList.add('visible');
       document.getElementById('creature-card').classList.remove('visible');
     });
   });
 
-  function clearTool() {
+  document.getElementById('cancel-tool-btn').addEventListener('click', () => {
     activeTool = null;
+    movingTarget = null;
     document.getElementById('tool-banner').classList.remove('visible');
-  }
-  document.getElementById('cancel-tool-btn').addEventListener('click', clearTool);
-
-  // Zoom Buttons (Req 6)
-  document.getElementById('zoom-in').addEventListener('click', () => {
-    setZoom(cam.zoom + 0.25);
-    AudioFX.play('tap');
-  });
-  document.getElementById('zoom-out').addEventListener('click', () => {
-    setZoom(cam.zoom - 0.25);
-    AudioFX.play('tap');
   });
 
-  // Theme, Sound, Center, Save, Reset
-  document.getElementById('btn-theme').addEventListener('click', () => {
-    document.body.classList.toggle('dark-mode');
-    AudioFX.play('tap');
-  });
+  document.getElementById('zoom-in').addEventListener('click', () => { setZoom(cam.zoom + 0.25); AudioFX.play('tap'); });
+  document.getElementById('zoom-out').addEventListener('click', () => { setZoom(cam.zoom - 0.25); AudioFX.play('tap'); });
+
+  document.getElementById('btn-theme').addEventListener('click', () => document.body.classList.toggle('dark-mode'));
   document.getElementById('btn-sound').addEventListener('click', (e) => {
     AudioFX.enabled = !AudioFX.enabled;
-    e.currentTarget.textContent = AudioFX.enabled ? '🔊 Sonido' : '🔇 Mudo';
+    e.currentTarget.textContent = AudioFX.enabled ? '🔊 Audio' : '🔇 Mudo';
   });
   document.getElementById('btn-center').addEventListener('click', () => {
     cam.x = (state.cabin.gx + 2) * TILE_SIZE;
     cam.y = (state.cabin.gy + 1.5) * TILE_SIZE;
     cam.zoom = 1.0;
     closeDrawer();
-    AudioFX.play('tap');
   });
   document.getElementById('btn-save').addEventListener('click', () => {
-    localStorage.setItem('santuario_silvestre_v2', JSON.stringify(state));
+    localStorage.setItem('santuario_silvestre_v3', JSON.stringify(state));
     closeDrawer();
     AudioFX.play('coin');
     showToast('💾 Partida guardada');
   });
   document.getElementById('btn-reset').addEventListener('click', () => {
-    if (confirm('¿Seguro que deseas reiniciar todo el santuario?')) {
-      localStorage.removeItem('santuario_silvestre_v2');
+    if (confirm('¿Seguro que deseas reiniciar el santuario?')) {
+      localStorage.removeItem('santuario_silvestre_v3');
       location.reload();
     }
   });
 
-  // Creature Inspector Actions
+  // Creature Inspector Buttons
   document.getElementById('cc-close').addEventListener('click', () => {
     selectedCreatureId = null;
     document.getElementById('creature-card').classList.remove('visible');
@@ -2224,35 +2670,45 @@
     if (!c) return;
     if (state.bagFood > 0) {
       state.bagFood--;
-      c.hunger = Math.min(100, c.hunger + 40);
+      c.hunger = Math.min(100, c.hunger + 42);
       AudioFX.play('tap');
-      showToast(`🍎 Alimentaste a ${c.name}`);
-    } else {
-      showToast('No tienes frutos en la mochila');
-    }
+      showToast(`🍎 Diste fruta a ${c.name}`);
+    } else showToast('No tienes frutos en tu mochila');
   });
   document.getElementById('cc-water-hand').addEventListener('click', () => {
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
     if (state.bagWater > 0) {
       state.bagWater--;
-      c.thirst = Math.min(100, c.thirst + 45);
+      c.thirst = Math.min(100, c.thirst + 48);
       AudioFX.play('tap');
       showToast(`💧 Diste agua a ${c.name}`);
-    } else {
-      showToast('No tienes agua en la mochila');
-    }
+    } else showToast('No tienes agua en tu mochila');
   });
-  document.getElementById('cc-guide-potty').addEventListener('click', () => {
+  // Medicine treatment: Requires creature to be on a bed!
+  document.getElementById('cc-meds').addEventListener('click', () => {
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
-    const bath = state.structures.find(s => s.type === 'bath');
-    if (!bath) {
-      showToast('Construye primero una Zona de Baño 2x2');
+    if (c.sicknessLevel === 0) {
+      showToast(`${c.name} está completamente sana`);
       return;
     }
-    assignCreatureGoal(c, bath.gx, bath.gy, 'potty', bath.id);
-    showToast(`🚽 ${c.name} va hacia el baño 2x2`);
+    const onBed = isCreatureOnBed(c);
+    if (!onBed) {
+      showToast(`🛏️ Primero arrastra a ${c.name} hasta una cama para darle medicina`);
+      return;
+    }
+    if (state.coins < 10) {
+      showToast('🪙 La medicina cuesta 10 monedas');
+      return;
+    }
+    state.coins -= 10;
+    c.sicknessLevel = 0;
+    c.sicknessProgress = 0;
+    c.health = Math.min(100, c.health + 35);
+    c.state = 'idle';
+    AudioFX.play('coin');
+    showToast(`💊 ¡${c.name} fue curada en la cama! (-10 🪙)`);
   });
 
   function updateCreatureCard() {
@@ -2260,8 +2716,8 @@
     if (!c) return;
     const sp = SPECIES[c.speciesId];
     document.getElementById('cc-name').textContent = `${c.name} (${sp.name})`;
-    const stateLabels = { idle: 'Tranquilo', moving: 'Caminando', sleeping: 'Durmiendo 💤' };
-    document.getElementById('cc-state').textContent = stateLabels[c.state] || c.state;
+    const labels = { idle: 'Libre', moving: 'Corriendo', sleeping: 'Durmiendo 💤', playing: 'Jugando 🎉', sick_bed: 'En cama 🤒' };
+    document.getElementById('cc-state').textContent = labels[c.state] || c.state;
     document.getElementById('cc-hunger-txt').textContent = `${Math.round(c.hunger)}%`;
     document.getElementById('cc-hunger-bar').style.width = `${c.hunger}%`;
     document.getElementById('cc-thirst-txt').textContent = `${Math.round(c.thirst)}%`;
@@ -2270,7 +2726,9 @@
     document.getElementById('cc-energy-bar').style.width = `${c.energy}%`;
     document.getElementById('cc-potty-txt').textContent = `${Math.round(c.potty)}%`;
     document.getElementById('cc-potty-bar').style.width = `${c.potty}%`;
-    document.getElementById('cc-meta').textContent = `Edad: ${Math.floor(c.ageDays)}d | Baño: Paso ${c.pottyStage}/2 | Maña: ${sp.quirk} | Gusto: ${sp.fav}`;
+
+    const sickTxt = c.sicknessLevel === 0 ? 'Sana' : `Enferma Nv.${c.sicknessLevel}/3`;
+    document.getElementById('cc-meta').textContent = `Edad: ${Math.floor(c.ageDays)}d | Baño: ${c.pottyLessons}/2 | ${sickTxt} | ${sp.quirk}`;
   }
 
   // ==========================================
@@ -2279,7 +2737,6 @@
   function renderSpeciesGrid() {
     const grid = document.getElementById('species-grid');
     grid.innerHTML = '';
-    document.getElementById('unlocked-count').textContent = state.unlockedSpecies;
     SPECIES.forEach((sp, idx) => {
       const unlocked = idx < state.unlockedSpecies;
       const card = document.createElement('div');
@@ -2287,7 +2744,7 @@
       card.innerHTML = `
         <div style="width:24px;height:24px;border-radius:50%;background:${sp.body};border:2px solid ${sp.ear};"></div>
         <div class="species-name">${unlocked ? sp.name : '🔒 Bloqueado'}</div>
-        <div class="species-trait">${unlocked ? sp.quirk : 'Día ' + (Math.ceil((idx - 9)/5)*3)}</div>
+        <div class="species-trait">${unlocked ? sp.quirk : 'Día ' + (Math.ceil((idx - 11)/4)*3)}</div>
       `;
       if (unlocked) {
         card.addEventListener('click', () => {
@@ -2311,10 +2768,15 @@
 
   document.getElementById('btn-open-adopt').addEventListener('click', () => {
     closeDrawer();
-    document.getElementById('modal-heading').textContent = '🐾 Adoptar Nueva Criatura (30 🪙)';
+    const maxSlots = getMaxAdoptionSlots();
+    if (state.creatures.length >= maxSlots) {
+      showToast(`⚠️ Cupos llenos (${state.creatures.length}/${maxSlots}). Cuida 1 día o avanza estaciones.`);
+      return;
+    }
+    document.getElementById('modal-heading').textContent = `🐾 Adoptar (${state.creatures.length}/${maxSlots} cupos)`;
     document.getElementById('season-selector-wrap').classList.add('hidden');
     document.getElementById('close-adopt-btn').classList.remove('hidden');
-    document.getElementById('confirm-start-btn').textContent = 'Adoptar por 30 🪙';
+    document.getElementById('confirm-start-btn').textContent = 'Adoptar Criatura (25 🪙)';
     renderSpeciesGrid();
     document.getElementById('start-modal').classList.remove('hidden');
   });
@@ -2330,42 +2792,46 @@
       state.started = true;
       generateNature();
       initDefaultStructures();
+      recomputeFenceSafeZones();
       state.creatures.push(createCreature(selectedStartSpecies, rawName));
       cam.x = (state.cabin.gx + 2) * TILE_SIZE;
       cam.y = (state.cabin.gy + 1.5) * TILE_SIZE;
       document.getElementById('start-modal').classList.add('hidden');
       AudioFX.play('coin');
-      showToast('🌿 ¡Bienvenido a tu Santuario Silvestre!');
+      showToast('🌿 ¡Santuario iniciado con 200 monedas!');
     } else {
-      if (state.coins < 30) {
-        showToast('🪙 Necesitas 30 monedas para adoptar');
+      if (state.creatures.length >= getMaxAdoptionSlots()) {
+        showToast('⚠️ No tienes más cupos de adopción aún');
         return;
       }
-      state.coins -= 30;
+      if (state.coins < 25) {
+        showToast('🪙 Necesitas 25 monedas');
+        return;
+      }
+      state.coins -= 25;
       state.creatures.push(createCreature(selectedStartSpecies, rawName));
       document.getElementById('start-modal').classList.add('hidden');
       document.getElementById('creature-name-input').value = '';
       AudioFX.play('coin');
-      showToast('🐾 ¡Nueva criatura unida al santuario!');
+      showToast('🐾 ¡Nueva criatura adoptada!');
     }
   });
 
-  // Cemetery Modal
+  // Cemetery
   function updateCemeteryUI() {
     document.getElementById('cemetery-count').textContent = state.cemetery.length;
     const list = document.getElementById('cemetery-list');
     if (state.cemetery.length === 0) {
-      list.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">Ninguna criatura ha partido aún.</div>';
+      list.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">Sin registros aún.</div>';
       return;
     }
     list.innerHTML = state.cemetery.map(m => `
       <div class="list-item">
-        <div><strong>${m.name}</strong> (${m.speciesName})<br><span style="color:var(--text-muted);">Causa: ${m.cause}</span></div>
-        <div style="font-weight:800;">${m.ageDays} días</div>
+        <div><strong>${m.name}</strong> (${m.speciesName})<br><span style="color:var(--text-muted);">${m.cause}</span></div>
+        <div style="font-weight:800;">${m.ageDays}d</div>
       </div>
     `).join('');
   }
-
   document.getElementById('btn-open-cemetery').addEventListener('click', () => {
     closeDrawer();
     updateCemeteryUI();
@@ -2376,7 +2842,7 @@
   });
 
   // ==========================================
-  // HUD UPDATE & TOAST
+  // HUD & LOOP
   // ==========================================
   let toastTimeout = null;
   function showToast(msg) {
@@ -2384,7 +2850,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => el.classList.remove('show'), 2600);
+    toastTimeout = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
   function updateHUD() {
@@ -2397,17 +2863,15 @@
 
     const seasonIcons = ['🌸 Primavera', '☀️ Verano', '🍂 Otoño', '❄️ Invierno'];
     document.getElementById('hud-season').textContent = seasonIcons[state.seasonIndex];
-    document.getElementById('hud-temp').textContent = `🌡️ ${getCurrentTemperature()}°C`;
+    document.getElementById('hud-temp').textContent = `🌡️ Ext:${getExteriorTemp()}° | Cab:${getCabinTemp()}°`;
     document.getElementById('hud-bag').textContent = `${state.bagFood + state.bagWater}/10`;
     document.getElementById('hud-food').textContent = state.bagFood;
     document.getElementById('hud-water').textContent = state.bagWater;
+    document.getElementById('hud-door-pill').textContent = state.cabin.doorOpen ? '🚪 Abierta' : '🔒 Cerrada (21°C)';
 
     if (selectedCreatureId) updateCreatureCard();
   }
 
-  // ==========================================
-  // RESIZE & MAIN LOOP
-  // ==========================================
   function resizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
     canvas.width = window.innerWidth * dpr;
@@ -2416,29 +2880,26 @@
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  // Check Saved Game
-  const saved = localStorage.getItem('santuario_silvestre_v2');
+  const saved = localStorage.getItem('santuario_silvestre_v3');
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
       if (parsed && parsed.started) {
         state = { ...state, ...parsed };
+        recomputeFenceSafeZones();
         document.getElementById('start-modal').classList.add('hidden');
         updateCemeteryUI();
       }
     } catch (e) {}
   }
-  if (!state.started) {
-    renderSpeciesGrid();
-  }
+  if (!state.started) renderSpeciesGrid();
 
   let lastTime = performance.now();
   function gameLoop(now) {
     const dt = Math.min(0.1, (now - lastTime) / 1000);
     lastTime = now;
-
     if (state.started) {
-      updateEnvironmentAndWolves(dt);
+      updateEnvironmentAndPredators(dt);
       updateCreatures(dt);
       updateHUD();
     }
