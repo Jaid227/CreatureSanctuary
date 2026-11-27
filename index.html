@@ -1029,6 +1029,8 @@
   // ==========================================
   function createCreature(speciesId, name) {
     const door = getCabinDoorTile();
+    // Vida natural entre 10 y 20 años (1 año = 4 estaciones = 16 días de juego -> 160 a 320 días)
+    const maxAgeYears = 10 + Math.floor(Math.random() * 11);
     return {
       id: Date.now() + Math.random(),
       speciesId,
@@ -1044,8 +1046,10 @@
       sicknessProgress: 0,
       health: 100,
       ageDays: 0,
+      maxAgeYears,
       assignedBedId: null,
       state: 'idle',
+      actionTimer: 0,
       path: [],
       targetAction: null,
       targetObjId: null,
@@ -1099,9 +1103,11 @@
       const c = state.creatures[i];
       if (draggingEntity && draggingEntity.kind === 'creature' && draggingEntity.id === c.id) continue;
 
-      const sp = SPECIES[c.speciesId];
+      const sp = SPECIES[c.speciesId] || SPECIES[0];
       c.bobPhase += dt * (sp.speed / 11);
       c.ageDays += dt / DAY_DURATION_SEC;
+      if (!c.maxAgeYears) c.maxAgeYears = 15;
+      const ageYears = c.ageDays / 16; // 16 días = 1 año (4 estaciones)
 
       if (!state.day1BonusUnlocked && c.ageDays >= 1.0) {
         state.day1BonusUnlocked = true;
@@ -1117,7 +1123,20 @@
       const insideCabin = isCellInsideCabin(gx, gy);
       const localTemp = insideCabin ? cabTemp : extTemp;
 
-      if (c.state === 'sleeping') {
+      if (c.state === 'eating' || c.state === 'drinking') {
+        c.actionTimer = (c.actionTimer || 0) - dt;
+        const cont = state.structures.find(s => s.id === c.targetObjId);
+        if (c.state === 'eating') {
+          c.hunger = Math.min(100, c.hunger + dt * 14);
+        } else {
+          c.thirst = Math.min(100, c.thirst + dt * 16);
+        }
+        if (c.actionTimer <= 0 || !cont) {
+          c.state = 'idle';
+          c.targetObjId = null;
+          c.actionTimer = 0;
+        }
+      } else if (c.state === 'sleeping') {
         const bedHere = isCreatureOnBed(c);
         if (!bedHere) {
           c.state = 'idle';
@@ -1158,24 +1177,35 @@
         c.health = Math.max(0, c.health - dt * 1.0);
       }
 
-      if (c.health <= 0) {
-        let cause = 'Causas naturales';
-        if (c.sicknessLevel >= 3) cause = 'Enfermedad Nivel 3 sin tratar';
-        else if (c.hunger <= 0) cause = 'Inanición';
-        else if (c.thirst <= 0) cause = 'Deshidratación';
-        else if (localTemp < 9) cause = 'Hipotermia';
-        else if (localTemp > 32) cause = 'Golpe de calor';
+      const diedOfOldAge = ageYears >= c.maxAgeYears;
+      if (c.health <= 0 || diedOfOldAge) {
+        let cause = 'Muerte natural (vejez)';
+        if (!diedOfOldAge) {
+          if (state.predators.some(p => Math.hypot(p.x - c.x, p.y - c.y) < 42)) cause = 'Ataque de depredador';
+          else if (c.sicknessLevel >= 3) cause = 'Enfermedad Nivel 3 sin tratar';
+          else if (c.hunger <= 0) cause = 'Inanición';
+          else if (c.thirst <= 0) cause = 'Deshidratación';
+          else if (localTemp < 9) cause = 'Hipotermia';
+          else if (localTemp > 32) cause = 'Golpe de calor';
+          else cause = 'Salud agotada';
+        }
 
         state.cemetery.push({
           name: c.name,
           speciesName: sp.name,
           ageDays: Math.floor(c.ageDays),
+          ageYears: Math.floor(ageYears),
           cause
         });
         showToast(`🪦 ${c.name} ha fallecido (${cause})`);
         if (selectedCreatureId === c.id) {
           selectedCreatureId = null;
-          document.getElementById('creature-card').classList.remove('visible');
+          const ccEl = document.getElementById('creature-card');
+          if (ccEl) ccEl.classList.remove('visible');
+        }
+        if (draggingEntity && draggingEntity.kind === 'creature' && draggingEntity.id === c.id) {
+          draggingEntity = null;
+          isPanning = false;
         }
         state.creatures.splice(i, 1);
         updateCemeteryUI();
@@ -1313,18 +1343,28 @@
       const f = state.structures.find(s => s.id === c.targetObjId);
       if (f && f.amount > 0) {
         f.amount--;
-        c.hunger = Math.min(100, c.hunger + 45);
+        c.state = 'eating';
+        c.actionTimer = 3.2;
         AudioFX.play('tap');
+      } else {
+        c.state = 'idle';
+        c.targetObjId = null;
       }
-      c.state = 'idle';
+      c.targetAction = null;
+      return;
     } else if (c.targetAction === 'drink') {
       const w = state.structures.find(s => s.id === c.targetObjId);
       if (w && w.amount > 0) {
         w.amount--;
-        c.thirst = Math.min(100, c.thirst + 50);
+        c.state = 'drinking';
+        c.actionTimer = 3.2;
         AudioFX.play('tap');
+      } else {
+        c.state = 'idle';
+        c.targetObjId = null;
       }
-      c.state = 'idle';
+      c.targetAction = null;
+      return;
     } else if (c.targetAction === 'potty_bath') {
       c.potty = 0;
       AudioFX.play('coin');
@@ -1358,21 +1398,21 @@
           y: gy * TILE_SIZE + 22,
           hp: 8,
           maxHp: 8,
-          coinsReward: 3,
+          coinsReward: 5,
           stealsSupply: false,
-          timer: 75
+          timer: 95
         });
       } else {
         state.predators.push({
           id: Date.now() + Math.random(),
-          kind: 'raider_thief',
+          kind: 'creature_hunter',
           x: gx * TILE_SIZE + 22,
           y: gy * TILE_SIZE + 22,
-          hp: 3,
-          maxHp: 3,
-          coinsReward: 0,
-          stealsSupply: true,
-          timer: 65
+          hp: 8,
+          maxHp: 8,
+          coinsReward: 1,
+          stealsSupply: false,
+          timer: 85
         });
       }
     }
@@ -1399,15 +1439,15 @@
 
     if (state.day >= 1 && Math.floor(state.timeOfDay * 24) === 15 && state.lastRaiderDay < state.day) {
       state.lastRaiderDay = state.day;
-      spawnPredatorGroup('raider_thief', 2);
-      showToast('🦝 ¡Depredadores saqueadores buscan comerse la comida y agua!');
+      spawnPredatorGroup('creature_hunter', 2);
+      showToast('🐺 ¡Depredadores vienen a atacar tus criaturas! (8 toques, dan 1 🪙)');
     }
 
     state.seasonElapsed += dt;
     if (!state.midSeasonSpawned && state.seasonElapsed >= SEASON_DURATION_SEC * 0.5) {
       state.midSeasonSpawned = true;
-      spawnPredatorGroup('midseason_alpha', 2);
-      showToast('🐺 ¡Mitad de estación! Depredadores Alfa llegaron (8 toques, sueltan 3 🪙 c/u)');
+      spawnPredatorGroup('midseason_alpha', 5);
+      showToast('🐺 ¡Mitad de estación! Manada de 5 Depredadores Alfa (8 toques, sueltan 5 🪙 c/u)');
     }
     if (state.seasonElapsed >= SEASON_DURATION_SEC) {
       state.seasonElapsed = 0;
@@ -1421,14 +1461,10 @@
       const p = state.predators[i];
       p.timer -= dt;
       if (p.hp <= 0) {
-        if (p.coinsReward > 0) {
-          state.coins += p.coinsReward;
-          AudioFX.play('coin');
-          showToast(`🐺 Depredador derrotado: +${p.coinsReward} 🪙`);
-        } else {
-          AudioFX.play('build');
-          showToast('💨 Saqueador ahuyentado (0 🪙)');
-        }
+        const reward = p.coinsReward || 1;
+        state.coins += reward;
+        AudioFX.play('coin');
+        showToast(`🐺 Depredador derrotado: +${reward} 🪙`);
         state.predators.splice(i, 1);
         continue;
       }
@@ -1655,6 +1691,51 @@
       ctx.fillStyle = `rgba(255, 255, 255, ${state.lightningAlpha})`;
       ctx.fillRect(0, 0, w, h);
     }
+
+    // Mini flechas indicadoras hacia los depredadores
+    for (const p of state.predators) {
+      const sx = (p.x - cam.x) * cam.zoom + w / 2;
+      const sy = (p.y - cam.y) * cam.zoom + h / 2;
+      const pad = 28;
+      const isOffscreen = sx < pad || sx > w - pad || sy < pad + 34 || sy > h - pad - 18;
+      if (isOffscreen) {
+        const angle = Math.atan2(sy - h / 2, sx - w / 2);
+        const ax = Math.max(pad, Math.min(w - pad, sx));
+        const ay = Math.max(pad + 34, Math.min(h - pad - 18, sy));
+
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(angle);
+        ctx.fillStyle = p.kind === 'midseason_alpha' ? '#ef4444' : '#f59e0b';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(13, 0);
+        ctx.lineTo(-8, -8);
+        ctx.lineTo(-4, 0);
+        ctx.lineTo(-8, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // Mini flecha sobre el depredador en pantalla
+        ctx.save();
+        ctx.translate(sx, sy - 34 * cam.zoom);
+        ctx.fillStyle = p.kind === 'midseason_alpha' ? '#ef4444' : '#f59e0b';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 6);
+        ctx.lineTo(-6, -5);
+        ctx.lineTo(6, -5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     ctx.restore();
   }
 
@@ -2719,10 +2800,13 @@
       cemetery: [],
       predators: []
     };
+    clearHoldTimer();
+    isPanning = false;
     activeTool = null;
     movingTarget = null;
     draggingEntity = null;
     selectedCreatureId = null;
+    document.getElementById('cemetery-modal').classList.add('hidden');
     selectedStartSpecies = 0;
     selectedStartSeason = 0;
     safeZoneGrid.clear();
@@ -2790,17 +2874,17 @@
       showToast(`🛏️ Primero arrastra a ${c.name} hasta una cama para darle medicina`);
       return;
     }
-    if (state.coins < 10) {
-      showToast('🪙 La medicina cuesta 10 monedas');
+    if (state.coins < 2) {
+      showToast('🪙 La medicina cuesta 2 monedas');
       return;
     }
-    state.coins -= 10;
+    state.coins -= 2;
     c.sicknessLevel = 0;
     c.sicknessProgress = 0;
     c.health = Math.min(100, c.health + 35);
     c.state = 'idle';
     AudioFX.play('coin');
-    showToast(`💊 ¡${c.name} fue curada en la cama! (-10 🪙)`);
+    showToast(`💊 ¡${c.name} fue curada en la cama! (-2 🪙)`);
   });
 
   function updateCreatureCard() {
@@ -2808,7 +2892,15 @@
     if (!c) return;
     const sp = SPECIES[c.speciesId];
     document.getElementById('cc-name').textContent = `${c.name} (${sp.name})`;
-    const labels = { idle: 'Libre', moving: 'Corriendo', sleeping: 'Durmiendo 💤', playing: 'Jugando 🎉', sick_bed: 'En cama 🤒' };
+    const labels = {
+      idle: 'Libre',
+      moving: 'Corriendo',
+      sleeping: 'Durmiendo 💤',
+      eating: 'Comiendo 🍎',
+      drinking: 'Bebiendo 💧',
+      playing: 'Jugando 🎉',
+      sick_bed: 'En cama 🤒'
+    };
     document.getElementById('cc-state').textContent = labels[c.state] || c.state;
     document.getElementById('cc-hunger-txt').textContent = `${Math.round(c.hunger)}%`;
     document.getElementById('cc-hunger-bar').style.width = `${c.hunger}%`;
@@ -2820,25 +2912,36 @@
     document.getElementById('cc-potty-bar').style.width = `${c.potty}%`;
 
     const sickTxt = c.sicknessLevel === 0 ? 'Sana' : `Enferma Nv.${c.sicknessLevel}/3`;
-    document.getElementById('cc-meta').textContent = `Edad: ${Math.floor(c.ageDays)}d | Baño: ${c.pottyLessons}/2 | ${sickTxt} | ${sp.quirk}`;
+    const yr = Math.floor(c.ageDays / 16);
+    document.getElementById('cc-meta').textContent = `Edad: ${yr}a (${Math.floor(c.ageDays)}d) | Baño: ${c.pottyLessons}/2 | ${sickTxt}`;
   }
 
   // ==========================================
   // START & ADOPTION MODAL
   // ==========================================
+  function isSpeciesAdopted(speciesId) {
+    return state.creatures.some(c => c.speciesId === speciesId);
+  }
+
   function renderSpeciesGrid() {
     const grid = document.getElementById('species-grid');
     grid.innerHTML = '';
+    if (isSpeciesAdopted(selectedStartSpecies) || selectedStartSpecies >= state.unlockedSpecies) {
+      const firstAvail = SPECIES.findIndex((_, idx) => idx < state.unlockedSpecies && !isSpeciesAdopted(idx));
+      if (firstAvail !== -1) selectedStartSpecies = firstAvail;
+    }
     SPECIES.forEach((sp, idx) => {
       const unlocked = idx < state.unlockedSpecies;
+      const alreadyAdopted = isSpeciesAdopted(idx);
+      const selectable = unlocked && !alreadyAdopted;
       const card = document.createElement('div');
-      card.className = `species-card ${idx === selectedStartSpecies ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
+      card.className = `species-card ${idx === selectedStartSpecies && selectable ? 'selected' : ''} ${!selectable ? 'locked' : ''}`;
       card.innerHTML = `
         <div style="width:24px;height:24px;border-radius:50%;background:${sp.body};border:2px solid ${sp.ear};"></div>
-        <div class="species-name">${unlocked ? sp.name : '🔒 Bloqueado'}</div>
-        <div class="species-trait">${unlocked ? sp.quirk : 'Día ' + (Math.ceil((idx - 11)/4)*3)}</div>
+        <div class="species-name">${alreadyAdopted ? '✅ Adoptada' : (unlocked ? sp.name : '🔒 Bloqueado')}</div>
+        <div class="species-trait">${alreadyAdopted ? sp.name : (unlocked ? sp.quirk : 'Día ' + (Math.ceil((idx - 11)/4)*3))}</div>
       `;
-      if (unlocked) {
+      if (selectable) {
         card.addEventListener('click', () => {
           selectedStartSpecies = idx;
           renderSpeciesGrid();
@@ -2868,7 +2971,12 @@
     document.getElementById('modal-heading').textContent = `🐾 Adoptar (${state.creatures.length}/${maxSlots} cupos)`;
     document.getElementById('season-selector-wrap').classList.add('hidden');
     document.getElementById('close-adopt-btn').classList.remove('hidden');
-    document.getElementById('confirm-start-btn').textContent = 'Adoptar Criatura (25 🪙)';
+    const hasAvailable = SPECIES.some((_, idx) => idx < state.unlockedSpecies && !isSpeciesAdopted(idx));
+    if (!hasAvailable) {
+      showToast('⚠️ Ya adoptaste todas las especies desbloqueadas');
+      return;
+    }
+    document.getElementById('confirm-start-btn').textContent = 'Adoptar Criatura (10 🪙)';
     renderSpeciesGrid();
     document.getElementById('start-modal').classList.remove('hidden');
   });
@@ -2896,11 +3004,15 @@
         showToast('⚠️ No tienes más cupos de adopción aún');
         return;
       }
-      if (state.coins < 10) {
-        showToast('🪙 Necesitas 25 monedas');
+      if (isSpeciesAdopted(selectedStartSpecies)) {
+        showToast('⚠️ Esta criatura ya fue adoptada, elige otra distinta');
         return;
       }
-      state.coins -= 25;
+      if (state.coins < 10) {
+        showToast('🪙 Necesitas 10 monedas');
+        return;
+      }
+      state.coins -= 10;
       state.creatures.push(createCreature(selectedStartSpecies, rawName));
       document.getElementById('start-modal').classList.add('hidden');
       document.getElementById('creature-name-input').value = '';
@@ -2920,7 +3032,7 @@
     list.innerHTML = state.cemetery.map(m => `
       <div class="list-item">
         <div><strong>${m.name}</strong> (${m.speciesName})<br><span style="color:var(--text-muted);">${m.cause}</span></div>
-        <div style="font-weight:800;">${m.ageDays}d</div>
+        <div style="font-weight:800;">${m.ageYears !== undefined ? m.ageYears + 'a (' + m.ageDays + 'd)' : m.ageDays + 'd'}</div>
       </div>
     `).join('');
   }
@@ -3014,16 +3126,28 @@
   }
   if (!state.started) renderSpeciesGrid();
 
+  // Reset pointer/touch locks if touch is interrupted or cancelled on mobile
+  window.addEventListener('touchcancel', () => {
+    clearHoldTimer();
+    isPanning = false;
+    draggingEntity = null;
+    pinchDistStart = 0;
+  });
+
   let lastTime = performance.now();
   function gameLoop(now) {
-    const dt = Math.min(0.1, (now - lastTime) / 1000);
-    lastTime = now;
-    if (state.started) {
-      updateEnvironmentAndPredators(dt);
-      updateCreatures(dt);
-      updateHUD();
+    try {
+      const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+      if (state.started) {
+        updateEnvironmentAndPredators(dt);
+        updateCreatures(dt);
+        updateHUD();
+      }
+      drawWorld();
+    } catch (err) {
+      console.error(err);
     }
-    drawWorld();
     requestAnimationFrame(gameLoop);
   }
   requestAnimationFrame(gameLoop);
