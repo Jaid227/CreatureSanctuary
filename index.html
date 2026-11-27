@@ -514,9 +514,8 @@
 <!-- Top-Right Mini Menu -->
 <button id="mini-menu-btn" aria-label="Menú">☰</button>
 <div id="mini-drawer">
-  <div class="drawer-title">Mover y Puerta (Gratis)</div>
-  <div class="grid-3">
-    <button class="btn-tool" data-tool="move_any">✋ Mover Todo<small>Gratis</small></button>
+  <div class="drawer-title">Puerta de Cabaña</div>
+  <div class="grid-2">
     <button class="btn-tool" data-tool="toggle_door">🚪 Puerta<small id="drawer-door-state">Abierta</small></button>
     <button class="btn-tool" data-tool="door_cycle">🔄 Rotar<small>4 lados</small></button>
   </div>
@@ -608,6 +607,22 @@
   </div>
 </div>
 
+<!-- Confirm Reset Modal -->
+<div id="reset-modal" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:340px;">
+    <div class="modal-title">
+      <span>⚠️ Reiniciar todo</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--text-muted);line-height:1.4;">
+      ¿Estás seguro de que deseas reiniciar todo? Se borrarán tus monedas, criaturas, estructuras, cementerio y el guardado del dispositivo.
+    </div>
+    <div class="grid-2" style="margin-top:4px;">
+      <button class="btn-row" id="cancel-reset-btn" style="justify-content:center;">Cancelar</button>
+      <button class="primary-btn" id="confirm-reset-btn" style="background:var(--danger);padding:8px;">Sí, reiniciar todo</button>
+    </div>
+  </div>
+</div>
+
 <!-- Cemetery Modal -->
 <div id="cemetery-modal" class="modal-overlay hidden">
   <div class="modal-box">
@@ -681,7 +696,7 @@
   };
 
   // ==========================================
-  // 30 DISTINCT ANIMAL SPECIES WITH UNIQUE BEHAVIORS & QUIRKS
+  // 30 DISTINCT ANIMAL SPECIES
   // ==========================================
   const SPECIES = [
     { id: 0, name: 'Zorro Rojo', body: '#ea580c', ear: '#1e1b18', belly: '#fff7ed', tail: 'bushy', ears: 'pointy', speed: 78, quirk: 'Corre en zig-zag y juega', fav: 'Bayas' },
@@ -722,12 +737,12 @@
   const GRID_COLS = 40;
   const GRID_ROWS = 40;
   const TILE_SIZE = 44;
-  const SEASON_DURATION_SEC = 7200; // 2 hours real time per season
-  const DAY_DURATION_SEC = 300; // 5 real minutes = 24h in-game
+  const SEASON_DURATION_SEC = 7200;
+  const DAY_DURATION_SEC = 300;
 
   let state = {
     started: false,
-    coins: 200, // 200 coins to buy lots of 5-coin wooden fences
+    coins: 200,
     day: 1,
     timeOfDay: 8 / 24,
     seasonIndex: 0,
@@ -748,19 +763,18 @@
       w: 4,
       h: 3,
       doorSide: 'south',
-      doorOpen: true // Closed door regulates cabin temperature!
+      doorOpen: true
     },
     well: { gx: 14, gy: 18 },
-    structures: [], // { id, type: 'fence'|'bed'|'food'|'water'|'bath', gx, gy, w, h, amount }
-    poops: [], // { id, creatureId, x, y, inBath: boolean }
+    structures: [],
+    poops: [],
     trees: [],
     bushes: [],
     creatures: [],
     cemetery: [],
-    predators: [] // { id, kind: 'midseason_alpha'|'raider_thief'|'night_wolf', x, y, hp, maxHp, coinsReward, stealsSupply, timer }
+    predators: []
   };
 
-  // Camera
   const cam = {
     x: 19 * TILE_SIZE,
     y: 19 * TILE_SIZE,
@@ -769,8 +783,8 @@
     maxZoom: 2.2
   };
 
-  let activeTool = null; // 'move_any', 'build_fence', 'build_bed', 'build_food', 'build_water', 'build_bath', 'bulldoze'
-  let movingTarget = null; // { kind: 'cabin'|'well'|'structure', id }
+  let activeTool = null;
+  let movingTarget = null; // { kind: 'cabin'|'structure', id }
   let draggingEntity = null; // { kind: 'creature'|'poop', id }
   let selectedCreatureId = null;
   let selectedStartSpecies = 0;
@@ -781,8 +795,6 @@
 
   // ==========================================
   // ADOPTION SLOT LOGIC
-  // Initial: 1 creature. After 1 day caring for it: +2 slots (total 3).
-  // Each season completed: +2 more slots (so after 2 seasons, can adopt +4 more).
   // ==========================================
   function getMaxAdoptionSlots() {
     let slots = 1;
@@ -867,16 +879,14 @@
     return t;
   }
 
-  // Cabin temperature becomes comfortable (21°C) when the door is closed!
   function getCabinTemp() {
     const ext = getExteriorTemp();
     if (!state.cabin.doorOpen) {
-      return 21; // Insulated & climate-controlled when door is closed
+      return 21;
     }
-    return Math.round((ext + 21) / 2); // Partially drafts when door is open
+    return Math.round((ext + 21) / 2);
   }
 
-  // Flood-fill check from map border (0,0) to determine if a tile is enclosed by connected wooden fences
   let safeZoneGrid = new Set();
   function recomputeFenceSafeZones() {
     const blocked = new Set();
@@ -885,7 +895,6 @@
         blocked.add(`${s.gx},${s.gy}`);
       }
     }
-    // Cabin walls also act as solid barrier when door is closed
     for (let x = state.cabin.gx; x < state.cabin.gx + state.cabin.w; x++) {
       for (let y = state.cabin.gy; y < state.cabin.gy + state.cabin.h; y++) {
         blocked.add(`${x},${y}`);
@@ -944,7 +953,7 @@
     const aIn = isCellInsideCabin(ax, ay);
     const bIn = isCellInsideCabin(bx, by);
     if (aIn === bIn) return true;
-    if (!state.cabin.doorOpen) return false; // Closed door blocks passage
+    if (!state.cabin.doorOpen) return false;
     const outDoor = getCabinDoorTile();
     const inDoor = getCabinInnerDoorTile();
     return (ax === outDoor.gx && ay === outDoor.gy && bx === inDoor.gx && by === inDoor.gy) ||
@@ -1030,13 +1039,13 @@
       thirst: 85,
       energy: 95,
       potty: 20,
-      pottyLessons: 0, // 0, 1, or 2 (trained at 2)
-      sicknessLevel: 0, // 0 = healthy, 1 = mild, 2 = moderate, 3 = critical (silent alarm)
+      pottyLessons: 0,
+      sicknessLevel: 0,
       sicknessProgress: 0,
       health: 100,
       ageDays: 0,
       assignedBedId: null,
-      state: 'idle', // idle, moving, sleeping, playing, sick_bed
+      state: 'idle',
       path: [],
       targetAction: null,
       targetObjId: null,
@@ -1077,7 +1086,6 @@
 
     let anyLevel3Sick = false;
 
-    // Release bed claims if creature is no longer sleeping or sick on it
     const occupiedBedIds = new Set();
     for (const c of state.creatures) {
       if ((c.state === 'sleeping' || c.state === 'sick_bed') && c.assignedBedId) {
@@ -1095,13 +1103,11 @@
       c.bobPhase += dt * (sp.speed / 11);
       c.ageDays += dt / DAY_DURATION_SEC;
 
-      // Unlock +2 adoption slots after caring for first creature for 1 full day
       if (!state.day1BonusUnlocked && c.ageDays >= 1.0) {
         state.day1BonusUnlocked = true;
         showToast('🎉 ¡Cuidaste 1 día a tu criatura! Ya puedes adoptar 2 más');
       }
 
-      // Needs decay
       c.hunger = Math.max(0, c.hunger - dt * 0.38);
       c.thirst = Math.max(0, c.thirst - dt * 0.48);
       c.potty = Math.min(100, c.potty + dt * 0.45);
@@ -1111,7 +1117,6 @@
       const insideCabin = isCellInsideCabin(gx, gy);
       const localTemp = insideCabin ? cabTemp : extTemp;
 
-      // Requirement 1: Creatures ONLY sleep if they reach an available bed!
       if (c.state === 'sleeping') {
         const bedHere = isCreatureOnBed(c);
         if (!bedHere) {
@@ -1127,7 +1132,6 @@
         c.energy = Math.max(0, c.energy - dt * 0.32);
       }
 
-      // Sickness progression (3 levels) due to cold/heat exposure, dirty ground, or low needs
       const uncomfortableTemp = (localTemp < 9 || localTemp > 32);
       const nearPoop = state.poops.some(p => !p.inBath && Math.hypot(p.x - c.x, p.y - c.y) < 90);
       if (uncomfortableTemp || nearPoop || c.hunger < 10 || c.thirst < 10) {
@@ -1154,7 +1158,6 @@
         c.health = Math.max(0, c.health - dt * 1.0);
       }
 
-      // Death -> Cemetery
       if (c.health <= 0) {
         let cause = 'Causas naturales';
         if (c.sicknessLevel >= 3) cause = 'Enfermedad Nivel 3 sin tratar';
@@ -1179,12 +1182,10 @@
         continue;
       }
 
-      // Autonomous AI Behavior
       if (c.state === 'idle' || c.state === 'playing' || (c.state === 'moving' && c.path.length === 0)) {
         if (c.state === 'moving') c.state = 'idle';
         let decided = false;
 
-        // 1. Seek bed if tired, night, storm, or extreme temperature (ONLY sleeps if a free bed exists!)
         if ((isNight || isStorm || uncomfortableTemp || c.energy < 26) && c.sicknessLevel === 0) {
           const freeBed = state.structures.find(s => s.type === 'bed' && !occupiedBedIds.has(s.id));
           if (freeBed) {
@@ -1197,24 +1198,20 @@
               decided = assignCreatureGoal(c, freeBed.gx, freeBed.gy, 'sleep', freeBed.id);
             }
           } else if (!insideCabin && state.cabin.doorOpen) {
-            // If no bed is free, still shelter inside cabin without sleeping
             decided = assignCreatureGoal(c, state.cabin.gx + 1, state.cabin.gy + 1, 'wander');
           }
         }
 
-        // 2. Thirst
         if (!decided && c.thirst < 55) {
           const w = state.structures.find(s => s.type === 'water' && s.amount > 0);
           if (w) decided = assignCreatureGoal(c, w.gx, w.gy, 'drink', w.id);
         }
 
-        // 3. Hunger
         if (!decided && c.hunger < 55) {
           const f = state.structures.find(s => s.type === 'food' && s.amount > 0);
           if (f) decided = assignCreatureGoal(c, f.gx, f.gy, 'eat', f.id);
         }
 
-        // 4. Potty logic: Initially poops anywhere! Only uses 2x2 bath after 2 lessons!
         if (!decided && c.potty >= 78) {
           const bath = state.structures.find(s => s.type === 'bath');
           if (c.pottyLessons >= 2 && bath) {
@@ -1222,7 +1219,6 @@
             const by = bath.gy + Math.floor(Math.random() * 2);
             decided = assignCreatureGoal(c, bx, by, 'potty_bath', bath.id);
           } else if (c.potty >= 92) {
-            // Poops wherever it currently stands!
             c.potty = 0;
             state.poops.push({
               id: Date.now() + Math.random(),
@@ -1235,7 +1231,6 @@
           }
         }
 
-        // 5. Play with another creature on the open map!
         if (!decided && state.creatures.length > 1 && Math.random() < 0.025) {
           const buddy = state.creatures.find(other => other.id !== c.id && other.state !== 'sleeping');
           if (buddy) {
@@ -1245,7 +1240,6 @@
           }
         }
 
-        // 6. Run & explore freely around the wide map
         if (!decided && Math.random() < 0.04) {
           const rx = gx + Math.floor(Math.random() * 11) - 5;
           const ry = gy + Math.floor(Math.random() * 11) - 5;
@@ -1255,7 +1249,6 @@
         }
       }
 
-      // Movement execution along A* Path
       if (c.state === 'moving' && c.path.length > 0) {
         const nextNode = c.path[0];
         const targetPx = (nextNode.gx + 0.5) * TILE_SIZE;
@@ -1295,7 +1288,6 @@
       }
     }
 
-    // Silent Urgent Alarm Banner toggle for Level 3 Sickness
     const alarmEl = document.getElementById('urgent-alarm');
     if (anyLevel3Sick) {
       const sickOne = state.creatures.find(c => c.sicknessLevel === 3);
@@ -1310,7 +1302,6 @@
   function completeCreatureAction(c, occupiedBedIds) {
     if (c.targetAction === 'sleep') {
       const bed = state.structures.find(s => s.id === c.targetObjId);
-      // Only sleep if bed is still free!
       if (bed && !occupiedBedIds.has(bed.id)) {
         c.state = 'sleeping';
         c.assignedBedId = bed.id;
@@ -1348,9 +1339,7 @@
   }
 
   // ==========================================
-  // PREDATORS:
-  // 1) Mid-season Alpha Predators (8 clicks HP, drops 3 coins each)
-  // 2) Supply Raiders / Thieves (3 clicks HP, drops 0 coins, steals food/water from containers!)
+  // PREDATORS
   // ==========================================
   function spawnPredatorGroup(kind, count) {
     for (let i = 0; i < count; i++) {
@@ -1400,7 +1389,6 @@
       }
     }
 
-    // Nightly coin reward (+1 coin per creature)
     const isNight = state.timeOfDay > 0.84;
     if (isNight && state.lastNightPaidDay < state.day && state.creatures.length > 0) {
       state.lastNightPaidDay = state.day;
@@ -1409,14 +1397,12 @@
       showToast(`🌙 Bono nocturno: +${state.creatures.length} 🪙`);
     }
 
-    // Spawn Supply Raiders (3 clicks HP, 0 coins, steal food/water from containers)
     if (state.day >= 1 && Math.floor(state.timeOfDay * 24) === 15 && state.lastRaiderDay < state.day) {
       state.lastRaiderDay = state.day;
       spawnPredatorGroup('raider_thief', 2);
       showToast('🦝 ¡Depredadores saqueadores buscan comerse la comida y agua!');
     }
 
-    // Season progression (2 hours = 7200s) & Mid-Season Alpha Predators (8 clicks HP, 3 coins each)
     state.seasonElapsed += dt;
     if (!state.midSeasonSpawned && state.seasonElapsed >= SEASON_DURATION_SEC * 0.5) {
       state.midSeasonSpawned = true;
@@ -1431,7 +1417,6 @@
       showToast(`🌎 ¡Nueva estación! Se desbloquean +2 espacios de adopción`);
     }
 
-    // Update Predators (Blocked by connected wooden fences!)
     for (let i = state.predators.length - 1; i >= 0; i--) {
       const p = state.predators[i];
       p.timer -= dt;
@@ -1452,7 +1437,6 @@
         continue;
       }
 
-      // Target selection: Supply thieves seek full feeders/waterers; Alphas seek creatures
       let targetPos = null;
       let targetObj = null;
 
@@ -1485,7 +1469,6 @@
           const ngx = Math.floor(nx / TILE_SIZE);
           const ngy = Math.floor(ny / TILE_SIZE);
 
-          // Connected wooden fences & safe enclosed zones block predators!
           const hitsFence = state.structures.some(s => s.type === 'fence' && s.gx === ngx && s.gy === ngy);
           const entersSafeZone = safeZoneGrid.has(`${ngx},${ngy}`);
           if (!hitsFence && !entersSafeZone && !isCellInsideCabin(ngx, ngy)) {
@@ -1494,7 +1477,6 @@
           }
         } else if (targetObj) {
           if (p.stealsSupply && targetObj.amount !== undefined) {
-            // Eat/drink container supplies!
             p.eatAccum = (p.eatAccum || 0) + dt;
             if (p.eatAccum >= 1.5 && targetObj.amount > 0) {
               targetObj.amount--;
@@ -1508,7 +1490,6 @@
       }
     }
 
-    // Weather & lightning
     if (Math.random() < dt * 0.015) {
       const weathers = ['clear', 'clear', 'rain', 'storm'];
       state.weather = weathers[Math.floor(Math.random() * weathers.length)];
@@ -1521,7 +1502,6 @@
       state.lightningAlpha = Math.max(0, state.lightningAlpha - dt * 2.2);
     }
 
-    // Regenerate fruits
     for (const t of state.trees) {
       if (t.type === 'berry' && t.fruit < 3) {
         t.regenTimer += dt;
@@ -1546,7 +1526,6 @@
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    // Rich seasonal meadow base
     const groundColors = ['#4ade80', '#84cc16', '#d97706', '#e2e8f0'];
     const patchColors = ['#22c55e', '#65a30d', '#b45309', '#cbd5e1'];
     ctx.fillStyle = groundColors[state.seasonIndex];
@@ -1556,7 +1535,6 @@
     ctx.scale(cam.zoom, cam.zoom);
     ctx.translate(-cam.x, -cam.y);
 
-    // Meadow tiles, flowers & safe-zone tint
     for (let gx = 0; gx < GRID_COLS; gx++) {
       for (let gy = 0; gy < GRID_ROWS; gy++) {
         const px = gx * TILE_SIZE;
@@ -1567,12 +1545,10 @@
           ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
           ctx.globalAlpha = 1;
         }
-        // Highlight enclosed safe fence zone softly
         if (safeZoneGrid.has(`${gx},${gy}`)) {
           ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
           ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
         }
-        // Wildflowers & grass tufts
         const hash = (gx * 17 + gy * 31) % 11;
         if (hash === 0) {
           ctx.strokeStyle = state.seasonIndex === 3 ? '#94a3b8' : '#15803d';
@@ -1590,23 +1566,18 @@
       }
     }
 
-    // Map perimeter fence/border
     ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
     ctx.lineWidth = 5;
     ctx.strokeRect(0, 0, GRID_COLS * TILE_SIZE, GRID_ROWS * TILE_SIZE);
 
-    // Draw Stone Well
     drawDetailedWell(state.well.gx * TILE_SIZE, state.well.gy * TILE_SIZE);
 
-    // Draw 2x2 Sanitary Bathroom Zone
     for (const s of state.structures) {
       if (s.type === 'bath') drawDetailedBath2x2(s.gx * TILE_SIZE, s.gy * TILE_SIZE);
     }
 
-    // Draw Cabin
     drawDetailedCabin();
 
-    // Draw Connected Wooden Fences, Beds, Feeders & Water Troughs
     for (const s of state.structures) {
       const px = s.gx * TILE_SIZE;
       const py = s.gy * TILE_SIZE;
@@ -1616,33 +1587,28 @@
       else if (s.type === 'water') drawDetailedContainer(px, py, 'water', s.amount);
     }
 
-    // Draw Bushes
     for (const b of state.bushes) {
       drawDetailedBush(b.gx * TILE_SIZE, b.gy * TILE_SIZE, b.berry);
     }
 
-    // Draw Poops (Draggable to 2x2 bathroom!)
     for (const poop of state.poops) {
       drawPoop(poop.x, poop.y, poop.inBath);
     }
 
-    // Draw Creatures
     const sortedCreatures = [...state.creatures].sort((a, b) => a.y - b.y);
     for (const c of sortedCreatures) {
       drawDetailedCreature(c);
     }
 
-    // Draw Predators
     for (const p of state.predators) {
       drawDetailedPredator(p);
     }
 
-    // Draw Trees
     for (const t of state.trees) {
       drawDetailedTree(t.gx * TILE_SIZE, t.gy * TILE_SIZE, t.type, t.fruit);
     }
 
-    // Grid overlay when placing/moving
+    // Grid & highlight when placing or moving an object
     if (activeTool || movingTarget) {
       ctx.strokeStyle = 'rgba(255,255,255,0.42)';
       ctx.lineWidth = 1;
@@ -1651,11 +1617,20 @@
           ctx.strokeRect(gx * TILE_SIZE, gy * TILE_SIZE, TILE_SIZE, TILE_SIZE);
         }
       }
+      if (movingTarget) {
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        if (movingTarget.kind === 'cabin') {
+          ctx.strokeRect(state.cabin.gx * TILE_SIZE, state.cabin.gy * TILE_SIZE, state.cabin.w * TILE_SIZE, state.cabin.h * TILE_SIZE);
+        } else if (movingTarget.kind === 'structure') {
+          const st = state.structures.find(s => s.id === movingTarget.id);
+          if (st) ctx.strokeRect(st.gx * TILE_SIZE, st.gy * TILE_SIZE, st.w * TILE_SIZE, st.h * TILE_SIZE);
+        }
+      }
     }
 
     ctx.restore();
 
-    // Day/Night & Weather Overlay
     ctx.save();
     ctx.scale(dpr, dpr);
     const nightAlpha = getNightDarkness();
@@ -1697,7 +1672,6 @@
     ctx.ellipse(px + 22, py + 36, 19, 8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cobblestone base
     ctx.fillStyle = '#64748b';
     ctx.beginPath();
     ctx.roundRect(px + 5, py + 15, 34, 22, 8);
@@ -1706,14 +1680,12 @@
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Stone brick lines
     ctx.beginPath();
     ctx.moveTo(px + 6, py + 25); ctx.lineTo(px + 38, py + 25);
     ctx.moveTo(px + 16, py + 15); ctx.lineTo(px + 16, py + 25);
     ctx.moveTo(px + 28, py + 25); ctx.lineTo(px + 28, py + 37);
     ctx.stroke();
 
-    // Shimmering water
     ctx.fillStyle = '#0284c7';
     ctx.beginPath();
     ctx.ellipse(px + 22, py + 18, 13, 5.5, 0, 0, Math.PI * 2);
@@ -1723,7 +1695,6 @@
     ctx.ellipse(px + 19, py + 17, 5, 2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Timber posts & shingled roof
     ctx.fillStyle = '#78350f';
     ctx.fillRect(px + 7, py + 3, 3.5, 15);
     ctx.fillRect(px + 33.5, py + 3, 3.5, 15);
@@ -1745,11 +1716,9 @@
     const pw = c.w * TILE_SIZE;
     const ph = c.h * TILE_SIZE;
 
-    // Drop shadow
     ctx.fillStyle = 'rgba(0,0,0,0.24)';
     ctx.fillRect(px + 5, py + 6, pw, ph);
 
-    // Hardwood floor planks with wood grain
     ctx.fillStyle = '#deb887';
     ctx.fillRect(px, py, pw, ph);
     ctx.strokeStyle = '#b8864b';
@@ -1758,7 +1727,6 @@
       ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + pw, y); ctx.stroke();
     }
 
-    // Woven circular rug in center
     ctx.fillStyle = '#0d9488';
     ctx.beginPath();
     ctx.ellipse(px + pw / 2, py + ph / 2 + 4, 26, 16, 0, 0, Math.PI * 2);
@@ -1767,12 +1735,10 @@
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Thermal Comfort Stove / Fireplace (Top-Right corner)
     ctx.fillStyle = '#1e293b';
     ctx.beginPath();
     ctx.roundRect(px + pw - 36, py + 6, 28, 24, 5);
     ctx.fill();
-    // Warm glow aura when door is closed
     if (!c.doorOpen) {
       ctx.fillStyle = 'rgba(251, 146, 60, 0.25)';
       ctx.beginPath();
@@ -1788,12 +1754,10 @@
     ctx.arc(px + pw - 22, py + 20, 3, 0, Math.PI * 2);
     ctx.fill();
 
-    // Log Cabin Walls
     ctx.strokeStyle = '#5c3317';
     ctx.lineWidth = 7.5;
     ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
 
-    // Door Frame & Swing Leaf (Open vs Closed)
     ctx.fillStyle = c.doorOpen ? '#fde047' : '#92400e';
     if (c.doorSide === 'south') {
       ctx.fillRect(px + TILE_SIZE + 4, py + ph - 6, TILE_SIZE - 8, 9);
@@ -1805,12 +1769,10 @@
       ctx.fillRect(px + pw - 6, py + TILE_SIZE + 4, 9, TILE_SIZE - 8);
     }
 
-    // Translucent roof border
     ctx.fillStyle = 'rgba(153, 27, 27, 0.28)';
     ctx.fillRect(px - 3, py - 3, pw + 6, 11);
   }
 
-  // Connected Wooden Fences (visually link horizontally & vertically!)
   function drawConnectedFence(gx, gy, px, py) {
     const hasLeft = state.structures.some(s => s.type === 'fence' && s.gx === gx - 1 && s.gy === gy);
     const hasRight = state.structures.some(s => s.type === 'fence' && s.gx === gx + 1 && s.gy === gy);
@@ -1818,17 +1780,14 @@
     const hasDown = state.structures.some(s => s.type === 'fence' && s.gx === gx && s.gy === gy + 1);
 
     ctx.fillStyle = '#92400e';
-    // Horizontal rails connecting neighbors
     const railX1 = hasLeft ? px : px + 14;
     const railX2 = hasRight ? px + TILE_SIZE : px + 30;
     ctx.fillRect(railX1, py + 16, railX2 - railX1, 5);
     ctx.fillRect(railX1, py + 27, railX2 - railX1, 5);
 
-    // Vertical rails connecting neighbors
     if (hasUp) ctx.fillRect(px + 19, py, 6, 22);
     if (hasDown) ctx.fillRect(px + 19, py + 22, 6, 22);
 
-    // Central sturdy wooden post with cap
     ctx.fillStyle = '#78350f';
     ctx.beginPath();
     ctx.roundRect(px + 16, py + 8, 12, 30, 3);
@@ -1838,12 +1797,10 @@
   }
 
   function drawDetailedBed(px, py) {
-    // Wooden frame
     ctx.fillStyle = '#78350f';
     ctx.beginPath();
     ctx.roundRect(px + 4, py + 5, 36, 34, 6);
     ctx.fill();
-    // Cozy quilted blanket
     ctx.fillStyle = '#0ea5e9';
     ctx.beginPath();
     ctx.roundRect(px + 7, py + 14, 30, 22, 4);
@@ -1851,7 +1808,6 @@
     ctx.strokeStyle = '#bae6fd';
     ctx.lineWidth = 1;
     ctx.strokeRect(px + 9, py + 16, 26, 18);
-    // Fluffy white pillow
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.roundRect(px + 10, py + 7, 24, 8, 4);
@@ -1907,7 +1863,6 @@
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Tile lines
     ctx.strokeStyle = 'rgba(2, 132, 199, 0.25)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1915,7 +1870,6 @@
     ctx.moveTo(px + 4, py + TILE_SIZE); ctx.lineTo(px + size - 4, py + TILE_SIZE);
     ctx.stroke();
 
-    // Sand tray
     ctx.fillStyle = '#fef3c7';
     ctx.beginPath();
     ctx.roundRect(px + 12, py + 12, size - 24, size - 24, 10);
@@ -1937,7 +1891,6 @@
     ctx.arc(x, y - 3, 2.5, 0, Math.PI * 2);
     ctx.fill();
     if (!inBath) {
-      // Stink wavy line
       ctx.strokeStyle = '#84cc16';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
@@ -1976,7 +1929,6 @@
     ctx.ellipse(px + 22, py + 39, 17, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Bark trunk
     ctx.fillStyle = '#5c3317';
     ctx.fillRect(px + 18, py + 19, 8, 20);
     ctx.fillStyle = '#3e2723';
@@ -2016,7 +1968,6 @@
     const x = c.x;
     const y = c.y - bob;
 
-    // Selection ring
     if (c.id === selectedCreatureId) {
       ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 2.5;
@@ -2025,13 +1976,11 @@
       ctx.stroke();
     }
 
-    // Shadow
     ctx.fillStyle = 'rgba(0,0,0,0.26)';
     ctx.beginPath();
     ctx.ellipse(x, c.y + 12, 12, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Little paws
     ctx.fillStyle = sp.ear;
     const stepOffset = c.state === 'moving' ? Math.sin(c.bobPhase) * 3 : 0;
     ctx.beginPath();
@@ -2039,7 +1988,6 @@
     ctx.arc(x + 5 - stepOffset, y + 11, 3, 0, Math.PI * 2);
     ctx.fill();
 
-    // Tail
     ctx.fillStyle = sp.ear;
     ctx.beginPath();
     if (sp.tail === 'bushy' || sp.tail === 'curl') {
@@ -2051,25 +1999,21 @@
     }
     ctx.fill();
 
-    // Torso
     ctx.fillStyle = sp.body;
     ctx.beginPath();
     ctx.ellipse(x, y + 4, 11.5, 9.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Belly
     ctx.fillStyle = sp.belly;
     ctx.beginPath();
     ctx.ellipse(x + c.facing * 2.5, y + 5, 6.5, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Head
     ctx.fillStyle = sp.body;
     ctx.beginPath();
     ctx.arc(x + c.facing * 4.5, y - 6.5, 9.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ears / Antlers / Crest
     ctx.fillStyle = sp.ear;
     if (sp.ears === 'long') {
       ctx.beginPath();
@@ -2094,7 +2038,6 @@
       ctx.fill();
     }
 
-    // Expressive Eyes & Nose
     ctx.fillStyle = '#0f172a';
     if (c.state === 'sleeping') {
       ctx.fillRect(x + c.facing * 5, y - 7, 4.5, 1.5);
@@ -2105,14 +2048,12 @@
       ctx.beginPath();
       ctx.arc(x + c.facing * 7.5, y - 7.5, 2.1, 0, Math.PI * 2);
       ctx.fill();
-      // Eye shine
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(x + c.facing * 8, y - 8.2, 0.8, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Sickness badge above creature if sick
     if (c.sicknessLevel > 0) {
       ctx.fillStyle = c.sicknessLevel === 3 ? '#ef4444' : '#f59e0b';
       ctx.font = 'bold 10px sans-serif';
@@ -2120,7 +2061,6 @@
       ctx.fillText(`🤒 Nv.${c.sicknessLevel}`, x, y - 32);
     }
 
-    // Name tag
     ctx.fillStyle = 'rgba(15,23,42,0.82)';
     ctx.font = 'bold 9px sans-serif';
     ctx.textAlign = 'center';
@@ -2134,29 +2074,24 @@
     ctx.arc(p.x, p.y, isAlpha ? 22 : 18, 0, Math.PI * 2);
     ctx.fill();
 
-    // Body
     ctx.fillStyle = isAlpha ? '#18181b' : '#475569';
     ctx.beginPath();
     ctx.ellipse(p.x, p.y + 3, isAlpha ? 15 : 12, isAlpha ? 10 : 8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Snout & Head
     ctx.beginPath();
     ctx.arc(p.x + 7, p.y - 5, isAlpha ? 9.5 : 7.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Pointed ears
     ctx.beginPath();
     ctx.moveTo(p.x + 3, p.y - 11); ctx.lineTo(p.x + 5, p.y - 19); ctx.lineTo(p.x + 8, p.y - 11);
     ctx.fill();
 
-    // Glowing eyes
     ctx.fillStyle = isAlpha ? '#ef4444' : '#facc15';
     ctx.beginPath();
     ctx.arc(p.x + 10, p.y - 6, 2.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // HP Bar above predator
     ctx.fillStyle = 'rgba(0,0,0,0.7)';
     ctx.fillRect(p.x - 14, p.y - 24, 28, 4);
     ctx.fillStyle = isAlpha ? '#ef4444' : '#f59e0b';
@@ -2164,7 +2099,7 @@
   }
 
   // ==========================================
-  // TOUCH, DRAG ENTITIES (CREATURES & POOP), PINCH ZOOM
+  // TOUCH, LONG-PRESS OBJECT MOVE, DRAG ENTITIES & PINCH ZOOM
   // ==========================================
   let isPanning = false;
   let dragStart = { x: 0, y: 0 };
@@ -2172,6 +2107,8 @@
   let pointerDownPos = { x: 0, y: 0 };
   let pinchDistStart = 0;
   let pinchZoomStart = 1;
+  let holdTimer = null;
+  let justSelectedByHold = false;
 
   function screenToWorld(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
@@ -2182,9 +2119,50 @@
     return { wx, wy, gx: Math.floor(wx / TILE_SIZE), gy: Math.floor(wy / TILE_SIZE) };
   }
 
+  function clearHoldTimer() {
+    if (holdTimer) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+  }
+
+  function trySelectObjectAtTile(gx, gy) {
+    // Well CANNOT be moved
+    if (gx === state.well.gx && gy === state.well.gy) {
+      showToast('⛲ El pozo de piedra no se puede mover');
+      return false;
+    }
+    // Check structure first (bed inside cabin, or fence, feeder, waterer, 2x2 bath)
+    const st = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
+    if (st) {
+      movingTarget = { kind: 'structure', id: st.id };
+      activeTool = null;
+      document.getElementById('creature-card').classList.remove('visible');
+      document.getElementById('tool-banner-text').textContent = 'Da clic donde vas a mover el objeto';
+      document.getElementById('tool-banner').classList.add('visible');
+      AudioFX.play('tap');
+      showToast('✋ Objeto seleccionado: da clic en la celda destino');
+      return true;
+    }
+    // Check cabin
+    if (isCellInsideCabin(gx, gy)) {
+      movingTarget = { kind: 'cabin' };
+      activeTool = null;
+      document.getElementById('creature-card').classList.remove('visible');
+      document.getElementById('tool-banner-text').textContent = 'Da clic donde vas a mover la cabaña';
+      document.getElementById('tool-banner').classList.add('visible');
+      AudioFX.play('tap');
+      showToast('🏠 Cabaña seleccionada: da clic en la nueva ubicación');
+      return true;
+    }
+    return false;
+  }
+
   function handlePointerDown(clientX, clientY) {
     pointerDownPos = { x: clientX, y: clientY };
-    const { wx, wy } = screenToWorld(clientX, clientY);
+    justSelectedByHold = false;
+    clearHoldTimer();
+    const { wx, wy, gx, gy } = screenToWorld(clientX, clientY);
 
     // Check if grabbing a poop to drag into 2x2 bathroom
     for (const poop of state.poops) {
@@ -2194,7 +2172,7 @@
       }
     }
 
-    // Check if grabbing a creature (to drag to bed when sick, or to 2x2 bath to see poop!)
+    // Check if grabbing a creature
     if (!activeTool && !movingTarget) {
       for (const c of state.creatures) {
         if (Math.hypot(wx - c.x, wy - c.y) < 20) {
@@ -2204,12 +2182,27 @@
       }
     }
 
+    // Hold-press for 420ms to pick up any movable object (except well)
+    if (!activeTool && !movingTarget) {
+      holdTimer = setTimeout(() => {
+        if (trySelectObjectAtTile(gx, gy)) {
+          justSelectedByHold = true;
+          isPanning = false;
+        }
+        holdTimer = null;
+      }, 420);
+    }
+
     isPanning = true;
     dragStart = { x: clientX, y: clientY };
     camStart = { x: cam.x, y: cam.y };
   }
 
   function handlePointerMove(clientX, clientY) {
+    if (Math.hypot(clientX - pointerDownPos.x, clientY - pointerDownPos.y) > 8) {
+      clearHoldTimer();
+    }
+
     if (draggingEntity) {
       const { wx, wy } = screenToWorld(clientX, clientY);
       if (draggingEntity.kind === 'poop') {
@@ -2231,6 +2224,13 @@
   }
 
   function handlePointerUp(clientX, clientY) {
+    clearHoldTimer();
+    if (justSelectedByHold) {
+      justSelectedByHold = false;
+      isPanning = false;
+      return;
+    }
+
     const movedDist = Math.hypot(clientX - pointerDownPos.x, clientY - pointerDownPos.y);
 
     if (draggingEntity) {
@@ -2247,7 +2247,6 @@
       } else if (draggingEntity.kind === 'creature') {
         const c = state.creatures.find(x => x.id === draggingEntity.id);
         if (c) {
-          // 1. Check if dropped on a Bed (for sleeping or curing sickness)
           const bed = state.structures.find(s => s.type === 'bed' && s.gx === gx && s.gy === gy);
           if (bed) {
             c.x = (bed.gx + 0.5) * TILE_SIZE;
@@ -2260,12 +2259,11 @@
               : `💤 ${c.name} se acostó en la cama.`);
           }
 
-          // 2. Check if dropped in 2x2 Bathroom where its poop is placed -> Potty Training Lesson (2x required)
           const bath = state.structures.find(s => s.type === 'bath' && gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
           if (bath) {
             const poopIndex = state.poops.findIndex(p => p.inBath && p.creatureId === c.id);
             if (poopIndex !== -1) {
-              state.poops.splice(poopIndex, 1); // Clean up poop after lesson
+              state.poops.splice(poopIndex, 1);
               if (c.pottyLessons < 2) {
                 c.pottyLessons++;
                 AudioFX.play('coin');
@@ -2298,6 +2296,7 @@
 
   canvas.addEventListener('touchstart', (e) => {
     if (e.touches.length === 2) {
+      clearHoldTimer();
       isPanning = false;
       draggingEntity = null;
       pinchDistStart = Math.hypot(
@@ -2358,64 +2357,89 @@
       }
     }
 
-    // 2. Requirement 2: Move ANY Object for FREE ('move_any')
-    if (activeTool === 'move_any') {
-      if (!movingTarget) {
-        // Select object to move
-        if (isCellInsideCabin(gx, gy)) {
-          movingTarget = { kind: 'cabin' };
-          document.getElementById('tool-banner-text').textContent = 'Toca nueva ubicación para la Cabaña';
-          AudioFX.play('tap');
+    // 2. Move held object (anything except the well) to clicked tile
+    if (movingTarget) {
+      if (movingTarget.kind === 'cabin') {
+        const w = state.cabin.w, h = state.cabin.h;
+        if (gx < 1 || gy < 1 || gx + w > GRID_COLS - 1 || gy + h > GRID_ROWS - 1) {
+          showToast('⚠️ Muy cerca del borde del mapa');
           return;
         }
-        if (gx === state.well.gx && gy === state.well.gy) {
-          movingTarget = { kind: 'well' };
-          document.getElementById('tool-banner-text').textContent = 'Toca nueva ubicación para el Pozo';
-          AudioFX.play('tap');
-          return;
-        }
-        const st = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
-        if (st) {
-          movingTarget = { kind: 'structure', id: st.id };
-          document.getElementById('tool-banner-text').textContent = 'Toca nueva celda destino (Gratis)';
-          AudioFX.play('tap');
-          return;
-        }
-        showToast('Toca la cabaña, pozo o estructura que quieras mover');
-      } else {
-        // Place selected object at (gx, gy) for FREE
-        if (movingTarget.kind === 'cabin') {
-          const w = state.cabin.w, h = state.cabin.h;
-          if (gx < 1 || gy < 1 || gx + w >= GRID_COLS - 1 || gy + h >= GRID_ROWS - 1) return;
-          state.trees = state.trees.filter(t => !(t.gx >= gx && t.gx < gx + w && t.gy >= gy && t.gy < gy + h));
-          state.bushes = state.bushes.filter(b => !(b.gx >= gx && b.gx < gx + w && b.gy >= gy && b.gy < gy + h));
-          const dx = gx - state.cabin.gx;
-          const dy = gy - state.cabin.gy;
-          state.cabin.gx = gx;
-          state.cabin.gy = gy;
-          for (const s of state.structures) {
-            if (s.type === 'bed') { s.gx += dx; s.gy += dy; }
-          }
-        } else if (movingTarget.kind === 'well') {
-          state.well.gx = gx;
-          state.well.gy = gy;
-        } else if (movingTarget.kind === 'structure') {
-          const st = state.structures.find(s => s.id === movingTarget.id);
-          if (st) {
-            if (st.type === 'bed' && !isCellInsideCabin(gx, gy)) {
-              showToast('🛏️ Las camas deben ir dentro de la cabaña');
+        for (let ix = gx; ix < gx + w; ix++) {
+          for (let iy = gy; iy < gy + h; iy++) {
+            if (ix === state.well.gx && iy === state.well.gy) {
+              showToast('⚠️ No puede encimarse con el pozo');
               return;
             }
-            st.gx = gx;
-            st.gy = gy;
+            const conflict = state.structures.find(s => s.type !== 'bed' && ix >= s.gx && ix < s.gx + s.w && iy >= s.gy && iy < s.gy + s.h);
+            if (conflict) {
+              showToast('⚠️ Hay una estructura en ese espacio');
+              return;
+            }
           }
         }
-        recomputeFenceSafeZones();
-        AudioFX.play('build');
-        showToast('✅ Objeto movido gratis');
-        movingTarget = null;
-        document.getElementById('tool-banner-text').textContent = 'Toca otro objeto para mover (Gratis)';
+        state.trees = state.trees.filter(t => !(t.gx >= gx && t.gx < gx + w && t.gy >= gy && t.gy < gy + h));
+        state.bushes = state.bushes.filter(b => !(b.gx >= gx && b.gx < gx + w && b.gy >= gy && b.gy < gy + h));
+        const dx = gx - state.cabin.gx;
+        const dy = gy - state.cabin.gy;
+        state.cabin.gx = gx;
+        state.cabin.gy = gy;
+        for (const s of state.structures) {
+          if (s.type === 'bed') { s.gx += dx; s.gy += dy; }
+        }
+        for (const c of state.creatures) {
+          if (c.assignedBedId) {
+            const b = state.structures.find(s => s.id === c.assignedBedId);
+            if (b) { c.x = (b.gx + 0.5) * TILE_SIZE; c.y = (b.gy + 0.5) * TILE_SIZE; }
+          }
+        }
+      } else if (movingTarget.kind === 'structure') {
+        const st = state.structures.find(s => s.id === movingTarget.id);
+        if (st) {
+          if (gx < 0 || gy < 0 || gx + st.w > GRID_COLS || gy + st.h > GRID_ROWS) return;
+          for (let ix = gx; ix < gx + st.w; ix++) {
+            for (let iy = gy; iy < gy + st.h; iy++) {
+              if (ix === state.well.gx && iy === state.well.gy) {
+                showToast('⚠️ Espacio ocupado por el pozo');
+                return;
+              }
+              if (st.type === 'bed') {
+                if (!isCellInsideCabin(ix, iy)) {
+                  showToast('🛏️ Las camas deben ir dentro de la cabaña');
+                  return;
+                }
+              } else if (isCellInsideCabin(ix, iy)) {
+                showToast('⚠️ No se puede colocar dentro de la cabaña');
+                return;
+              }
+              const other = state.structures.find(s => s.id !== st.id && ix >= s.gx && ix < s.gx + s.w && iy >= s.gy && iy < s.gy + s.h);
+              if (other) {
+                showToast('⚠️ Ya existe un objeto ahí');
+                return;
+              }
+              if (state.trees.some(t => t.gx === ix && t.gy === iy)) {
+                showToast('⚠️ Hay un árbol ahí');
+                return;
+              }
+            }
+          }
+          st.gx = gx;
+          st.gy = gy;
+          if (st.type === 'bed') {
+            for (const c of state.creatures) {
+              if (c.assignedBedId === st.id) {
+                c.x = (st.gx + 0.5) * TILE_SIZE;
+                c.y = (st.gy + 0.5) * TILE_SIZE;
+              }
+            }
+          }
+        }
       }
+      recomputeFenceSafeZones();
+      AudioFX.play('build');
+      showToast('✅ Objeto movido');
+      movingTarget = null;
+      document.getElementById('tool-banner').classList.remove('visible');
       return;
     }
 
@@ -2606,7 +2630,6 @@
       movingTarget = null;
       closeDrawer();
       const hints = {
-        move_any: 'Toca cualquier objeto para moverlo (Gratis)',
         build_fence: 'Toca celdas para cercar y rodear zona (5 🪙)',
         build_bed: 'Toca dentro de la cabaña para cama (15 🪙)',
         build_food: 'Toca para comedero (20 🪙)',
@@ -2641,16 +2664,86 @@
     closeDrawer();
   });
   document.getElementById('btn-save').addEventListener('click', () => {
-    localStorage.setItem('santuario_silvestre_v3', JSON.stringify(state));
+    localStorage.setItem('santuario_silvestre_v4', JSON.stringify(state));
     closeDrawer();
     AudioFX.play('coin');
     showToast('💾 Partida guardada');
   });
   document.getElementById('btn-reset').addEventListener('click', () => {
-    if (confirm('¿Seguro que deseas reiniciar el santuario?')) {
-      localStorage.removeItem('santuario_silvestre_v3');
-      location.reload();
-    }
+    closeDrawer();
+    AudioFX.play('tap');
+    document.getElementById('reset-modal').classList.remove('hidden');
+  });
+
+  document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+    AudioFX.play('tap');
+    document.getElementById('reset-modal').classList.add('hidden');
+  });
+
+  document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('santuario_silvestre_v4');
+    } catch (e) {}
+    state = {
+      started: false,
+      coins: 200,
+      day: 1,
+      timeOfDay: 8 / 24,
+      seasonIndex: 0,
+      seasonElapsed: 0,
+      midSeasonSpawned: false,
+      weather: 'clear',
+      lightningAlpha: 0,
+      bagFood: 0,
+      bagWater: 0,
+      unlockedSpecies: 12,
+      seasonsCompleted: 0,
+      day1BonusUnlocked: false,
+      lastNightPaidDay: 0,
+      lastRaiderDay: 0,
+      cabin: {
+        gx: 17,
+        gy: 17,
+        w: 4,
+        h: 3,
+        doorSide: 'south',
+        doorOpen: true
+      },
+      well: { gx: 14, gy: 18 },
+      structures: [],
+      poops: [],
+      trees: [],
+      bushes: [],
+      creatures: [],
+      cemetery: [],
+      predators: []
+    };
+    activeTool = null;
+    movingTarget = null;
+    draggingEntity = null;
+    selectedCreatureId = null;
+    selectedStartSpecies = 0;
+    selectedStartSeason = 0;
+    safeZoneGrid.clear();
+    document.getElementById('reset-modal').classList.add('hidden');
+    document.getElementById('creature-card').classList.remove('visible');
+    document.getElementById('tool-banner').classList.remove('visible');
+    document.getElementById('urgent-alarm').classList.remove('active');
+    document.getElementById('season-selector-wrap').classList.remove('hidden');
+    document.getElementById('close-adopt-btn').classList.add('hidden');
+    document.getElementById('modal-heading').textContent = '🌿 Nuevo Santuario';
+    document.getElementById('confirm-start-btn').textContent = 'Comenzar Aventura';
+    document.getElementById('creature-name-input').value = '';
+    document.querySelectorAll('.season-btn').forEach((b, idx) => {
+      b.classList.toggle('selected', idx === 0);
+    });
+    updateCemeteryUI();
+    renderSpeciesGrid();
+    updateHUD();
+    document.getElementById('start-modal').classList.remove('hidden');
+    AudioFX.play('build');
+    showToast('🔄 Todo reiniciado desde cero');
   });
 
   // Creature Inspector Buttons
@@ -2685,7 +2778,6 @@
       showToast(`💧 Diste agua a ${c.name}`);
     } else showToast('No tienes agua en tu mochila');
   });
-  // Medicine treatment: Requires creature to be on a bed!
   document.getElementById('cc-meds').addEventListener('click', () => {
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
@@ -2880,15 +2972,43 @@
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  const saved = localStorage.getItem('santuario_silvestre_v3');
+  const STORAGE_KEY = 'santuario_silvestre_v4';
+
+  function saveToDevice(showFeedback = false) {
+    try {
+      if (!state.started) return;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (showFeedback) {
+        AudioFX.play('coin');
+        showToast('💾 Avances guardados en el dispositivo');
+      }
+    } catch (e) {
+      if (showFeedback) showToast('⚠️ No se pudo guardar en el dispositivo');
+    }
+  }
+
+  document.getElementById('btn-save').onclick = () => {
+    closeDrawer();
+    saveToDevice(true);
+  };
+
+  window.addEventListener('pagehide', () => saveToDevice(false));
+  window.addEventListener('beforeunload', () => saveToDevice(false));
+  setInterval(() => saveToDevice(false), 5000);
+
+  const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
       if (parsed && parsed.started) {
         state = { ...state, ...parsed };
+        if (state.cabin) {
+          document.getElementById('drawer-door-state').textContent = state.cabin.doorOpen ? 'Abierta' : 'Cerrada';
+        }
         recomputeFenceSafeZones();
         document.getElementById('start-modal').classList.add('hidden');
         updateCemeteryUI();
+        updateHUD();
       }
     } catch (e) {}
   }
