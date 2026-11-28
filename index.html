@@ -641,58 +641,241 @@
 <script>
 (() => {
   // ==========================================
-  // WEB AUDIO FX
+  // CONFIGURACIÓN DE AUDIOS (CARPETA "sonidos")
+  // Coloca tus archivos (.mp3, .wav, .ogg) dentro de la carpeta "sonidos/"
+  // junto a este index.html. Se pueden reproducir varios al mismo tiempo
+  // sin cortarse entre sí. Si falta algún archivo, se usa sonido de respaldo.
+  // ==========================================
+  const SONIDOS_JUEGO = {
+    musica_fondo: { archivo: 'sonidos/musica_fondo.mp3', bucle: true,  volumen: 0.32 },
+    lluvia:       { archivo: 'sonidos/lluvia.mp3',       bucle: true,  volumen: 0.45 },
+    trueno:       { archivo: 'sonidos/trueno.mp3',       bucle: false, volumen: 0.85 },
+    relampago:    { archivo: 'sonidos/relampago.mp3',    bucle: false, volumen: 0.80 },
+    toque:        { archivo: 'sonidos/toque.mp3',        bucle: false, volumen: 0.65 },
+    moneda:       { archivo: 'sonidos/moneda.mp3',       bucle: false, volumen: 0.70 },
+    construir:    { archivo: 'sonidos/construir.mp3',    bucle: false, volumen: 0.70 },
+    comer:        { archivo: 'sonidos/comer.mp3',        bucle: false, volumen: 0.65 },
+    beber:        { archivo: 'sonidos/beber.mp3',        bucle: false, volumen: 0.65 },
+    popo:         { archivo: 'sonidos/popo.mp3',         bucle: false, volumen: 0.65 },
+    lobo:         { archivo: 'sonidos/lobo.mp3',         bucle: false, volumen: 0.80 },
+    enfermo:      { archivo: 'sonidos/enfermo.mp3',      bucle: false, volumen: 0.75 },
+    curar:        { archivo: 'sonidos/curar.mp3',        bucle: false, volumen: 0.75 }
+  };
+
+  // ==========================================
+  // MOTOR DE AUDIO MULTICANAL SIMULTÁNEO (Web Audio API)
   // ==========================================
   const AudioFX = {
     ctx: null,
     enabled: true,
+    buffers: new Map(),       // AudioBuffer decodificados (permite N voces simultáneas)
+    failedKeys: new Set(),    // Claves cuyo archivo aún no existe en sonidos/
+    loadingKeys: new Set(),
+    activeLoops: new Map(),   // Pistas continuas activas (musica_fondo, lluvia)
+    masterGain: null,
+
     init() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) this.ctx = new AC();
+        if (AC) {
+          this.ctx = new AC();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.enabled ? 1 : 0;
+          this.masterGain.connect(this.ctx.destination);
+          this.preloadAll();
+        }
       }
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
     },
-    play(type) {
+
+    async loadSound(key) {
+      const cfg = SONIDOS_JUEGO[key];
+      if (!cfg || !this.ctx || this.buffers.has(key) || this.failedKeys.has(key) || this.loadingKeys.has(key)) {
+        return this.buffers.get(key) || null;
+      }
+      this.loadingKeys.add(key);
+      try {
+        const resp = await fetch(cfg.archivo);
+        if (!resp.ok) throw new Error('Archivo no encontrado');
+        const arr = await resp.arrayBuffer();
+        const audioBuf = await this.ctx.decodeAudioData(arr);
+        this.buffers.set(key, audioBuf);
+        this.loadingKeys.delete(key);
+        return audioBuf;
+      } catch (e) {
+        this.loadingKeys.delete(key);
+        this.failedKeys.add(key);
+        return null;
+      }
+    },
+
+    preloadAll() {
+      Object.keys(SONIDOS_JUEGO).forEach(key => this.loadSound(key));
+    },
+
+    setEnabled(val) {
+      this.enabled = val;
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setValueAtTime(val ? 1 : 0, this.ctx.currentTime);
+      }
+      if (val) {
+        this.init();
+      }
+    },
+
+    // Reproduce cualquier sonido (cada llamada crea su propia fuente, nunca corta a otro sonido)
+    async play(key, customVolume = null) {
       if (!this.enabled) return;
       this.init();
+      if (!this.ctx) return;
+
+      const cfg = SONIDOS_JUEGO[key];
+      if (cfg && cfg.bucle) {
+        this.startLoop(key, customVolume);
+        return;
+      }
+
+      let buffer = this.buffers.get(key);
+      if (!buffer && cfg && !this.failedKeys.has(key)) {
+        buffer = await this.loadSound(key);
+      }
+
+      if (buffer) {
+        const source = this.ctx.createBufferSource();
+        source.buffer = buffer;
+        const gain = this.ctx.createGain();
+        gain.gain.value = customVolume !== null ? customVolume : (cfg ? cfg.volumen : 0.75);
+        source.connect(gain);
+        gain.connect(this.masterGain);
+        source.start(0);
+      } else {
+        this.playSynthFallback(key);
+      }
+    },
+
+    // Inicia una pista continua en bucle (musica_fondo, lluvia) sin interrumpir efectos
+    async startLoop(key, customVolume = null) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+
+      const existing = this.activeLoops.get(key);
+      if (existing) {
+        if (existing.pending) return;
+        return;
+      }
+
+      const cfg = SONIDOS_JUEGO[key];
+      if (!cfg || this.failedKeys.has(key)) return;
+
+      this.activeLoops.set(key, { pending: true });
+      const buffer = await this.loadSound(key);
+
+      const currentEntry = this.activeLoops.get(key);
+      if (!currentEntry || !currentEntry.pending) return;
+
+      if (!buffer) {
+        this.activeLoops.delete(key);
+        return;
+      }
+
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+
+      const gain = this.ctx.createGain();
+      gain.gain.value = customVolume !== null ? customVolume : cfg.volumen;
+
+      source.connect(gain);
+      gain.connect(this.masterGain);
+      source.start(0);
+
+      this.activeLoops.set(key, { source, gain, pending: false });
+    },
+
+    stopLoop(key) {
+      const entry = this.activeLoops.get(key);
+      if (!entry) return;
+      if (entry.source) {
+        try {
+          entry.source.stop();
+          entry.source.disconnect();
+        } catch (e) {}
+      }
+      this.activeLoops.delete(key);
+    },
+
+    // Respaldo sintetizado automático si aún no colocas el archivo en sonidos/
+    playSynthFallback(type) {
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.masterGain);
 
-      if (type === 'tap') {
+      if (type === 'toque' || type === 'comer' || type === 'beber') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(520, now);
         osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
         gain.gain.setValueAtTime(0.07, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
         osc.start(now); osc.stop(now + 0.09);
-      } else if (type === 'coin') {
+      } else if (type === 'moneda' || type === 'curar') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(880, now);
         osc.frequency.setValueAtTime(1174, now + 0.07);
         gain.gain.setValueAtTime(0.09, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
         osc.start(now); osc.stop(now + 0.22);
-      } else if (type === 'build') {
+      } else if (type === 'construir' || type === 'popo') {
         osc.type = 'square';
         osc.frequency.setValueAtTime(240, now);
         osc.frequency.exponentialRampToValueAtTime(340, now + 0.11);
         gain.gain.setValueAtTime(0.06, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.start(now); osc.stop(now + 0.12);
-      } else if (type === 'thunder') {
+      } else if (type === 'trueno') {
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(90, now);
         osc.frequency.exponentialRampToValueAtTime(30, now + 0.65);
         gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
         osc.start(now); osc.stop(now + 0.7);
+      } else if (type === 'relampago') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.22);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now); osc.stop(now + 0.24);
+      } else if (type === 'lobo' || type === 'enfermo') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.35);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.start(now); osc.stop(now + 0.36);
       }
     }
+  };
+
+  // ==========================================
+  // REGLAS DE ENFERMEDAD LENTA Y EXCLUSIVA
+  // (Solo por pisar muchas veces cualquier popó, o mucho tiempo en calor/frío extremo)
+  // ==========================================
+  const SICKNESS_CONFIG = {
+    poopStepRadius: 22,            // Radio en píxeles para detectar que pisó una popó
+    poopStepCooldownSec: 1.8,      // Evita contar 60 veces un mismo paso sobre una popó
+    poopStepsRequired: 10,         // Cantidad de pisotones acumulados en popó para empezar a enfermar
+    poopDecaySec: 35,              // Cada 35s sin pisar popó se reduce 1 pisotón acumulado
+    minHeatTemp: 33,               // Calor extremo (°C)
+    maxColdTemp: 6,                // Frío extremo (°C)
+    thermalSecondsRequired: 75,    // Segundos acumulados en frío o calor extremo para empezar a enfermar
+    thermalRecoveryRate: 0.7,      // Velocidad a la que se recupera el estrés térmico al estar a buena temperatura
+    progressSecondsPerLevel: 55    // Segundos que tarda en subir cada nivel de enfermedad (muy lento)
   };
 
   // ==========================================
@@ -1025,7 +1208,7 @@
   }
 
   // ==========================================
-  // CREATURES: BED SLEEPING, 3-LEVEL SICKNESS, POTTY TRAINING (2x)
+  // CREATURES: BED SLEEPING, SLOW SICKNESS (POOP STEPS & EXTREME TEMP ONLY), POTTY TRAINING (2x)
   // ==========================================
   function createCreature(speciesId, name) {
     const door = getCabinDoorTile();
@@ -1044,6 +1227,11 @@
       pottyLessons: 0,
       sicknessLevel: 0,
       sicknessProgress: 0,
+      poopStepsCount: 0,
+      poopStepCooldown: 0,
+      poopDecayTimer: 0,
+      thermalExposureSec: 0,
+      sickCause: null,
       health: 100,
       ageDays: 0,
       maxAgeYears,
@@ -1103,6 +1291,11 @@
       const c = state.creatures[i];
       if (draggingEntity && draggingEntity.kind === 'creature' && draggingEntity.id === c.id) continue;
 
+      if (c.poopStepsCount === undefined) c.poopStepsCount = 0;
+      if (c.poopStepCooldown === undefined) c.poopStepCooldown = 0;
+      if (c.poopDecayTimer === undefined) c.poopDecayTimer = 0;
+      if (c.thermalExposureSec === undefined) c.thermalExposureSec = 0;
+
       const sp = SPECIES[c.speciesId] || SPECIES[0];
       c.bobPhase += dt * (sp.speed / 11);
       c.ageDays += dt / DAY_DURATION_SEC;
@@ -1151,24 +1344,78 @@
         c.energy = Math.max(0, c.energy - dt * 0.32);
       }
 
-      const uncomfortableTemp = (localTemp < 9 || localTemp > 32);
-      const nearPoop = state.poops.some(p => !p.inBath && Math.hypot(p.x - c.x, p.y - c.y) < 90);
-      if (uncomfortableTemp || nearPoop || c.hunger < 10 || c.thirst < 10) {
-        c.sicknessProgress += dt * (uncomfortableTemp ? 1.4 : 0.9);
-        if (c.sicknessProgress >= 28 && c.sicknessLevel < 3) {
+      // ==========================================
+      // ENFERMEDAD LENTA Y EXCLUSIVA POR 3 CAUSAS:
+      // 1) Pisar muchas veces cualquier popó
+      // 2) Mucho tiempo en calor extremo
+      // 3) Mucho tiempo en frío extremo
+      // ==========================================
+      if (c.poopStepCooldown > 0) {
+        c.poopStepCooldown = Math.max(0, c.poopStepCooldown - dt);
+      }
+      if (c.poopStepsCount > 0) {
+        if (c.poopDecayTimer > 0) {
+          c.poopDecayTimer -= dt;
+        } else {
+          c.poopStepsCount = Math.max(0, c.poopStepsCount - 1);
+          c.poopDecayTimer = SICKNESS_CONFIG.poopDecaySec;
+        }
+      }
+
+      // Detectar si pasa por encima de cualquier popó del mapa (sin importar de quién sea)
+      if (c.poopStepCooldown <= 0) {
+        const steppedPoop = state.poops.find(
+          p => !p.inBath && Math.hypot(p.x - c.x, p.y - c.y) <= SICKNESS_CONFIG.poopStepRadius
+        );
+        if (steppedPoop) {
+          c.poopStepsCount++;
+          c.poopStepCooldown = SICKNESS_CONFIG.poopStepCooldownSec;
+          c.poopDecayTimer = SICKNESS_CONFIG.poopDecaySec;
+        }
+      }
+
+      // Detectar exposición prolongada a calor o frío extremo
+      const isExtremeHeat = localTemp >= SICKNESS_CONFIG.minHeatTemp;
+      const isExtremeCold = localTemp <= SICKNESS_CONFIG.maxColdTemp;
+      const uncomfortableTemp = isExtremeHeat || isExtremeCold;
+
+      if (uncomfortableTemp) {
+        c.thermalExposureSec += dt;
+      } else {
+        c.thermalExposureSec = Math.max(0, c.thermalExposureSec - dt * SICKNESS_CONFIG.thermalRecoveryRate);
+      }
+
+      const poopTriggerActive = c.poopStepsCount >= SICKNESS_CONFIG.poopStepsRequired;
+      const thermalTriggerActive = c.thermalExposureSec >= SICKNESS_CONFIG.thermalSecondsRequired;
+
+      if (poopTriggerActive || thermalTriggerActive) {
+        if (thermalTriggerActive) {
+          c.sickCause = isExtremeCold ? 'cold' : 'heat';
+        } else {
+          c.sickCause = 'poop';
+        }
+        c.sicknessProgress += dt;
+        if (c.sicknessProgress >= SICKNESS_CONFIG.progressSecondsPerLevel && c.sicknessLevel < 3) {
           c.sicknessLevel++;
           c.sicknessProgress = 0;
+          AudioFX.play('enfermo');
           if (c.sicknessLevel < 3) {
-            showToast(`🤒 ${c.name} subió a enfermedad Nivel ${c.sicknessLevel}/3`);
+            const motivoTxt = c.sickCause === 'poop'
+              ? 'pisar mucha popó'
+              : (c.sickCause === 'cold' ? 'mucho frío' : 'mucho calor');
+            showToast(`🤒 ${c.name} enfermó (Nv.${c.sicknessLevel}/3) por ${motivoTxt}`);
           }
         }
+      } else {
+        // Si ya no está pisando popó ni en temperatura extrema, su riesgo baja lentamente
+        c.sicknessProgress = Math.max(0, c.sicknessProgress - dt * 0.4);
       }
 
       if (c.sicknessLevel === 3) {
         anyLevel3Sick = true;
-        c.health = Math.max(0, c.health - dt * 0.85);
+        c.health = Math.max(0, c.health - dt * 0.65);
       } else if (c.sicknessLevel > 0) {
-        c.health = Math.max(0, c.health - dt * 0.25 * c.sicknessLevel);
+        c.health = Math.max(0, c.health - dt * 0.18 * c.sicknessLevel);
       } else if (c.hunger > 25 && c.thirst > 25 && !uncomfortableTemp) {
         c.health = Math.min(100, c.health + dt * 0.35);
       }
@@ -1182,11 +1429,16 @@
         let cause = 'Muerte natural (vejez)';
         if (!diedOfOldAge) {
           if (state.predators.some(p => Math.hypot(p.x - c.x, p.y - c.y) < 42)) cause = 'Ataque de depredador';
-          else if (c.sicknessLevel >= 3) cause = 'Enfermedad Nivel 3 sin tratar';
+          else if (c.sicknessLevel >= 3) {
+            if (c.sickCause === 'poop') cause = 'Enfermedad Nivel 3 (pisar mucha popó)';
+            else if (c.sickCause === 'cold') cause = 'Enfermedad Nivel 3 (frío prolongado)';
+            else if (c.sickCause === 'heat') cause = 'Enfermedad Nivel 3 (calor prolongado)';
+            else cause = 'Enfermedad Nivel 3 sin tratar';
+          }
           else if (c.hunger <= 0) cause = 'Inanición';
           else if (c.thirst <= 0) cause = 'Deshidratación';
-          else if (localTemp < 9) cause = 'Hipotermia';
-          else if (localTemp > 32) cause = 'Golpe de calor';
+          else if (isExtremeCold) cause = 'Hipotermia';
+          else if (isExtremeHeat) cause = 'Golpe de calor';
           else cause = 'Salud agotada';
         }
 
@@ -1257,6 +1509,7 @@
               y: c.y + 8,
               inBath: false
             });
+            AudioFX.play('popo');
             showToast(`💩 ${c.name} hizo popó en el suelo. Arrástrala al baño 2x2 y lleva a ${c.name} a verla.`);
           }
         }
@@ -1345,7 +1598,7 @@
         f.amount--;
         c.state = 'eating';
         c.actionTimer = 3.2;
-        AudioFX.play('tap');
+        AudioFX.play('comer');
       } else {
         c.state = 'idle';
         c.targetObjId = null;
@@ -1358,7 +1611,7 @@
         w.amount--;
         c.state = 'drinking';
         c.actionTimer = 3.2;
-        AudioFX.play('tap');
+        AudioFX.play('beber');
       } else {
         c.state = 'idle';
         c.targetObjId = null;
@@ -1367,7 +1620,7 @@
       return;
     } else if (c.targetAction === 'potty_bath') {
       c.potty = 0;
-      AudioFX.play('coin');
+      AudioFX.play('moneda');
       c.state = 'idle';
     } else if (c.targetAction === 'play') {
       c.state = 'playing';
@@ -1419,6 +1672,9 @@
   }
 
   function updateEnvironmentAndPredators(dt) {
+    // Mantener música de fondo activa en bucle sin cortar efectos
+    AudioFX.startLoop('musica_fondo');
+
     state.timeOfDay += dt / DAY_DURATION_SEC;
     if (state.timeOfDay >= 1) {
       state.timeOfDay -= 1;
@@ -1433,13 +1689,14 @@
     if (isNight && state.lastNightPaidDay < state.day && state.creatures.length > 0) {
       state.lastNightPaidDay = state.day;
       state.coins += state.creatures.length;
-      AudioFX.play('coin');
+      AudioFX.play('moneda');
       showToast(`🌙 Bono nocturno: +${state.creatures.length} 🪙`);
     }
 
     if (state.day >= 1 && Math.floor(state.timeOfDay * 24) === 15 && state.lastRaiderDay < state.day) {
       state.lastRaiderDay = state.day;
       spawnPredatorGroup('creature_hunter', 2);
+      AudioFX.play('lobo');
       showToast('🐺 ¡Depredadores vienen a atacar tus criaturas! (8 toques, dan 1 🪙)');
     }
 
@@ -1447,6 +1704,7 @@
     if (!state.midSeasonSpawned && state.seasonElapsed >= SEASON_DURATION_SEC * 0.5) {
       state.midSeasonSpawned = true;
       spawnPredatorGroup('midseason_alpha', 5);
+      AudioFX.play('lobo');
       showToast('🐺 ¡Mitad de estación! Manada de 5 Depredadores Alfa (8 toques, sueltan 5 🪙 c/u)');
     }
     if (state.seasonElapsed >= SEASON_DURATION_SEC) {
@@ -1463,7 +1721,7 @@
       if (p.hp <= 0) {
         const reward = p.coinsReward || 1;
         state.coins += reward;
-        AudioFX.play('coin');
+        AudioFX.play('moneda');
         showToast(`🐺 Depredador derrotado: +${reward} 🪙`);
         state.predators.splice(i, 1);
         continue;
@@ -1530,9 +1788,21 @@
       const weathers = ['clear', 'clear', 'rain', 'storm'];
       state.weather = weathers[Math.floor(Math.random() * weathers.length)];
     }
+
+    // Audio continuo de lluvia simultáneo con la música y efectos
+    if (state.weather === 'rain' || state.weather === 'storm') {
+      AudioFX.startLoop('lluvia');
+    } else {
+      AudioFX.stopLoop('lluvia');
+    }
+
+    // Relámpagos y truenos superpuestos sin cortarse
     if (state.weather === 'storm' && Math.random() < dt * 0.16) {
       state.lightningAlpha = 0.72;
-      AudioFX.play('thunder');
+      AudioFX.play('relampago');
+      setTimeout(() => {
+        if (state.started) AudioFX.play('trueno');
+      }, 280);
     }
     if (state.lightningAlpha > 0) {
       state.lightningAlpha = Math.max(0, state.lightningAlpha - dt * 2.2);
@@ -2221,7 +2491,7 @@
       document.getElementById('creature-card').classList.remove('visible');
       document.getElementById('tool-banner-text').textContent = 'Da clic donde vas a mover el objeto';
       document.getElementById('tool-banner').classList.add('visible');
-      AudioFX.play('tap');
+      AudioFX.play('toque');
       showToast('✋ Objeto seleccionado: da clic en la celda destino');
       return true;
     }
@@ -2232,7 +2502,7 @@
       document.getElementById('creature-card').classList.remove('visible');
       document.getElementById('tool-banner-text').textContent = 'Da clic donde vas a mover la cabaña';
       document.getElementById('tool-banner').classList.add('visible');
-      AudioFX.play('tap');
+      AudioFX.play('toque');
       showToast('🏠 Cabaña seleccionada: da clic en la nueva ubicación');
       return true;
     }
@@ -2240,6 +2510,7 @@
   }
 
   function handlePointerDown(clientX, clientY) {
+    AudioFX.init();
     pointerDownPos = { x: clientX, y: clientY };
     justSelectedByHold = false;
     clearHoldTimer();
@@ -2322,7 +2593,7 @@
         const bath = state.structures.find(s => s.type === 'bath' && gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
         if (p && bath) {
           p.inBath = true;
-          AudioFX.play('build');
+          AudioFX.play('construir');
           showToast('🚽 Popó puesta en el baño 2x2. Ahora arrastra aquí a la criatura para que la vea.');
         }
       } else if (draggingEntity.kind === 'creature') {
@@ -2334,7 +2605,7 @@
             c.y = (bed.gy + 0.5) * TILE_SIZE;
             c.state = c.sicknessLevel > 0 ? 'sick_bed' : 'sleeping';
             c.assignedBedId = bed.id;
-            AudioFX.play('tap');
+            AudioFX.play('toque');
             showToast(c.sicknessLevel > 0
               ? `🛏️ ${c.name} está en cama. Presiona 💊 Medicina para curarla.`
               : `💤 ${c.name} se acostó en la cama.`);
@@ -2347,7 +2618,7 @@
               state.poops.splice(poopIndex, 1);
               if (c.pottyLessons < 2) {
                 c.pottyLessons++;
-                AudioFX.play('coin');
+                AudioFX.play('moneda');
                 if (c.pottyLessons === 1) {
                   showToast(`🎓 Lección 1/2: ${c.name} vio su popó en el baño. Repítelo 1 vez más.`);
                 } else {
@@ -2432,7 +2703,7 @@
     for (const p of state.predators) {
       if (Math.hypot(wx - p.x, wy - p.y) < 28) {
         p.hp--;
-        AudioFX.play('build');
+        AudioFX.play('construir');
         showToast(`💥 ¡Golpe! Vida restante: ${Math.max(0, p.hp)}/${p.maxHp}`);
         return;
       }
@@ -2517,7 +2788,7 @@
         }
       }
       recomputeFenceSafeZones();
-      AudioFX.play('build');
+      AudioFX.play('construir');
       showToast('✅ Objeto movido');
       movingTarget = null;
       document.getElementById('tool-banner').classList.remove('visible');
@@ -2534,7 +2805,7 @@
     if (Math.abs(gx - state.well.gx) <= 1 && Math.abs(gy - state.well.gy) <= 1) {
       if (state.bagFood + state.bagWater < 10) {
         state.bagWater++;
-        AudioFX.play('tap');
+        AudioFX.play('beber');
         showToast(`💧 Agua recogida (${state.bagFood + state.bagWater}/10)`);
       } else {
         showToast('🎒 Mochila llena (10/10)');
@@ -2548,7 +2819,7 @@
       if (state.bagFood + state.bagWater < 10) {
         tree.fruit--;
         state.bagFood++;
-        AudioFX.play('tap');
+        AudioFX.play('toque');
         showToast(`🍎 Fruto cosechado (${state.bagFood + state.bagWater}/10)`);
       } else {
         showToast('🎒 Mochila llena (10/10)');
@@ -2560,7 +2831,7 @@
       if (state.bagFood + state.bagWater < 10) {
         bush.berry = false;
         state.bagFood++;
-        AudioFX.play('tap');
+        AudioFX.play('toque');
         showToast(`🍓 Baya recogida (${state.bagFood + state.bagWater}/10)`);
       } else {
         showToast('🎒 Mochila llena (10/10)');
@@ -2575,13 +2846,13 @@
         const add = Math.min(state.bagFood, 5 - cont.amount);
         cont.amount += add;
         state.bagFood -= add;
-        AudioFX.play('build');
+        AudioFX.play('construir');
         showToast(`🥣 Comedero rellenado (${cont.amount}/5)`);
       } else if (cont.type === 'water' && state.bagWater > 0 && cont.amount < 5) {
         const add = Math.min(state.bagWater, 5 - cont.amount);
         cont.amount += add;
         state.bagWater -= add;
-        AudioFX.play('build');
+        AudioFX.play('construir');
         showToast(`🪣 Bebedero rellenado (${cont.amount}/5)`);
       } else {
         showToast(cont.type === 'food' ? 'Recolecta frutos de árboles/arbustos' : 'Recolecta agua del pozo');
@@ -2601,7 +2872,7 @@
         const refunds = { fence: 2, bed: 7, food: 10, water: 10, bath: 12 };
         state.coins += refunds[rem.type] || 2;
         recomputeFenceSafeZones();
-        AudioFX.play('build');
+        AudioFX.play('construir');
         showToast('🪓 Estructura retirada');
       }
       return;
@@ -2667,7 +2938,7 @@
       amount: 0
     });
     recomputeFenceSafeZones();
-    AudioFX.play('build');
+    AudioFX.play('construir');
     if (activeTool === 'build_fence' && safeZoneGrid.size > 0) {
       showToast(`🛡️ ¡Zona segura cercada activa! (${safeZoneGrid.size} celdas protegidas)`);
     } else {
@@ -2683,7 +2954,7 @@
     e.stopPropagation();
     document.getElementById('adopt-slots-txt').textContent = `${state.creatures.length}/${getMaxAdoptionSlots()}`;
     drawer.classList.toggle('open');
-    AudioFX.play('tap');
+    AudioFX.play('toque');
   });
   function closeDrawer() { drawer.classList.remove('open'); }
 
@@ -2694,7 +2965,7 @@
         state.cabin.doorOpen = !state.cabin.doorOpen;
         recomputeFenceSafeZones();
         document.getElementById('drawer-door-state').textContent = state.cabin.doorOpen ? 'Abierta' : 'Cerrada';
-        AudioFX.play('build');
+        AudioFX.play('construir');
         showToast(state.cabin.doorOpen
           ? '🚪 Puerta abierta'
           : '🔒 Puerta cerrada: Temperatura de cabaña cómoda (21°C)');
@@ -2703,7 +2974,7 @@
       if (tool === 'door_cycle') {
         const order = ['south', 'west', 'north', 'east'];
         state.cabin.doorSide = order[(order.indexOf(state.cabin.doorSide) + 1) % 4];
-        AudioFX.play('build');
+        AudioFX.play('construir');
         showToast('🔄 Puerta rotada de pared');
         return;
       }
@@ -2730,12 +3001,12 @@
     document.getElementById('tool-banner').classList.remove('visible');
   });
 
-  document.getElementById('zoom-in').addEventListener('click', () => { setZoom(cam.zoom + 0.25); AudioFX.play('tap'); });
-  document.getElementById('zoom-out').addEventListener('click', () => { setZoom(cam.zoom - 0.25); AudioFX.play('tap'); });
+  document.getElementById('zoom-in').addEventListener('click', () => { setZoom(cam.zoom + 0.25); AudioFX.play('toque'); });
+  document.getElementById('zoom-out').addEventListener('click', () => { setZoom(cam.zoom - 0.25); AudioFX.play('toque'); });
 
   document.getElementById('btn-theme').addEventListener('click', () => document.body.classList.toggle('dark-mode'));
   document.getElementById('btn-sound').addEventListener('click', (e) => {
-    AudioFX.enabled = !AudioFX.enabled;
+    AudioFX.setEnabled(!AudioFX.enabled);
     e.currentTarget.textContent = AudioFX.enabled ? '🔊 Audio' : '🔇 Mudo';
   });
   document.getElementById('btn-center').addEventListener('click', () => {
@@ -2747,17 +3018,17 @@
   document.getElementById('btn-save').addEventListener('click', () => {
     localStorage.setItem('santuario_silvestre_v4', JSON.stringify(state));
     closeDrawer();
-    AudioFX.play('coin');
+    AudioFX.play('moneda');
     showToast('💾 Partida guardada');
   });
   document.getElementById('btn-reset').addEventListener('click', () => {
     closeDrawer();
-    AudioFX.play('tap');
+    AudioFX.play('toque');
     document.getElementById('reset-modal').classList.remove('hidden');
   });
 
   document.getElementById('cancel-reset-btn').addEventListener('click', () => {
-    AudioFX.play('tap');
+    AudioFX.play('toque');
     document.getElementById('reset-modal').classList.add('hidden');
   });
 
@@ -2800,6 +3071,7 @@
       cemetery: [],
       predators: []
     };
+    AudioFX.stopLoop('lluvia');
     clearHoldTimer();
     isPanning = false;
     activeTool = null;
@@ -2826,7 +3098,7 @@
     renderSpeciesGrid();
     updateHUD();
     document.getElementById('start-modal').classList.remove('hidden');
-    AudioFX.play('build');
+    AudioFX.play('construir');
     showToast('🔄 Todo reiniciado desde cero');
   });
 
@@ -2839,7 +3111,7 @@
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
     c.health = Math.min(100, c.health + 5);
-    AudioFX.play('coin');
+    AudioFX.play('moneda');
     showToast(`❤️ Acariciaste a ${c.name}`);
   });
   document.getElementById('cc-feed-hand').addEventListener('click', () => {
@@ -2848,7 +3120,7 @@
     if (state.bagFood > 0) {
       state.bagFood--;
       c.hunger = Math.min(100, c.hunger + 42);
-      AudioFX.play('tap');
+      AudioFX.play('comer');
       showToast(`🍎 Diste fruta a ${c.name}`);
     } else showToast('No tienes frutos en tu mochila');
   });
@@ -2858,7 +3130,7 @@
     if (state.bagWater > 0) {
       state.bagWater--;
       c.thirst = Math.min(100, c.thirst + 48);
-      AudioFX.play('tap');
+      AudioFX.play('beber');
       showToast(`💧 Diste agua a ${c.name}`);
     } else showToast('No tienes agua en tu mochila');
   });
@@ -2881,9 +3153,12 @@
     state.coins -= 2;
     c.sicknessLevel = 0;
     c.sicknessProgress = 0;
+    c.poopStepsCount = 0;
+    c.thermalExposureSec = 0;
+    c.sickCause = null;
     c.health = Math.min(100, c.health + 35);
     c.state = 'idle';
-    AudioFX.play('coin');
+    AudioFX.play('curar');
     showToast(`💊 ¡${c.name} fue curada en la cama! (-2 🪙)`);
   });
 
@@ -2945,7 +3220,7 @@
         card.addEventListener('click', () => {
           selectedStartSpecies = idx;
           renderSpeciesGrid();
-          AudioFX.play('tap');
+          AudioFX.play('toque');
         });
       }
       grid.appendChild(card);
@@ -2957,7 +3232,7 @@
       document.querySelectorAll('.season-btn').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       selectedStartSeason = parseInt(btn.getAttribute('data-season'), 10);
-      AudioFX.play('tap');
+      AudioFX.play('toque');
     });
   });
 
@@ -2997,7 +3272,8 @@
       cam.x = (state.cabin.gx + 2) * TILE_SIZE;
       cam.y = (state.cabin.gy + 1.5) * TILE_SIZE;
       document.getElementById('start-modal').classList.add('hidden');
-      AudioFX.play('coin');
+      AudioFX.play('moneda');
+      AudioFX.startLoop('musica_fondo');
       showToast('🌿 ¡Santuario iniciado con 200 monedas!');
     } else {
       if (state.creatures.length >= getMaxAdoptionSlots()) {
@@ -3016,7 +3292,7 @@
       state.creatures.push(createCreature(selectedStartSpecies, rawName));
       document.getElementById('start-modal').classList.add('hidden');
       document.getElementById('creature-name-input').value = '';
-      AudioFX.play('coin');
+      AudioFX.play('moneda');
       showToast('🐾 ¡Nueva criatura adoptada!');
     }
   });
@@ -3091,7 +3367,7 @@
       if (!state.started) return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (showFeedback) {
-        AudioFX.play('coin');
+        AudioFX.play('moneda');
         showToast('💾 Avances guardados en el dispositivo');
       }
     } catch (e) {
