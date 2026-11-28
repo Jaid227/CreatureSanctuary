@@ -813,7 +813,7 @@
       </div>
     </div>
     <div style="font-size:10px;font-weight:700;color:var(--text-muted);" id="adopt-rules-hint">
-      Al inicio adoptas 1 criatura. Al cuidarla 1 día podrás adoptar 2 más, y +2 cada estación.
+      Al inicio adoptas 1 criatura. Al cuidarla 1 día podrás adoptar 2 más, y +2 cada estación. (Las que mueren no vuelven a adoptarse).
     </div>
     <div class="species-grid" id="species-grid"></div>
     <input type="text" id="creature-name-input" class="input-field" placeholder="Nombre de tu criatura..." maxlength="16">
@@ -1088,39 +1088,39 @@
   };
 
   // ==========================================
-  // 30 DISTINCT ANIMAL SPECIES
+  // 30 DISTINCT ANIMAL SPECIES (DIVERSE SIZES, BUILDS & DETAILS)
   // ==========================================
   const SPECIES = [
-    { id: 0, name: 'Zorro Rojo', body: '#ea580c', ear: '#1e1b18', belly: '#fff7ed', tail: 'bushy', ears: 'pointy', speed: 78, quirk: 'Corre en zig-zag y juega', fav: 'Bayas' },
-    { id: 1, name: 'Conejo Nube', body: '#f8fafc', ear: '#f472b6', belly: '#ffffff', tail: 'puff', ears: 'long', speed: 82, quirk: 'Da saltitos al caminar', fav: 'Manzanas' },
-    { id: 2, name: 'Oso Pardo', body: '#78350f', ear: '#451a03', belly: '#b45309', tail: 'round', ears: 'round', speed: 54, quirk: 'Camina lento y busca siestas', fav: 'Miel y Fruta' },
-    { id: 3, name: 'Mapache', body: '#64748b', ear: '#0f172a', belly: '#e2e8f0', tail: 'ringed', ears: 'pointy', speed: 70, quirk: 'Curiosea cerca de comederos', fav: 'Frutos' },
-    { id: 4, name: 'Ciervo Moteado', body: '#d97706', ear: '#92400e', belly: '#fef3c7', tail: 'puff', ears: 'antler', speed: 80, quirk: 'Elegante y asustadizo', fav: 'Brotes' },
-    { id: 5, name: 'Erizo Púas', body: '#713f12', ear: '#d6a887', belly: '#fef3c7', tail: 'none', ears: 'round', speed: 50, quirk: 'Se detiene a olfatear', fav: 'Moras' },
-    { id: 6, name: 'Ardilla Roja', body: '#c2410c', ear: '#7c2d12', belly: '#ffedd5', tail: 'curl', ears: 'tuft', speed: 86, quirk: 'Hiperactiva, siempre trota', fav: 'Nueces' },
-    { id: 7, name: 'Búho Real', body: '#78553a', ear: '#3e2723', belly: '#efebe9', tail: 'fan', ears: 'horns', speed: 64, quirk: 'Activo al anochecer', fav: 'Semillas' },
-    { id: 8, name: 'Nutria Río', body: '#6d4c41', ear: '#3e2723', belly: '#d7ccc8', tail: 'long', ears: 'round', speed: 74, quirk: 'Adora rondar el pozo', fav: 'Agua Fresca' },
-    { id: 9, name: 'Gato Montés', body: '#d97706', ear: '#78350f', belly: '#fef3c7', tail: 'long', ears: 'pointy', speed: 76, quirk: 'Independiente y ágil', fav: 'Fruta Dulce' },
-    { id: 10, name: 'Lobo Ártico', body: '#f1f5f9', ear: '#94a3b8', belly: '#ffffff', tail: 'bushy', ears: 'pointy', speed: 78, quirk: 'Patrulla el perímetro', fav: 'Manzanas' },
-    { id: 11, name: 'Panda Rojo', body: '#b91c1c', ear: '#ffffff', belly: '#1c1917', tail: 'ringed', ears: 'pointy', speed: 68, quirk: 'Juguetón y acrobático', fav: 'Bambú y Bayas' },
-    { id: 12, name: 'Tejón Miel', body: '#334155', ear: '#f8fafc', belly: '#0f172a', tail: 'short', ears: 'round', speed: 65, quirk: 'Valiente y terco', fav: 'Frutos' },
-    { id: 13, name: 'Lince Ibérico', body: '#b45309', ear: '#1e293b', belly: '#f8fafc', tail: 'short', ears: 'tuft', speed: 80, quirk: 'Acecha mariposas', fav: 'Bayas' },
-    { id: 14, name: 'Castor', body: '#5d4037', ear: '#3e2723', belly: '#a1887f', tail: 'flat', ears: 'round', speed: 58, quirk: 'Inspecciona las cercas', fav: 'Corteza' },
-    { id: 15, name: 'Capibara', body: '#8d6e63', ear: '#4e342e', belly: '#bcaaa4', tail: 'none', ears: 'round', speed: 52, quirk: 'Muy sociable, busca amigos', fav: 'Naranjas' },
-    { id: 16, name: 'Zorrillo', body: '#1e293b', ear: '#ffffff', belly: '#f8fafc', tail: 'bushy', ears: 'round', speed: 64, quirk: 'Camina con porte', fav: 'Moras' },
-    { id: 17, name: 'Comadreja', body: '#b87333', ear: '#78350f', belly: '#fffbeb', tail: 'long', ears: 'round', speed: 84, quirk: 'Muy inquieta', fav: 'Frutos' },
-    { id: 18, name: 'Koala', body: '#94a3b8', ear: '#cbd5e1', belly: '#f1f5f9', tail: 'none', ears: 'fluffy', speed: 48, quirk: 'Tranquilo y abrazable', fav: 'Hojas' },
-    { id: 19, name: 'Suricata', body: '#d4a373', ear: '#3d2c1e', belly: '#faedcd', tail: 'long', ears: 'round', speed: 75, quirk: 'Vigila el horizonte', fav: 'Semillas' },
-    { id: 20, name: 'Fénix Polluelo', body: '#f97316', ear: '#facc15', belly: '#fef08a', tail: 'fan', ears: 'crest', speed: 76, quirk: 'Resiste el frío mejor', fav: 'Fruta Solar' },
-    { id: 21, name: 'Dragón Musgo', body: '#15803d', ear: '#86efac', belly: '#dcfce7', tail: 'long', ears: 'horns', speed: 62, quirk: 'Sereno y sabio', fav: 'Manzanas' },
-    { id: 22, name: 'Tanuki', body: '#795548', ear: '#3e2723', belly: '#d7ccc8', tail: 'bushy', ears: 'round', speed: 68, quirk: 'Alegre y glotón', fav: 'Bayas' },
-    { id: 23, name: 'Ajolote', body: '#f472b6', ear: '#db2777', belly: '#fbcfe8', tail: 'fin', ears: 'gills', speed: 60, quirk: 'Adora los días lluviosos', fav: 'Agua Pura' },
-    { id: 24, name: 'Chinchilla', body: '#9ca3af', ear: '#f9a8d4', belly: '#f3f4f6', tail: 'bushy', ears: 'round', speed: 82, quirk: 'Rebota al correr', fav: 'Pasas' },
-    { id: 25, name: 'Hurón', body: '#e7d8c9', ear: '#7f5539', belly: '#fff8f0', tail: 'long', ears: 'round', speed: 80, quirk: 'Travieso y juguetón', fav: 'Frutos' },
-    { id: 26, name: 'Puercoespín', body: '#5c4738', ear: '#a68a64', belly: '#cbbba0', tail: 'short', ears: 'round', speed: 52, quirk: 'Pacífico y pausado', fav: 'Manzanas' },
-    { id: 27, name: 'Jabalí Bebé', body: '#6b4c35', ear: '#3b281a', belly: '#9e7b5e', tail: 'curl', ears: 'pointy', speed: 72, quirk: 'Corre en línea recta', fav: 'Bellotas' },
-    { id: 28, name: 'Lemur', body: '#cbd5e1', ear: '#334155', belly: '#ffffff', tail: 'ringed', ears: 'round', speed: 79, quirk: 'Saltos acrobáticos', fav: 'Plátanos' },
-    { id: 29, name: 'Ciervo Albino', body: '#ffffff', ear: '#cbd5e1', belly: '#f8fafc', tail: 'puff', ears: 'antler', speed: 82, quirk: 'Místico y veloz', fav: 'Fruto Estelar' }
+    { id: 0, name: 'Zorro Rojo', body: '#ea580c', ear: '#1e1b18', belly: '#fff7ed', accent: '#fed7aa', tail: 'bushy', ears: 'pointy', pattern: 'socks', scale: 0.96, build: 'slim', speed: 78, quirk: 'Corre en zig-zag y juega', fav: 'Bayas' },
+    { id: 1, name: 'Conejo Nube', body: '#f8fafc', ear: '#f472b6', belly: '#ffffff', accent: '#fbcfe8', tail: 'puff', ears: 'long', pattern: 'spot', scale: 0.84, build: 'chubby', speed: 82, quirk: 'Da saltitos al caminar', fav: 'Manzanas' },
+    { id: 2, name: 'Oso Pardo', body: '#78350f', ear: '#451a03', belly: '#b45309', accent: '#d97706', tail: 'round', ears: 'round', pattern: 'muzzle', scale: 1.28, build: 'plump', speed: 54, quirk: 'Camina lento y busca siestas', fav: 'Miel y Fruta' },
+    { id: 3, name: 'Mapache', body: '#64748b', ear: '#0f172a', belly: '#e2e8f0', accent: '#0f172a', tail: 'ringed', ears: 'pointy', pattern: 'mask', scale: 1.0, build: 'chubby', speed: 70, quirk: 'Curiosea cerca de comederos', fav: 'Frutos' },
+    { id: 4, name: 'Ciervo Moteado', body: '#d97706', ear: '#92400e', belly: '#fef3c7', accent: '#ffffff', tail: 'puff', ears: 'antler', pattern: 'spots', scale: 1.18, build: 'tall', speed: 80, quirk: 'Elegante y asustadizo', fav: 'Brotes' },
+    { id: 5, name: 'Erizo Púas', body: '#713f12', ear: '#d6a887', belly: '#fef3c7', accent: '#a16207', tail: 'none', ears: 'round', pattern: 'spikes', scale: 0.82, build: 'plump', speed: 50, quirk: 'Se detiene a olfatear', fav: 'Moras' },
+    { id: 6, name: 'Ardilla Roja', body: '#c2410c', ear: '#7c2d12', belly: '#ffedd5', accent: '#fb923c', tail: 'curl', ears: 'tuft', pattern: 'cheeks', scale: 0.85, build: 'slim', speed: 86, quirk: 'Hiperactiva, siempre trota', fav: 'Nueces' },
+    { id: 7, name: 'Búho Real', body: '#78553a', ear: '#3e2723', belly: '#efebe9', accent: '#d7ccc8', tail: 'fan', ears: 'horns', pattern: 'cheeks', scale: 0.94, build: 'plump', speed: 64, quirk: 'Activo al anochecer', fav: 'Semillas' },
+    { id: 8, name: 'Nutria Río', body: '#6d4c41', ear: '#3e2723', belly: '#d7ccc8', accent: '#a1887f', tail: 'long', ears: 'round', pattern: 'muzzle', scale: 1.02, build: 'slim', speed: 74, quirk: 'Adora rondar el pozo', fav: 'Agua Fresca' },
+    { id: 9, name: 'Gato Montés', body: '#d97706', ear: '#78350f', belly: '#fef3c7', accent: '#92400e', tail: 'long', ears: 'pointy', pattern: 'stripes', scale: 0.95, build: 'slim', speed: 76, quirk: 'Independiente y ágil', fav: 'Fruta Dulce' },
+    { id: 10, name: 'Lobo Ártico', body: '#f1f5f9', ear: '#94a3b8', belly: '#ffffff', accent: '#cbd5e1', tail: 'bushy', ears: 'pointy', pattern: 'mask', scale: 1.16, build: 'muscular', speed: 78, quirk: 'Patrulla el perímetro', fav: 'Manzanas' },
+    { id: 11, name: 'Panda Rojo', body: '#b91c1c', ear: '#ffffff', belly: '#1c1917', accent: '#ffffff', tail: 'ringed', ears: 'pointy', pattern: 'mask', scale: 0.98, build: 'chubby', speed: 68, quirk: 'Juguetón y acrobático', fav: 'Bambú y Bayas' },
+    { id: 12, name: 'Tejón Miel', body: '#334155', ear: '#f8fafc', belly: '#0f172a', accent: '#f8fafc', tail: 'short', ears: 'round', pattern: 'stripe_back', scale: 1.05, build: 'muscular', speed: 65, quirk: 'Valiente y terco', fav: 'Frutos' },
+    { id: 13, name: 'Lince Ibérico', body: '#b45309', ear: '#1e293b', belly: '#f8fafc', accent: '#1e293b', tail: 'short', ears: 'tuft', pattern: 'spots', scale: 1.08, build: 'tall', speed: 80, quirk: 'Acecha mariposas', fav: 'Bayas' },
+    { id: 14, name: 'Castor', body: '#5d4037', ear: '#3e2723', belly: '#a1887f', accent: '#3e2723', tail: 'flat', ears: 'round', pattern: 'muzzle', scale: 1.12, build: 'plump', speed: 58, quirk: 'Inspecciona las cercas', fav: 'Corteza' },
+    { id: 15, name: 'Capibara', body: '#8d6e63', ear: '#4e342e', belly: '#bcaaa4', accent: '#5d4037', tail: 'none', ears: 'round', pattern: 'muzzle', scale: 1.26, build: 'plump', speed: 52, quirk: 'Muy sociable, busca amigos', fav: 'Naranjas' },
+    { id: 16, name: 'Zorrillo', body: '#1e293b', ear: '#ffffff', belly: '#f8fafc', accent: '#ffffff', tail: 'bushy', ears: 'round', pattern: 'stripe_back', scale: 0.92, build: 'chubby', speed: 64, quirk: 'Camina con porte', fav: 'Moras' },
+    { id: 17, name: 'Comadreja', body: '#b87333', ear: '#78350f', belly: '#fffbeb', accent: '#fef3c7', tail: 'long', ears: 'round', pattern: 'muzzle', scale: 0.83, build: 'slim', speed: 84, quirk: 'Muy inquieta', fav: 'Frutos' },
+    { id: 18, name: 'Koala', body: '#94a3b8', ear: '#cbd5e1', belly: '#f1f5f9', accent: '#e2e8f0', tail: 'none', ears: 'fluffy', pattern: 'muzzle', scale: 1.04, build: 'chubby', speed: 48, quirk: 'Tranquilo y abrazable', fav: 'Hojas' },
+    { id: 19, name: 'Suricata', body: '#d4a373', ear: '#3d2c1e', belly: '#faedcd', accent: '#7f5539', tail: 'long', ears: 'round', pattern: 'stripes', scale: 0.86, build: 'tall', speed: 75, quirk: 'Vigila el horizonte', fav: 'Semillas' },
+    { id: 20, name: 'Fénix Polluelo', body: '#f97316', ear: '#facc15', belly: '#fef08a', accent: '#ef4444', tail: 'fan', ears: 'crest', pattern: 'spot', scale: 0.97, build: 'slim', speed: 76, quirk: 'Resiste el frío mejor', fav: 'Fruta Solar' },
+    { id: 21, name: 'Dragón Musgo', body: '#15803d', ear: '#86efac', belly: '#dcfce7', accent: '#4ade80', tail: 'long', ears: 'horns', pattern: 'spots', scale: 1.15, build: 'muscular', speed: 62, quirk: 'Sereno y sabio', fav: 'Manzanas' },
+    { id: 22, name: 'Tanuki', body: '#795548', ear: '#3e2723', belly: '#d7ccc8', accent: '#3e2723', tail: 'bushy', ears: 'round', pattern: 'mask', scale: 1.07, build: 'plump', speed: 68, quirk: 'Alegre y glotón', fav: 'Bayas' },
+    { id: 23, name: 'Ajolote', body: '#f472b6', ear: '#db2777', belly: '#fbcfe8', accent: '#f9a8d4', tail: 'fin', ears: 'gills', pattern: 'cheeks', scale: 0.85, build: 'chubby', speed: 60, quirk: 'Adora los días lluviosos', fav: 'Agua Pura' },
+    { id: 24, name: 'Chinchilla', body: '#9ca3af', ear: '#f9a8d4', belly: '#f3f4f6', accent: '#d1d5db', tail: 'bushy', ears: 'round', pattern: 'cheeks', scale: 0.81, build: 'plump', speed: 82, quirk: 'Rebota al correr', fav: 'Pasas' },
+    { id: 25, name: 'Hurón', body: '#e7d8c9', ear: '#7f5539', belly: '#fff8f0', accent: '#7f5539', tail: 'long', ears: 'round', pattern: 'mask', scale: 0.88, build: 'slim', speed: 80, quirk: 'Travieso y juguetón', fav: 'Frutos' },
+    { id: 26, name: 'Puercoespín', body: '#5c4738', ear: '#a68a64', belly: '#cbbba0', accent: '#a68a64', tail: 'short', ears: 'round', pattern: 'spikes', scale: 1.1, build: 'plump', speed: 52, quirk: 'Pacífico y pausado', fav: 'Manzanas' },
+    { id: 27, name: 'Jabalí Bebé', body: '#6b4c35', ear: '#3b281a', belly: '#9e7b5e', accent: '#eab308', tail: 'curl', ears: 'pointy', pattern: 'stripes', scale: 1.03, build: 'muscular', speed: 72, quirk: 'Corre en línea recta', fav: 'Bellotas' },
+    { id: 28, name: 'Lemur', body: '#cbd5e1', ear: '#334155', belly: '#ffffff', accent: '#334155', tail: 'ringed', ears: 'round', pattern: 'mask', scale: 0.95, build: 'tall', speed: 79, quirk: 'Saltos acrobáticos', fav: 'Plátanos' },
+    { id: 29, name: 'Ciervo Albino', body: '#ffffff', ear: '#cbd5e1', belly: '#f8fafc', accent: '#f472b6', tail: 'puff', ears: 'antler', pattern: 'spots', scale: 1.2, build: 'tall', speed: 82, quirk: 'Místico y veloz', fav: 'Fruto Estelar' }
   ];
 
   // ==========================================
@@ -1131,7 +1131,7 @@
   const TILE_SIZE = 44;
   const SEASON_DURATION_SEC = 7200;
   const DAY_DURATION_SEC = 300;
-  const STORAGE_KEY = 'santuario_silvestre_v6';
+  const STORAGE_KEY = 'santuario_silvestre_v7';
   const IDB_NAME = 'SantuarioSilvestreDB';
   const IDB_STORE = 'saves';
 
@@ -1153,6 +1153,7 @@
       day1BonusUnlocked: false,
       lastNightPaidDay: 0,
       lastRaiderDay: 0,
+      deceasedSpeciesIds: [],
       cabin: {
         gx: 17,
         gy: 17,
@@ -1316,6 +1317,12 @@
     if (state.day1BonusUnlocked) slots += 2;
     slots += state.seasonsCompleted * 2;
     return Math.min(30, slots);
+  }
+
+  function isSpeciesUnavailable(speciesId) {
+    const currentlyAdopted = state.creatures.some(c => c.speciesId === speciesId);
+    const diedBefore = Array.isArray(state.deceasedSpeciesIds) && state.deceasedSpeciesIds.includes(speciesId);
+    return currentlyAdopted || diedBefore;
   }
 
   // ==========================================
@@ -1733,10 +1740,21 @@
         showToast('🎉 ¡Cuidaste 1 día a tu criatura! Ya puedes adoptar 2 más');
       }
 
-      c.hunger = Math.max(0, c.hunger - dt * 0.38);
-      c.thirst = Math.max(0, c.thirst - dt * 0.48);
-      c.potty = Math.min(100, c.potty + dt * 0.45);
-      c.happiness = Math.max(0, c.happiness - dt * 0.14);
+      const isSleepingNow = c.state === 'sleeping';
+      const hungerDecayRate = isSleepingNow ? 0.11 : 0.38;
+      const thirstDecayRate = isSleepingNow ? 0.13 : 0.48;
+      c.hunger = Math.max(0, c.hunger - dt * hungerDecayRate);
+      c.thirst = Math.max(0, c.thirst - dt * thirstDecayRate);
+      c.potty = Math.min(100, c.potty + dt * (isSleepingNow ? 0.18 : 0.45));
+      c.happiness = Math.max(0, c.happiness - dt * (isSleepingNow ? 0.04 : 0.14));
+
+      if (isSleepingNow && (c.hunger <= 10 || c.thirst <= 10)) {
+        c.state = 'idle';
+        c.assignedBedId = null;
+        occupiedBedIds.delete(c.assignedBedId);
+        const needTxt = c.thirst <= 10 && c.hunger <= 10 ? 'hambre y sed (10%)' : (c.thirst <= 10 ? 'sed (10%)' : 'hambre (10%)');
+        showToast(`⏰ ${c.name} despertó porque tiene ${needTxt}`);
+      }
 
       const gx = Math.floor(c.x / TILE_SIZE);
       const gy = Math.floor(c.y / TILE_SIZE);
@@ -1915,6 +1933,10 @@
           else cause = 'Salud agotada';
         }
 
+        if (!state.deceasedSpeciesIds.includes(c.speciesId)) {
+          state.deceasedSpeciesIds.push(c.speciesId);
+        }
+
         state.deadBodies.push({
           id: Date.now() + Math.random(),
           speciesId: c.speciesId,
@@ -1927,7 +1949,7 @@
           cause
         });
 
-        showToast(`🕊️ ${c.name} murió (${cause}). Toca su cuerpo o ve a Menú → Cementerio.`);
+        showToast(`🕊️ ${c.name} murió (${cause}). Ya no podrá volver a adoptarse.`);
         if (selectedCreatureId === c.id) {
           selectedCreatureId = null;
           const ccEl = document.getElementById('creature-card');
@@ -1946,7 +1968,17 @@
         if (c.state === 'moving') c.state = 'idle';
         let decided = false;
 
-        if ((isNight || isStorm || uncomfortableTemp || c.energy < 26) && c.sicknessLevel === 0) {
+        if (!decided && c.thirst < 55) {
+          const w = state.structures.find(s => s.type === 'water' && s.amount > 0);
+          if (w) decided = assignCreatureGoal(c, w.gx, w.gy, 'drink', w.id);
+        }
+
+        if (!decided && c.hunger < 55) {
+          const f = state.structures.find(s => s.type === 'food' && s.amount > 0);
+          if (f) decided = assignCreatureGoal(c, f.gx, f.gy, 'eat', f.id);
+        }
+
+        if (!decided && (isNight || isStorm || uncomfortableTemp || c.energy < 26) && c.sicknessLevel === 0 && c.hunger > 10 && c.thirst > 10) {
           const freeBed = state.structures.find(s => s.type === 'bed' && !occupiedBedIds.has(s.id));
           if (freeBed) {
             if (gx === freeBed.gx && gy === freeBed.gy) {
@@ -1960,16 +1992,6 @@
           } else if (!insideCabin && state.cabin.doorOpen) {
             decided = assignCreatureGoal(c, state.cabin.gx + 1, state.cabin.gy + 1, 'wander');
           }
-        }
-
-        if (!decided && c.thirst < 55) {
-          const w = state.structures.find(s => s.type === 'water' && s.amount > 0);
-          if (w) decided = assignCreatureGoal(c, w.gx, w.gy, 'drink', w.id);
-        }
-
-        if (!decided && c.hunger < 55) {
-          const f = state.structures.find(s => s.type === 'food' && s.amount > 0);
-          if (f) decided = assignCreatureGoal(c, f.gx, f.gy, 'eat', f.id);
         }
 
         if (!decided && c.potty >= 78) {
@@ -2065,7 +2087,7 @@
   function completeCreatureAction(c, occupiedBedIds) {
     if (c.targetAction === 'sleep') {
       const bed = state.structures.find(s => s.id === c.targetObjId);
-      if (bed && !occupiedBedIds.has(bed.id)) {
+      if (bed && !occupiedBedIds.has(bed.id) && c.hunger > 10 && c.thirst > 10) {
         c.state = 'sleeping';
         c.assignedBedId = bed.id;
         occupiedBedIds.add(bed.id);
@@ -2906,116 +2928,306 @@
   }
 
   function drawDetailedCreature(c) {
-    const sp = SPECIES[c.speciesId];
+    const sp = SPECIES[c.speciesId] || SPECIES[0];
+    const scale = sp.scale || 1.0;
+    const build = sp.build || 'chubby';
     const isMovingOrPlaying = c.state === 'moving' || c.state === 'playing';
     const bob = isMovingOrPlaying ? Math.abs(Math.sin(c.bobPhase)) * 3.8 : 0;
-    const x = c.x;
-    const y = c.y - bob;
 
+    // Complexion proportions
+    let bodyRx = 11.5, bodyRy = 9.2, headR = 9.0, headY = -6.8, legSpread = 5.2;
+    if (build === 'slim') {
+      bodyRx = 9.5; bodyRy = 8.4; headR = 8.3; headY = -7.2; legSpread = 4.4;
+    } else if (build === 'plump') {
+      bodyRx = 14.2; bodyRy = 10.6; headR = 9.8; headY = -6.2; legSpread = 6.2;
+    } else if (build === 'muscular') {
+      bodyRx = 13.4; bodyRy = 10.0; headR = 9.3; headY = -6.8; legSpread = 6.0;
+    } else if (build === 'tall') {
+      bodyRx = 10.4; bodyRy = 10.8; headR = 8.6; headY = -9.2; legSpread = 4.8;
+    }
+
+    ctx.save();
+    ctx.translate(c.x, c.y);
+
+    // Selection ring on ground
     if (c.id === selectedCreatureId) {
       ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.ellipse(x, c.y + 12, 17, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 12, 18 * scale, 8 * scale, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
+    // Ground shadow
     ctx.fillStyle = 'rgba(0,0,0,0.26)';
     ctx.beginPath();
-    ctx.ellipse(x, c.y + 12, 12, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 12, 12.5 * scale, 5 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Scale creature body around feet anchor (y = +11)
+    ctx.translate(0, 11);
+    ctx.scale(scale, scale);
+    ctx.translate(0, -11 - bob);
+
+    const stepOffset = isMovingOrPlaying ? Math.sin(c.bobPhase) * 3.2 : 0;
+
+    // Back legs
     ctx.fillStyle = sp.ear;
-    const stepOffset = isMovingOrPlaying ? Math.sin(c.bobPhase) * 3 : 0;
     ctx.beginPath();
-    ctx.arc(x - 5 + stepOffset, y + 11, 3, 0, Math.PI * 2);
-    ctx.arc(x + 5 - stepOffset, y + 11, 3, 0, Math.PI * 2);
+    ctx.ellipse(-legSpread + stepOffset, 10.5, 3.6, 2.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(legSpread - stepOffset, 10.5, 3.6, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Tail with variety
+    ctx.save();
     ctx.fillStyle = sp.ear;
-    ctx.beginPath();
-    if (sp.tail === 'bushy' || sp.tail === 'curl') {
-      ctx.arc(x - c.facing * 12, y + 4, 6.5, 0, Math.PI * 2);
-    } else if (sp.tail === 'long' || sp.tail === 'ringed') {
-      ctx.ellipse(x - c.facing * 13, y + 5, 9, 3.2, -0.3 * c.facing, 0, Math.PI * 2);
-    } else if (sp.tail === 'puff') {
-      ctx.arc(x - c.facing * 10, y + 6, 4.2, 0, Math.PI * 2);
+    ctx.strokeStyle = sp.accent || sp.ear;
+    if (sp.tail === 'bushy') {
+      ctx.beginPath();
+      ctx.ellipse(-c.facing * (bodyRx + 3), 3.5, 8.2, 5.6, -0.25 * c.facing, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = sp.belly;
+      ctx.beginPath();
+      ctx.arc(-c.facing * (bodyRx + 7.5), 2.5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (sp.tail === 'curl') {
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(-c.facing * (bodyRx + 1), 1.5, 5.2, 0.2, Math.PI * 1.65);
+      ctx.stroke();
+    } else if (sp.tail === 'ringed') {
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-c.facing * (bodyRx - 1), 4.5);
+      ctx.quadraticCurveTo(-c.facing * (bodyRx + 11), -2, -c.facing * (bodyRx + 14), 5);
+      ctx.stroke();
+      ctx.strokeStyle = sp.belly;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-c.facing * (bodyRx + 5), 2);
+      ctx.lineTo(-c.facing * (bodyRx + 8), 2.5);
+      ctx.stroke();
+    } else if (sp.tail === 'long') {
+      ctx.lineWidth = 3.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-c.facing * (bodyRx - 1), 5);
+      ctx.quadraticCurveTo(-c.facing * (bodyRx + 11), 0, -c.facing * (bodyRx + 15), 7);
+      ctx.stroke();
+    } else if (sp.tail === 'fan') {
+      ctx.fillStyle = sp.accent || sp.ear;
+      ctx.beginPath();
+      ctx.moveTo(-c.facing * (bodyRx - 1), 4);
+      ctx.lineTo(-c.facing * (bodyRx + 11), -4);
+      ctx.lineTo(-c.facing * (bodyRx + 12), 4);
+      ctx.lineTo(-c.facing * (bodyRx + 10), 10);
+      ctx.closePath();
+      ctx.fill();
+    } else if (sp.tail === 'fin') {
+      ctx.fillStyle = sp.ear;
+      ctx.beginPath();
+      ctx.moveTo(-c.facing * (bodyRx - 1), 4);
+      ctx.lineTo(-c.facing * (bodyRx + 11), -3);
+      ctx.lineTo(-c.facing * (bodyRx + 9), 4);
+      ctx.lineTo(-c.facing * (bodyRx + 11), 10);
+      ctx.closePath();
+      ctx.fill();
+    } else if (sp.tail === 'puff' || sp.tail === 'round' || sp.tail === 'short') {
+      ctx.beginPath();
+      ctx.arc(-c.facing * (bodyRx + 1), 5, sp.tail === 'puff' ? 4.2 : 3.4, 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.fill();
+    ctx.restore();
 
+    // Main Torso
     ctx.fillStyle = sp.body;
     ctx.beginPath();
-    ctx.ellipse(x, y + 4, 11.5, 9.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 3.8, bodyRx, bodyRy, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Torso details (stripes, spots, back stripe, spikes)
+    if (sp.pattern === 'stripes') {
+      ctx.strokeStyle = sp.accent || sp.ear;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-3, 3.8 - bodyRy + 2); ctx.lineTo(-3, 3.8 + bodyRy - 2);
+      ctx.moveTo(2, 3.8 - bodyRy + 2); ctx.lineTo(2, 3.8 + bodyRy - 2);
+      ctx.stroke();
+    } else if (sp.pattern === 'spots') {
+      ctx.fillStyle = sp.belly;
+      ctx.beginPath();
+      ctx.arc(-3, 1.5, 1.8, 0, Math.PI * 2);
+      ctx.arc(2.5, 3.5, 1.6, 0, Math.PI * 2);
+      ctx.arc(-5, 5.2, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (sp.pattern === 'stripe_back') {
+      ctx.fillStyle = sp.accent || sp.belly;
+      ctx.fillRect(-bodyRx + 3, 3.8 - bodyRy + 1, (bodyRx - 3) * 2, 3);
+    } else if (sp.pattern === 'spikes') {
+      ctx.fillStyle = sp.ear;
+      for (let sx = -bodyRx + 3; sx <= bodyRx - 3; sx += 4.5) {
+        ctx.beginPath();
+        ctx.moveTo(sx - 2, 3.8 - bodyRy + 2);
+        ctx.lineTo(sx, 3.8 - bodyRy - 3.5);
+        ctx.lineTo(sx + 2, 3.8 - bodyRy + 2);
+        ctx.fill();
+      }
+    }
+
+    // Belly patch
     ctx.fillStyle = sp.belly;
     ctx.beginPath();
-    ctx.ellipse(x + c.facing * 2.5, y + 5, 6.5, 5.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(c.facing * (bodyRx * 0.22), 5.2, bodyRx * 0.52, bodyRy * 0.55, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Front legs
     ctx.fillStyle = sp.body;
     ctx.beginPath();
-    ctx.arc(x + c.facing * 4.5, y - 6.5, 9.5, 0, Math.PI * 2);
+    ctx.ellipse(-legSpread * 0.6 - stepOffset * 0.7, 10, 2.7, 3.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(legSpread * 0.6 + stepOffset * 0.7, 10, 2.7, 3.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Head
+    const hx = c.facing * 4.2;
+    ctx.fillStyle = sp.body;
+    ctx.beginPath();
+    ctx.arc(hx, headY, headR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head patterns (mask, snout/muzzle, cheek puffs)
+    if (sp.pattern === 'mask') {
+      ctx.fillStyle = sp.accent || sp.ear;
+      ctx.beginPath();
+      ctx.ellipse(hx + c.facing * 2.5, headY - 0.5, headR * 0.58, headR * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (sp.pattern === 'muzzle') {
+      ctx.fillStyle = sp.belly;
+      ctx.beginPath();
+      ctx.ellipse(hx + c.facing * 4.5, headY + 2.2, headR * 0.55, headR * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (sp.pattern === 'cheeks') {
+      ctx.fillStyle = sp.accent || '#fda4af';
+      ctx.beginPath();
+      ctx.arc(hx + c.facing * 1.5, headY + 2.2, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ears / Horns / Antlers / Gills
     ctx.fillStyle = sp.ear;
     if (sp.ears === 'long') {
       ctx.beginPath();
-      ctx.ellipse(x + c.facing * 2, y - 19, 2.6, 7.5, -0.15, 0, Math.PI * 2);
-      ctx.ellipse(x + c.facing * 6.5, y - 19, 2.6, 7.5, 0.15, 0, Math.PI * 2);
+      ctx.ellipse(hx - 2.2, headY - headR - 5.5, 2.5, 7.5, -0.18, 0, Math.PI * 2);
+      ctx.ellipse(hx + 2.4, headY - headR - 5.5, 2.5, 7.5, 0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.ellipse(hx - 2.2, headY - headR - 5, 1.1, 4.8, -0.18, 0, Math.PI * 2);
+      ctx.ellipse(hx + 2.4, headY - headR - 5, 1.1, 4.8, 0.18, 0, Math.PI * 2);
       ctx.fill();
     } else if (sp.ears === 'pointy' || sp.ears === 'tuft') {
       ctx.beginPath();
-      ctx.moveTo(x + c.facing * 1, y - 12); ctx.lineTo(x + c.facing * 3.5, y - 21); ctx.lineTo(x + c.facing * 7, y - 12);
+      ctx.moveTo(hx - 4.5, headY - headR + 2);
+      ctx.lineTo(hx - 2.5, headY - headR - 6.5);
+      ctx.lineTo(hx + 0.5, headY - headR + 1);
+      ctx.moveTo(hx + 1.5, headY - headR + 1);
+      ctx.lineTo(hx + 4.5, headY - headR - 6.5);
+      ctx.lineTo(hx + 6.5, headY - headR + 2);
       ctx.fill();
     } else if (sp.ears === 'antler') {
-      ctx.strokeStyle = '#fef3c7';
+      ctx.strokeStyle = sp.accent || '#fef3c7';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(x + c.facing * 3, y - 14); ctx.lineTo(x + c.facing * 1, y - 23);
-      ctx.moveTo(x + c.facing * 6, y - 14); ctx.lineTo(x + c.facing * 8, y - 23);
+      ctx.moveTo(hx - 2, headY - headR + 1);
+      ctx.lineTo(hx - 4, headY - headR - 8);
+      ctx.lineTo(hx - 7, headY - headR - 6);
+      ctx.moveTo(hx - 4, headY - headR - 5);
+      ctx.lineTo(hx - 1, headY - headR - 9);
       ctx.stroke();
+    } else if (sp.ears === 'horns') {
+      ctx.fillStyle = sp.accent || sp.ear;
+      ctx.beginPath();
+      ctx.moveTo(hx - 4, headY - headR + 1);
+      ctx.lineTo(hx - 6, headY - headR - 7);
+      ctx.lineTo(hx - 1, headY - headR + 1);
+      ctx.moveTo(hx + 2, headY - headR + 1);
+      ctx.lineTo(hx + 5, headY - headR - 7);
+      ctx.lineTo(hx + 6, headY - headR + 1);
+      ctx.fill();
+    } else if (sp.ears === 'crest') {
+      ctx.fillStyle = sp.accent || '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(hx - 2, headY - headR + 1);
+      ctx.lineTo(hx - 5, headY - headR - 7);
+      ctx.lineTo(hx + 1, headY - headR - 4);
+      ctx.lineTo(hx + 3, headY - headR - 8);
+      ctx.lineTo(hx + 4, headY - headR + 1);
+      ctx.fill();
+    } else if (sp.ears === 'gills') {
+      ctx.strokeStyle = sp.ear;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      for (let g = -1; g <= 1; g++) {
+        ctx.beginPath();
+        ctx.moveTo(hx - headR + 1, headY + g * 3);
+        ctx.lineTo(hx - headR - 4.5, headY + g * 3.5 - 1);
+        ctx.stroke();
+      }
     } else {
       ctx.beginPath();
-      ctx.arc(x + c.facing * 1, y - 13.5, 3.8, 0, Math.PI * 2);
-      ctx.arc(x + c.facing * 7.5, y - 13.5, 3.8, 0, Math.PI * 2);
+      ctx.arc(hx - 4.2, headY - headR + 1, 3.6, 0, Math.PI * 2);
+      ctx.arc(hx + 3.6, headY - headR + 1, 3.6, 0, Math.PI * 2);
       ctx.fill();
     }
 
+    // Nose tip
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(hx + c.facing * (headR - 0.5), headY + 1.2, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eye or sleeping lid
     ctx.fillStyle = '#0f172a';
     if (c.state === 'sleeping') {
-      ctx.fillRect(x + c.facing * 5, y - 7, 4.5, 1.5);
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 10px sans-serif';
-      ctx.fillText('zZ', x + 9, y - 17);
+      ctx.fillRect(hx + c.facing * 2.2, headY - 1.2, 4.5, 1.6);
     } else {
       ctx.beginPath();
-      ctx.arc(x + c.facing * 7.5, y - 7.5, 2.1, 0, Math.PI * 2);
+      ctx.arc(hx + c.facing * 3.5, headY - 1.5, 2.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(x + c.facing * 8, y - 8.2, 0.8, 0, Math.PI * 2);
+      ctx.arc(hx + c.facing * 4.0, headY - 2.2, 0.85, 0, Math.PI * 2);
       ctx.fill();
     }
 
+    ctx.restore();
+
+    // Floating status icons & name
+    const topOffset = (22 + bob) * scale + 10;
+    if (c.state === 'sleeping') {
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('zZ', c.x + 10, c.y - topOffset - 4);
+    }
     if (c.state === 'playing') {
       ctx.fillStyle = '#f472b6';
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('🎉', x, y - 33);
+      ctx.fillText('🎉', c.x, c.y - topOffset - 10);
     }
-
     if (c.sicknessLevel > 0) {
       ctx.fillStyle = c.sicknessLevel === 3 ? '#ef4444' : '#f59e0b';
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`🤒 Nv.${c.sicknessLevel}`, x, y - 32);
+      ctx.fillText(`🤒 Nv.${c.sicknessLevel}`, c.x, c.y - topOffset - 9);
     }
 
-    ctx.fillStyle = 'rgba(15,23,42,0.82)';
+    ctx.fillStyle = 'rgba(15,23,42,0.84)';
     ctx.font = 'bold 9px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(c.name, x, y - 22);
+    ctx.fillText(c.name, c.x, c.y - topOffset);
   }
 
   function drawDetailedPredator(p) {
@@ -3077,6 +3289,17 @@
     }
   }
 
+  function startMovingStructure(st) {
+    movingTarget = { kind: 'structure', id: st.id };
+    activeTool = null;
+    document.getElementById('creature-card').classList.remove('visible');
+    document.getElementById('dead-body-card').classList.remove('visible');
+    document.getElementById('tool-banner-text').textContent = 'Da clic donde vas a mover el objeto (mapa o cabaña)';
+    document.getElementById('tool-banner').classList.add('visible');
+    AudioFX.play('toque');
+    showToast('✋ Objeto listo para mover: da clic en cualquier lugar válido');
+  }
+
   function tryLongPressActionAtTile(gx, gy) {
     if (gx === state.well.gx && gy === state.well.gy) {
       showToast('⛲ El pozo de piedra no se puede mover');
@@ -3084,26 +3307,11 @@
     }
     const st = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
     if (st) {
-      if (st.type === 'table') {
-        if (!isNightTime()) {
-          showToast('🌙 Solo puedes jugar a los juegos de mesa cuando sea de noche');
-          return true;
-        }
-        if (!areAllCreaturesSleeping()) {
-          showToast('💤 Todas tus criaturas deben estar durmiendo para jugar en la mesa');
-          return true;
-        }
+      if (st.type === 'table' && isNightTime() && areAllCreaturesSleeping()) {
         openBoardGamePage();
         return true;
       }
-      movingTarget = { kind: 'structure', id: st.id };
-      activeTool = null;
-      document.getElementById('creature-card').classList.remove('visible');
-      document.getElementById('dead-body-card').classList.remove('visible');
-      document.getElementById('tool-banner-text').textContent = 'Da clic donde vas a mover el objeto';
-      document.getElementById('tool-banner').classList.add('visible');
-      AudioFX.play('toque');
-      showToast('✋ Objeto seleccionado: da clic en la celda destino');
+      startMovingStructure(st);
       return true;
     }
     if (isCellInsideCabin(gx, gy)) {
@@ -3516,7 +3724,7 @@
     const tappedStruct = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
     if (tappedStruct) {
       if (tappedStruct.type === 'table') {
-        showToast('🎲 Mantén presionada la mesa de noche (con criaturas dormidas) para jugar');
+        startMovingStructure(tappedStruct);
         return;
       }
       if (tappedStruct.type === 'food' || tappedStruct.type === 'water') {
@@ -3680,7 +3888,7 @@
     if (activeTool === 'build_fence' && safeZoneGrid.size > 0) {
       showToast(`🛡️ ¡Zona segura cercada activa! (${safeZoneGrid.size} celdas protegidas)`);
     } else if (activeTool === 'build_table') {
-      showToast('🎲 ¡Mesa 1x1 colocada! De noche y con criaturas dormidas, mantén apretada para jugar');
+      showToast('🎲 ¡Mesa 1x1 colocada! Puedes moverla cuando quieras; de noche y con todos dormidos, mantén apretada para jugar');
     } else {
       showToast('✅ ¡Construido!');
     }
@@ -4183,6 +4391,9 @@
     const idx = state.deadBodies.findIndex(b => b.id === bodyId);
     if (idx === -1) return;
     const buried = state.deadBodies.splice(idx, 1)[0];
+    if (!state.deceasedSpeciesIds.includes(buried.speciesId)) {
+      state.deceasedSpeciesIds.push(buried.speciesId);
+    }
     state.cemetery.push({
       name: buried.name,
       speciesName: buried.speciesName,
@@ -4311,27 +4522,27 @@
   // ==========================================
   // START & ADOPTION MODAL
   // ==========================================
-  function isSpeciesAdopted(speciesId) {
-    return state.creatures.some(c => c.speciesId === speciesId);
-  }
-
   function renderSpeciesGrid() {
     const grid = document.getElementById('species-grid');
     grid.innerHTML = '';
-    if (isSpeciesAdopted(selectedStartSpecies) || selectedStartSpecies >= state.unlockedSpecies) {
-      const firstAvail = SPECIES.findIndex((_, idx) => idx < state.unlockedSpecies && !isSpeciesAdopted(idx));
+    if (isSpeciesUnavailable(selectedStartSpecies) || selectedStartSpecies >= state.unlockedSpecies) {
+      const firstAvail = SPECIES.findIndex((_, idx) => idx < state.unlockedSpecies && !isSpeciesUnavailable(idx));
       if (firstAvail !== -1) selectedStartSpecies = firstAvail;
     }
+    const buildLabels = { slim: 'Delgado', chubby: 'Medio', muscular: 'Atlético', plump: 'Robusto', tall: 'Esbelto' };
     SPECIES.forEach((sp, idx) => {
       const unlocked = idx < state.unlockedSpecies;
-      const alreadyAdopted = isSpeciesAdopted(idx);
-      const selectable = unlocked && !alreadyAdopted;
+      const alreadyAdopted = state.creatures.some(c => c.speciesId === idx);
+      const diedBefore = Array.isArray(state.deceasedSpeciesIds) && state.deceasedSpeciesIds.includes(idx);
+      const selectable = unlocked && !alreadyAdopted && !diedBefore;
+      const statusLabel = diedBefore ? '💀 Fallecida' : (alreadyAdopted ? '✅ Adoptada' : (unlocked ? sp.name : '🔒 Bloqueado'));
+      const traitLabel = diedBefore ? 'No readoptable' : (unlocked ? `${buildLabels[sp.build] || ''} • ${sp.quirk}` : 'Día ' + (Math.ceil((idx - 11)/4)*3));
       const card = document.createElement('div');
       card.className = `species-card ${idx === selectedStartSpecies && selectable ? 'selected' : ''} ${!selectable ? 'locked' : ''}`;
       card.innerHTML = `
-        <div style="width:20px;height:20px;border-radius:50%;background:${sp.body};border:2px solid ${sp.ear};"></div>
-        <div class="species-name">${alreadyAdopted ? '✅ Adoptada' : (unlocked ? sp.name : '🔒 Bloqueado')}</div>
-        <div class="species-trait">${alreadyAdopted ? sp.name : (unlocked ? sp.quirk : 'Día ' + (Math.ceil((idx - 11)/4)*3))}</div>
+        <div style="width:${Math.round(18 * (sp.scale || 1))}px;height:${Math.round(18 * (sp.scale || 1))}px;max-width:26px;max-height:26px;border-radius:50%;background:${sp.body};border:2px solid ${sp.ear};"></div>
+        <div class="species-name">${statusLabel}</div>
+        <div class="species-trait">${traitLabel}</div>
       `;
       if (selectable) {
         card.addEventListener('click', () => {
@@ -4363,9 +4574,9 @@
     document.getElementById('modal-heading').textContent = `🐾 Adoptar (${state.creatures.length}/${maxSlots} cupos)`;
     document.getElementById('season-selector-wrap').classList.add('hidden');
     document.getElementById('close-adopt-btn').classList.remove('hidden');
-    const hasAvailable = SPECIES.some((_, idx) => idx < state.unlockedSpecies && !isSpeciesAdopted(idx));
+    const hasAvailable = SPECIES.some((_, idx) => idx < state.unlockedSpecies && !isSpeciesUnavailable(idx));
     if (!hasAvailable) {
-      showToast('⚠️ Ya adoptaste todas las especies desbloqueadas');
+      showToast('⚠️ No hay más especies disponibles para adoptar');
       return;
     }
     document.getElementById('confirm-start-btn').textContent = 'Adoptar Criatura (10 🪙)';
@@ -4398,8 +4609,8 @@
         showToast('⚠️ No tienes más cupos de adopción aún');
         return;
       }
-      if (isSpeciesAdopted(selectedStartSpecies)) {
-        showToast('⚠️ Esta criatura ya fue adoptada, elige otra distinta');
+      if (isSpeciesUnavailable(selectedStartSpecies)) {
+        showToast('⚠️ Esta criatura ya fue adoptada o ya falleció');
         return;
       }
       if (state.coins < 10) {
@@ -4512,6 +4723,12 @@
     state = { ...createFreshState(), ...parsed };
     state.structures = (state.structures || []).filter(s => s.type !== 'tv');
     if (!Array.isArray(state.deadBodies)) state.deadBodies = [];
+    if (!Array.isArray(state.deceasedSpeciesIds)) state.deceasedSpeciesIds = [];
+    for (const b of state.deadBodies) {
+      if (b.speciesId !== undefined && !state.deceasedSpeciesIds.includes(b.speciesId)) {
+        state.deceasedSpeciesIds.push(b.speciesId);
+      }
+    }
     if (typeof state.camX === 'number') cam.x = state.camX;
     if (typeof state.camY === 'number') cam.y = state.camY;
     if (typeof state.camZoom === 'number') cam.zoom = state.camZoom;
