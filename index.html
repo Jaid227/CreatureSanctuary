@@ -127,7 +127,7 @@
     top: 54px;
     right: 6px;
     width: min(306px, calc(100vw - 12px));
-    max-height: calc(100dvh - 80px);
+    max-height: calc(100dvh - 66px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     background: var(--bg-ui);
@@ -177,6 +177,9 @@
     gap: 1px;
     text-align: center;
   }
+  .btn-tool.hidden {
+    display: none;
+  }
   .btn-tool.active {
     background: var(--accent);
     color: #fff;
@@ -196,6 +199,9 @@
     justify-content: space-between;
     width: 100%;
   }
+  .btn-row.hidden {
+    display: none;
+  }
   .btn-row.danger {
     background: rgba(239, 68, 68, 0.14);
     color: var(--danger);
@@ -206,7 +212,7 @@
   /* Zoom Controls */
   #zoom-controls {
     position: fixed;
-    bottom: 26px;
+    bottom: 12px;
     right: 6px;
     display: flex;
     flex-direction: column;
@@ -229,7 +235,7 @@
   /* Active Tool Banner */
   #tool-banner {
     position: fixed;
-    bottom: 26px;
+    bottom: 12px;
     left: 6px;
     right: 48px;
     background: var(--bg-ui);
@@ -262,7 +268,7 @@
   /* Dead Body Action Bar */
   #dead-body-card {
     position: fixed;
-    bottom: 26px;
+    bottom: 12px;
     left: 6px;
     right: 48px;
     background: var(--bg-ui);
@@ -283,7 +289,7 @@
   /* Creature Card */
   #creature-card {
     position: fixed;
-    bottom: 26px;
+    bottom: 12px;
     left: 6px;
     right: 48px;
     background: var(--bg-ui);
@@ -309,9 +315,9 @@
   }
   .cc-bars {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 3px;
-    font-size: 9px;
+    font-size: 8.8px;
   }
   .bar-box {
     background: var(--bg-card);
@@ -430,7 +436,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
-    max-height: 31dvh;
+    max-height: 29dvh;
     overflow-y: auto;
     padding: 2px;
   }
@@ -497,12 +503,21 @@
     align-items: center;
     gap: 6px;
   }
+  .main-menu-brand-link {
+    text-align: center;
+    font-size: 10px;
+    padding-top: 2px;
+  }
+  .main-menu-brand-link a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 700;
+  }
 
   /* Board Games Page Overlay */
   #boardgame-page {
     position: fixed;
     inset: 0;
-    bottom: 20px;
     background: var(--bg-ui);
     z-index: 75;
     display: flex;
@@ -620,25 +635,6 @@
     height: 100%;
     object-fit: cover;
   }
-
-  footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 20px;
-    background: rgba(15, 23, 42, 0.88);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 80;
-    font-size: 9.5px;
-  }
-  footer a {
-    color: #cbd5e1;
-    text-decoration: none;
-    font-weight: 600;
-  }
 </style>
 </head>
 <body class="dark-mode">
@@ -663,11 +659,12 @@
 <!-- Top-Right Mini Menu -->
 <button id="mini-menu-btn" aria-label="Menú">☰</button>
 <div id="mini-drawer">
-  <div class="drawer-title">Puerta de Cabaña</div>
+  <div class="drawer-title">Cabaña y Puerta</div>
   <div class="grid-2">
     <button class="btn-tool" data-tool="toggle_door">🚪 Puerta<small id="drawer-door-state">Abierta</small></button>
     <button class="btn-tool" data-tool="door_cycle">🔄 Rotar<small>4 lados</small></button>
   </div>
+  <button class="btn-row" id="btn-upgrade-cabin">🏠 Mejorar Cabaña (7x5) <span>500 🪙</span></button>
 
   <div class="drawer-title">Construir y Objetos</div>
   <div class="grid-2">
@@ -675,9 +672,9 @@
     <button class="btn-tool" data-tool="build_bed">🛏️ Cama (Dormir/Curar)<small>15 🪙</small></button>
     <button class="btn-tool" data-tool="build_food">🥣 Comedero (5)<small>20 🪙 (Cabaña/Fuera)</small></button>
     <button class="btn-tool" data-tool="build_water">🪣 Bebedero (5)<small>20 🪙 (Cabaña/Fuera)</small></button>
-    <button class="btn-tool" data-tool="build_bath">🚽 Baño 2x2 (Máx 1)<small>25 🪙</small></button>
-    <button class="btn-tool" data-tool="build_ball">⚽ Pelota (Máx 1)<small>10 🪙 (+Felicidad)</small></button>
-    <button class="btn-tool" data-tool="build_table" style="grid-column: span 2;">🎲 Mesa 1x1<small>20 🪙 (Cabaña/Fuera • Noche y dormidos: Juegos)</small></button>
+    <button class="btn-tool" id="btn-tool-bath" data-tool="build_bath">🚽 Baño 2x2 (1 máx)<small>25 🪙</small></button>
+    <button class="btn-tool" id="btn-tool-ball" data-tool="build_ball">⚽ Pelota (1 máx)<small>10 🪙 (+Felicidad)</small></button>
+    <button class="btn-tool" id="btn-tool-table" data-tool="build_table" style="grid-column: span 2;">🎲 Mesa 1x1 (1 máx)<small>20 🪙 (Clic: Juegos • Mantén: Mover)</small></button>
     <button class="btn-tool" data-tool="bulldoze" style="grid-column: span 2;">🪓 Retirar Objeto<small>Reembolso 50%</small></button>
   </div>
 
@@ -726,6 +723,7 @@
     <button id="cc-close" style="background:none;border:none;color:var(--text-muted);font-weight:900;font-size:14px;cursor:pointer;">✕</button>
   </div>
   <div class="cc-bars">
+    <div class="bar-box">❤️ <span id="cc-hp-txt">100%</span><div class="bar-track"><div id="cc-hp-bar" class="bar-fill" style="background:#ef4444;"></div></div></div>
     <div class="bar-box">🍖 <span id="cc-hunger-txt">100%</span><div class="bar-track"><div id="cc-hunger-bar" class="bar-fill" style="background:#f59e0b;"></div></div></div>
     <div class="bar-box">💧 <span id="cc-thirst-txt">100%</span><div class="bar-track"><div id="cc-thirst-bar" class="bar-fill" style="background:#38bdf8;"></div></div></div>
     <div class="bar-box">⚡ <span id="cc-energy-txt">100%</span><div class="bar-track"><div id="cc-energy-bar" class="bar-fill" style="background:#a855f7;"></div></div></div>
@@ -741,7 +739,7 @@
   </div>
 </div>
 
-<!-- Board Games Full Page Overlay (Triggered on Long-Pressing Table 1x1 at Night when all creatures sleep) -->
+<!-- Board Games Full Page Overlay -->
 <div id="boardgame-page" class="hidden">
   <div class="bg-header">
     <div>
@@ -760,7 +758,6 @@
     <button id="tab-memory" class="bg-tab-btn">🃏 Memorama</button>
   </div>
 
-  <!-- Puzzle Panel -->
   <div id="panel-puzzle" class="bg-panel">
     <div style="font-size:11.5px;font-weight:800;">1. Sube la imagen que quieres armar:</div>
     <input type="file" id="puzzle-file-input" accept="image/*" class="input-field">
@@ -777,7 +774,6 @@
     <div id="puzzle-board" class="puzzle-board"></div>
   </div>
 
-  <!-- Memory Panel -->
   <div id="panel-memory" class="bg-panel" style="display:none;">
     <div style="font-size:11.5px;font-weight:800;">1. ¿Quieres subir imágenes para las cartas? (Opcional):</div>
     <input type="file" id="memory-file-input" accept="image/*" multiple class="input-field">
@@ -796,7 +792,7 @@
 
 <div id="toast"></div>
 
-<!-- Start / Adopt Modal -->
+<!-- Start / Adopt Modal (Main Menu) -->
 <div id="start-modal" class="modal-overlay">
   <div class="modal-box">
     <div class="modal-title">
@@ -818,6 +814,9 @@
     <div class="species-grid" id="species-grid"></div>
     <input type="text" id="creature-name-input" class="input-field" placeholder="Nombre de tu criatura..." maxlength="16">
     <button class="primary-btn" id="confirm-start-btn">Comenzar Aventura</button>
+    <div id="main-menu-footer-link" class="main-menu-brand-link">
+      <a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener noreferrer">→ © 2026 Mandrágora Entrópica | Desarrollo Web Estratégico ←</a>
+    </div>
   </div>
 </div>
 
@@ -849,10 +848,6 @@
     <div id="cemetery-list" style="display:flex;flex-direction:column;gap:6px;max-height:45vh;overflow-y:auto;"></div>
   </div>
 </div>
-
-<footer>
-  <a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener noreferrer">→ © 2026 Mandrágora Entrópica | Desarrollo Web Estratégico ←</a>
-</footer>
 
 <script>
 (() => {
@@ -1088,39 +1083,39 @@
   };
 
   // ==========================================
-  // 30 DISTINCT ANIMAL SPECIES (DIVERSE SIZES, BUILDS & DETAILS)
+  // 30 DISTINCT ANIMAL SPECIES
   // ==========================================
   const SPECIES = [
-    { id: 0, name: 'Zorro Rojo', body: '#ea580c', ear: '#1e1b18', belly: '#fff7ed', accent: '#fed7aa', tail: 'bushy', ears: 'pointy', pattern: 'socks', scale: 0.96, build: 'slim', speed: 78, quirk: 'Corre en zig-zag y juega', fav: 'Bayas' },
-    { id: 1, name: 'Conejo Nube', body: '#f8fafc', ear: '#f472b6', belly: '#ffffff', accent: '#fbcfe8', tail: 'puff', ears: 'long', pattern: 'spot', scale: 0.84, build: 'chubby', speed: 82, quirk: 'Da saltitos al caminar', fav: 'Manzanas' },
-    { id: 2, name: 'Oso Pardo', body: '#78350f', ear: '#451a03', belly: '#b45309', accent: '#d97706', tail: 'round', ears: 'round', pattern: 'muzzle', scale: 1.28, build: 'plump', speed: 54, quirk: 'Camina lento y busca siestas', fav: 'Miel y Fruta' },
-    { id: 3, name: 'Mapache', body: '#64748b', ear: '#0f172a', belly: '#e2e8f0', accent: '#0f172a', tail: 'ringed', ears: 'pointy', pattern: 'mask', scale: 1.0, build: 'chubby', speed: 70, quirk: 'Curiosea cerca de comederos', fav: 'Frutos' },
-    { id: 4, name: 'Ciervo Moteado', body: '#d97706', ear: '#92400e', belly: '#fef3c7', accent: '#ffffff', tail: 'puff', ears: 'antler', pattern: 'spots', scale: 1.18, build: 'tall', speed: 80, quirk: 'Elegante y asustadizo', fav: 'Brotes' },
-    { id: 5, name: 'Erizo Púas', body: '#713f12', ear: '#d6a887', belly: '#fef3c7', accent: '#a16207', tail: 'none', ears: 'round', pattern: 'spikes', scale: 0.82, build: 'plump', speed: 50, quirk: 'Se detiene a olfatear', fav: 'Moras' },
-    { id: 6, name: 'Ardilla Roja', body: '#c2410c', ear: '#7c2d12', belly: '#ffedd5', accent: '#fb923c', tail: 'curl', ears: 'tuft', pattern: 'cheeks', scale: 0.85, build: 'slim', speed: 86, quirk: 'Hiperactiva, siempre trota', fav: 'Nueces' },
-    { id: 7, name: 'Búho Real', body: '#78553a', ear: '#3e2723', belly: '#efebe9', accent: '#d7ccc8', tail: 'fan', ears: 'horns', pattern: 'cheeks', scale: 0.94, build: 'plump', speed: 64, quirk: 'Activo al anochecer', fav: 'Semillas' },
-    { id: 8, name: 'Nutria Río', body: '#6d4c41', ear: '#3e2723', belly: '#d7ccc8', accent: '#a1887f', tail: 'long', ears: 'round', pattern: 'muzzle', scale: 1.02, build: 'slim', speed: 74, quirk: 'Adora rondar el pozo', fav: 'Agua Fresca' },
-    { id: 9, name: 'Gato Montés', body: '#d97706', ear: '#78350f', belly: '#fef3c7', accent: '#92400e', tail: 'long', ears: 'pointy', pattern: 'stripes', scale: 0.95, build: 'slim', speed: 76, quirk: 'Independiente y ágil', fav: 'Fruta Dulce' },
-    { id: 10, name: 'Lobo Ártico', body: '#f1f5f9', ear: '#94a3b8', belly: '#ffffff', accent: '#cbd5e1', tail: 'bushy', ears: 'pointy', pattern: 'mask', scale: 1.16, build: 'muscular', speed: 78, quirk: 'Patrulla el perímetro', fav: 'Manzanas' },
-    { id: 11, name: 'Panda Rojo', body: '#b91c1c', ear: '#ffffff', belly: '#1c1917', accent: '#ffffff', tail: 'ringed', ears: 'pointy', pattern: 'mask', scale: 0.98, build: 'chubby', speed: 68, quirk: 'Juguetón y acrobático', fav: 'Bambú y Bayas' },
-    { id: 12, name: 'Tejón Miel', body: '#334155', ear: '#f8fafc', belly: '#0f172a', accent: '#f8fafc', tail: 'short', ears: 'round', pattern: 'stripe_back', scale: 1.05, build: 'muscular', speed: 65, quirk: 'Valiente y terco', fav: 'Frutos' },
-    { id: 13, name: 'Lince Ibérico', body: '#b45309', ear: '#1e293b', belly: '#f8fafc', accent: '#1e293b', tail: 'short', ears: 'tuft', pattern: 'spots', scale: 1.08, build: 'tall', speed: 80, quirk: 'Acecha mariposas', fav: 'Bayas' },
-    { id: 14, name: 'Castor', body: '#5d4037', ear: '#3e2723', belly: '#a1887f', accent: '#3e2723', tail: 'flat', ears: 'round', pattern: 'muzzle', scale: 1.12, build: 'plump', speed: 58, quirk: 'Inspecciona las cercas', fav: 'Corteza' },
-    { id: 15, name: 'Capibara', body: '#8d6e63', ear: '#4e342e', belly: '#bcaaa4', accent: '#5d4037', tail: 'none', ears: 'round', pattern: 'muzzle', scale: 1.26, build: 'plump', speed: 52, quirk: 'Muy sociable, busca amigos', fav: 'Naranjas' },
-    { id: 16, name: 'Zorrillo', body: '#1e293b', ear: '#ffffff', belly: '#f8fafc', accent: '#ffffff', tail: 'bushy', ears: 'round', pattern: 'stripe_back', scale: 0.92, build: 'chubby', speed: 64, quirk: 'Camina con porte', fav: 'Moras' },
-    { id: 17, name: 'Comadreja', body: '#b87333', ear: '#78350f', belly: '#fffbeb', accent: '#fef3c7', tail: 'long', ears: 'round', pattern: 'muzzle', scale: 0.83, build: 'slim', speed: 84, quirk: 'Muy inquieta', fav: 'Frutos' },
-    { id: 18, name: 'Koala', body: '#94a3b8', ear: '#cbd5e1', belly: '#f1f5f9', accent: '#e2e8f0', tail: 'none', ears: 'fluffy', pattern: 'muzzle', scale: 1.04, build: 'chubby', speed: 48, quirk: 'Tranquilo y abrazable', fav: 'Hojas' },
-    { id: 19, name: 'Suricata', body: '#d4a373', ear: '#3d2c1e', belly: '#faedcd', accent: '#7f5539', tail: 'long', ears: 'round', pattern: 'stripes', scale: 0.86, build: 'tall', speed: 75, quirk: 'Vigila el horizonte', fav: 'Semillas' },
-    { id: 20, name: 'Fénix Polluelo', body: '#f97316', ear: '#facc15', belly: '#fef08a', accent: '#ef4444', tail: 'fan', ears: 'crest', pattern: 'spot', scale: 0.97, build: 'slim', speed: 76, quirk: 'Resiste el frío mejor', fav: 'Fruta Solar' },
-    { id: 21, name: 'Dragón Musgo', body: '#15803d', ear: '#86efac', belly: '#dcfce7', accent: '#4ade80', tail: 'long', ears: 'horns', pattern: 'spots', scale: 1.15, build: 'muscular', speed: 62, quirk: 'Sereno y sabio', fav: 'Manzanas' },
-    { id: 22, name: 'Tanuki', body: '#795548', ear: '#3e2723', belly: '#d7ccc8', accent: '#3e2723', tail: 'bushy', ears: 'round', pattern: 'mask', scale: 1.07, build: 'plump', speed: 68, quirk: 'Alegre y glotón', fav: 'Bayas' },
-    { id: 23, name: 'Ajolote', body: '#f472b6', ear: '#db2777', belly: '#fbcfe8', accent: '#f9a8d4', tail: 'fin', ears: 'gills', pattern: 'cheeks', scale: 0.85, build: 'chubby', speed: 60, quirk: 'Adora los días lluviosos', fav: 'Agua Pura' },
-    { id: 24, name: 'Chinchilla', body: '#9ca3af', ear: '#f9a8d4', belly: '#f3f4f6', accent: '#d1d5db', tail: 'bushy', ears: 'round', pattern: 'cheeks', scale: 0.81, build: 'plump', speed: 82, quirk: 'Rebota al correr', fav: 'Pasas' },
-    { id: 25, name: 'Hurón', body: '#e7d8c9', ear: '#7f5539', belly: '#fff8f0', accent: '#7f5539', tail: 'long', ears: 'round', pattern: 'mask', scale: 0.88, build: 'slim', speed: 80, quirk: 'Travieso y juguetón', fav: 'Frutos' },
-    { id: 26, name: 'Puercoespín', body: '#5c4738', ear: '#a68a64', belly: '#cbbba0', accent: '#a68a64', tail: 'short', ears: 'round', pattern: 'spikes', scale: 1.1, build: 'plump', speed: 52, quirk: 'Pacífico y pausado', fav: 'Manzanas' },
-    { id: 27, name: 'Jabalí Bebé', body: '#6b4c35', ear: '#3b281a', belly: '#9e7b5e', accent: '#eab308', tail: 'curl', ears: 'pointy', pattern: 'stripes', scale: 1.03, build: 'muscular', speed: 72, quirk: 'Corre en línea recta', fav: 'Bellotas' },
-    { id: 28, name: 'Lemur', body: '#cbd5e1', ear: '#334155', belly: '#ffffff', accent: '#334155', tail: 'ringed', ears: 'round', pattern: 'mask', scale: 0.95, build: 'tall', speed: 79, quirk: 'Saltos acrobáticos', fav: 'Plátanos' },
-    { id: 29, name: 'Ciervo Albino', body: '#ffffff', ear: '#cbd5e1', belly: '#f8fafc', accent: '#f472b6', tail: 'puff', ears: 'antler', pattern: 'spots', scale: 1.2, build: 'tall', speed: 82, quirk: 'Místico y veloz', fav: 'Fruto Estelar' }
+    { id: 0, name: 'Zorro Rojo', body: '#ea580c', ear: '#1e1b18', belly: '#fff7ed', accent: '#fed7aa', tail: 'bushy', ears: 'pointy', pattern: 'socks', scale: 0.96, build: 'slim', speed: 74, quirk: 'Corre en zig-zag y juega', fav: 'Bayas' },
+    { id: 1, name: 'Conejo Nube', body: '#f8fafc', ear: '#f472b6', belly: '#ffffff', accent: '#fbcfe8', tail: 'puff', ears: 'long', pattern: 'spot', scale: 0.84, build: 'chubby', speed: 78, quirk: 'Da saltitos al caminar', fav: 'Manzanas' },
+    { id: 2, name: 'Oso Pardo', body: '#78350f', ear: '#451a03', belly: '#b45309', accent: '#d97706', tail: 'round', ears: 'round', pattern: 'muzzle', scale: 1.28, build: 'plump', speed: 52, quirk: 'Camina lento y busca siestas', fav: 'Miel y Fruta' },
+    { id: 3, name: 'Mapache', body: '#64748b', ear: '#0f172a', belly: '#e2e8f0', accent: '#0f172a', tail: 'ringed', ears: 'pointy', pattern: 'mask', scale: 1.0, build: 'chubby', speed: 68, quirk: 'Curiosea cerca de comederos', fav: 'Frutos' },
+    { id: 4, name: 'Ciervo Moteado', body: '#d97706', ear: '#92400e', belly: '#fef3c7', accent: '#ffffff', tail: 'puff', ears: 'antler', pattern: 'spots', scale: 1.18, build: 'tall', speed: 76, quirk: 'Elegante y asustadizo', fav: 'Brotes' },
+    { id: 5, name: 'Erizo Púas', body: '#713f12', ear: '#d6a887', belly: '#fef3c7', accent: '#a16207', tail: 'none', ears: 'round', pattern: 'spikes', scale: 0.82, build: 'plump', speed: 48, quirk: 'Se detiene a olfatear', fav: 'Moras' },
+    { id: 6, name: 'Ardilla Roja', body: '#c2410c', ear: '#7c2d12', belly: '#ffedd5', accent: '#fb923c', tail: 'curl', ears: 'tuft', pattern: 'cheeks', scale: 0.85, build: 'slim', speed: 80, quirk: 'Hiperactiva, siempre trota', fav: 'Nueces' },
+    { id: 7, name: 'Búho Real', body: '#78553a', ear: '#3e2723', belly: '#efebe9', accent: '#d7ccc8', tail: 'fan', ears: 'horns', pattern: 'cheeks', scale: 0.94, build: 'plump', speed: 62, quirk: 'Activo al anochecer', fav: 'Semillas' },
+    { id: 8, name: 'Nutria Río', body: '#6d4c41', ear: '#3e2723', belly: '#d7ccc8', accent: '#a1887f', tail: 'long', ears: 'round', pattern: 'muzzle', scale: 1.02, build: 'slim', speed: 70, quirk: 'Adora rondar el pozo', fav: 'Agua Fresca' },
+    { id: 9, name: 'Gato Montés', body: '#d97706', ear: '#78350f', belly: '#fef3c7', accent: '#92400e', tail: 'long', ears: 'pointy', pattern: 'stripes', scale: 0.95, build: 'slim', speed: 72, quirk: 'Independiente y ágil', fav: 'Fruta Dulce' },
+    { id: 10, name: 'Lobo Ártico', body: '#f1f5f9', ear: '#94a3b8', belly: '#ffffff', accent: '#cbd5e1', tail: 'bushy', ears: 'pointy', pattern: 'mask', scale: 1.16, build: 'muscular', speed: 74, quirk: 'Patrulla el perímetro', fav: 'Manzanas' },
+    { id: 11, name: 'Panda Rojo', body: '#b91c1c', ear: '#ffffff', belly: '#1c1917', accent: '#ffffff', tail: 'ringed', ears: 'pointy', pattern: 'mask', scale: 0.98, build: 'chubby', speed: 66, quirk: 'Juguetón y acrobático', fav: 'Bambú y Bayas' },
+    { id: 12, name: 'Tejón Miel', body: '#334155', ear: '#f8fafc', belly: '#0f172a', accent: '#f8fafc', tail: 'short', ears: 'round', pattern: 'stripe_back', scale: 1.05, build: 'muscular', speed: 62, quirk: 'Valiente y terco', fav: 'Frutos' },
+    { id: 13, name: 'Lince Ibérico', body: '#b45309', ear: '#1e293b', belly: '#f8fafc', accent: '#1e293b', tail: 'short', ears: 'tuft', pattern: 'spots', scale: 1.08, build: 'tall', speed: 76, quirk: 'Acecha mariposas', fav: 'Bayas' },
+    { id: 14, name: 'Castor', body: '#5d4037', ear: '#3e2723', belly: '#a1887f', accent: '#3e2723', tail: 'flat', ears: 'round', pattern: 'muzzle', scale: 1.12, build: 'plump', speed: 56, quirk: 'Inspecciona las cercas', fav: 'Corteza' },
+    { id: 15, name: 'Capibara', body: '#8d6e63', ear: '#4e342e', belly: '#bcaaa4', accent: '#5d4037', tail: 'none', ears: 'round', pattern: 'muzzle', scale: 1.26, build: 'plump', speed: 50, quirk: 'Muy sociable, busca amigos', fav: 'Naranjas' },
+    { id: 16, name: 'Zorrillo', body: '#1e293b', ear: '#ffffff', belly: '#f8fafc', accent: '#ffffff', tail: 'bushy', ears: 'round', pattern: 'stripe_back', scale: 0.92, build: 'chubby', speed: 60, quirk: 'Camina con porte', fav: 'Moras' },
+    { id: 17, name: 'Comadreja', body: '#b87333', ear: '#78350f', belly: '#fffbeb', accent: '#fef3c7', tail: 'long', ears: 'round', pattern: 'muzzle', scale: 0.83, build: 'slim', speed: 79, quirk: 'Muy inquieta', fav: 'Frutos' },
+    { id: 18, name: 'Koala', body: '#94a3b8', ear: '#cbd5e1', belly: '#f1f5f9', accent: '#e2e8f0', tail: 'none', ears: 'fluffy', pattern: 'muzzle', scale: 1.04, build: 'chubby', speed: 46, quirk: 'Tranquilo y abrazable', fav: 'Hojas' },
+    { id: 19, name: 'Suricata', body: '#d4a373', ear: '#3d2c1e', belly: '#faedcd', accent: '#7f5539', tail: 'long', ears: 'round', pattern: 'stripes', scale: 0.86, build: 'tall', speed: 72, quirk: 'Vigila el horizonte', fav: 'Semillas' },
+    { id: 20, name: 'Fénix Polluelo', body: '#f97316', ear: '#facc15', belly: '#fef08a', accent: '#ef4444', tail: 'fan', ears: 'crest', pattern: 'spot', scale: 0.97, build: 'slim', speed: 73, quirk: 'Resiste el frío mejor', fav: 'Fruta Solar' },
+    { id: 21, name: 'Dragón Musgo', body: '#15803d', ear: '#86efac', belly: '#dcfce7', accent: '#4ade80', tail: 'long', ears: 'horns', pattern: 'spots', scale: 1.15, build: 'muscular', speed: 60, quirk: 'Sereno y sabio', fav: 'Manzanas' },
+    { id: 22, name: 'Tanuki', body: '#795548', ear: '#3e2723', belly: '#d7ccc8', accent: '#3e2723', tail: 'bushy', ears: 'round', pattern: 'mask', scale: 1.07, build: 'plump', speed: 65, quirk: 'Alegre y glotón', fav: 'Bayas' },
+    { id: 23, name: 'Ajolote', body: '#f472b6', ear: '#db2777', belly: '#fbcfe8', accent: '#f9a8d4', tail: 'fin', ears: 'gills', pattern: 'cheeks', scale: 0.85, build: 'chubby', speed: 58, quirk: 'Adora los días lluviosos', fav: 'Agua Pura' },
+    { id: 24, name: 'Chinchilla', body: '#9ca3af', ear: '#f9a8d4', belly: '#f3f4f6', accent: '#d1d5db', tail: 'bushy', ears: 'round', pattern: 'cheeks', scale: 0.81, build: 'plump', speed: 78, quirk: 'Rebota al correr', fav: 'Pasas' },
+    { id: 25, name: 'Hurón', body: '#e7d8c9', ear: '#7f5539', belly: '#fff8f0', accent: '#7f5539', tail: 'long', ears: 'round', pattern: 'mask', scale: 0.88, build: 'slim', speed: 76, quirk: 'Travieso y juguetón', fav: 'Frutos' },
+    { id: 26, name: 'Puercoespín', body: '#5c4738', ear: '#a68a64', belly: '#cbbba0', accent: '#a68a64', tail: 'short', ears: 'round', pattern: 'spikes', scale: 1.1, build: 'plump', speed: 50, quirk: 'Pacífico y pausado', fav: 'Manzanas' },
+    { id: 27, name: 'Jabalí Bebé', body: '#6b4c35', ear: '#3b281a', belly: '#9e7b5e', accent: '#eab308', tail: 'curl', ears: 'pointy', pattern: 'stripes', scale: 1.03, build: 'muscular', speed: 69, quirk: 'Corre en línea recta', fav: 'Bellotas' },
+    { id: 28, name: 'Lemur', body: '#cbd5e1', ear: '#334155', belly: '#ffffff', accent: '#334155', tail: 'ringed', ears: 'round', pattern: 'mask', scale: 0.95, build: 'tall', speed: 75, quirk: 'Saltos acrobáticos', fav: 'Plátanos' },
+    { id: 29, name: 'Ciervo Albino', body: '#ffffff', ear: '#cbd5e1', belly: '#f8fafc', accent: '#f472b6', tail: 'puff', ears: 'antler', pattern: 'spots', scale: 1.2, build: 'tall', speed: 78, quirk: 'Místico y veloz', fav: 'Fruto Estelar' }
   ];
 
   // ==========================================
@@ -1131,9 +1126,10 @@
   const TILE_SIZE = 44;
   const SEASON_DURATION_SEC = 7200;
   const DAY_DURATION_SEC = 300;
-  const STORAGE_KEY = 'santuario_silvestre_v7';
+  const STORAGE_KEY = 'santuario_silvestre_v8';
   const IDB_NAME = 'SantuarioSilvestreDB';
   const IDB_STORE = 'saves';
+  const CABIN_UPGRADE_COST = 500;
 
   function createFreshState() {
     return {
@@ -1159,6 +1155,7 @@
         gy: 17,
         w: 4,
         h: 3,
+        upgraded: false,
         doorSide: 'south',
         doorOpen: true
       },
@@ -1190,7 +1187,7 @@
   };
 
   // ==========================================
-  // AUTOGUARDADO DOBLE EN DISPOSITIVO (localStorage + IndexedDB)
+  // AUTOGUARDADO DOBLE EN DISPOSITIVO
   // ==========================================
   const DeviceStorage = {
     db: null,
@@ -1302,7 +1299,7 @@
   const ctx = canvas.getContext('2d');
 
   // ==========================================
-  // TIME & ADOPTION SLOT HELPERS
+  // TIME, UNIQUE ITEM BUTTONS & ADOPTION HELPERS
   // ==========================================
   function isNightTime() {
     return state.timeOfDay < 0.22 || state.timeOfDay > 0.82;
@@ -1325,6 +1322,25 @@
     return currentlyAdopted || diedBefore;
   }
 
+  function syncUniqueButtonsVisibility() {
+    const hasBath = state.structures.some(s => s.type === 'bath');
+    const hasTable = state.structures.some(s => s.type === 'table');
+    const hasBall = state.ball !== null;
+
+    document.getElementById('btn-tool-bath').classList.toggle('hidden', hasBath);
+    document.getElementById('btn-tool-table').classList.toggle('hidden', hasTable);
+    document.getElementById('btn-tool-ball').classList.toggle('hidden', hasBall);
+
+    const upgradeBtn = document.getElementById('btn-upgrade-cabin');
+    if (state.cabin.upgraded || (state.cabin.w >= 7 && state.cabin.h >= 5)) {
+      upgradeBtn.innerHTML = '🏠 Cabaña Ampliada (7x5) <span>✓ Máx</span>';
+      upgradeBtn.style.opacity = '0.65';
+    } else {
+      upgradeBtn.innerHTML = `🏠 Mejorar Cabaña (7x5) <span>${CABIN_UPGRADE_COST} 🪙</span>`;
+      upgradeBtn.style.opacity = '1';
+    }
+  }
+
   // ==========================================
   // WORLD GENERATION
   // ==========================================
@@ -1332,8 +1348,8 @@
     state.trees = [];
     state.bushes = [];
     const occupied = new Set();
-    for (let x = 10; x <= 25; x++) {
-      for (let y = 13; y <= 24; y++) {
+    for (let x = 9; x <= 27; x++) {
+      for (let y = 12; y <= 26; y++) {
         occupied.add(`${x},${y}`);
       }
     }
@@ -1372,18 +1388,22 @@
   // ==========================================
   function getCabinDoorTile() {
     const c = state.cabin;
-    if (c.doorSide === 'south') return { gx: c.gx + 1, gy: c.gy + c.h };
-    if (c.doorSide === 'north') return { gx: c.gx + 1, gy: c.gy - 1 };
-    if (c.doorSide === 'west') return { gx: c.gx - 1, gy: c.gy + 1 };
-    return { gx: c.gx + c.w, gy: c.gy + 1 };
+    const midX = c.gx + Math.floor(c.w / 2);
+    const midY = c.gy + Math.floor(c.h / 2);
+    if (c.doorSide === 'south') return { gx: midX, gy: c.gy + c.h };
+    if (c.doorSide === 'north') return { gx: midX, gy: c.gy - 1 };
+    if (c.doorSide === 'west') return { gx: c.gx - 1, gy: midY };
+    return { gx: c.gx + c.w, gy: midY };
   }
 
   function getCabinInnerDoorTile() {
     const c = state.cabin;
-    if (c.doorSide === 'south') return { gx: c.gx + 1, gy: c.gy + c.h - 1 };
-    if (c.doorSide === 'north') return { gx: c.gx + 1, gy: c.gy };
-    if (c.doorSide === 'west') return { gx: c.gx, gy: c.gy + 1 };
-    return { gx: c.gx + c.w - 1, gy: c.gy + 1 };
+    const midX = c.gx + Math.floor(c.w / 2);
+    const midY = c.gy + Math.floor(c.h / 2);
+    if (c.doorSide === 'south') return { gx: midX, gy: c.gy + c.h - 1 };
+    if (c.doorSide === 'north') return { gx: midX, gy: c.gy };
+    if (c.doorSide === 'west') return { gx: c.gx, gy: midY };
+    return { gx: c.gx + c.w - 1, gy: midY };
   }
 
   function isCellInsideCabin(gx, gy) {
@@ -1587,6 +1607,9 @@
       playAngle: 0,
       playTimer: 0,
       actionTimer: 0,
+      requestingPassTimer: 0,
+      stepAsideVx: 0,
+      stepAsideVy: 0,
       path: [],
       targetAction: null,
       targetObjId: null,
@@ -1727,6 +1750,10 @@
       if (c.poopDecayTimer === undefined) c.poopDecayTimer = 0;
       if (c.thermalExposureSec === undefined) c.thermalExposureSec = 0;
       if (c.happiness === undefined) c.happiness = 80;
+      if (c.requestingPassTimer === undefined) c.requestingPassTimer = 0;
+      if (c.stepAsideVx === undefined) c.stepAsideVx = 0;
+      if (c.stepAsideVy === undefined) c.stepAsideVy = 0;
+      if (c.requestingPassTimer > 0) c.requestingPassTimer = Math.max(0, c.requestingPassTimer - dt);
 
       const sp = SPECIES[c.speciesId] || SPECIES[0];
       c.bobPhase += dt * (sp.speed / 11);
@@ -1748,6 +1775,12 @@
       c.potty = Math.min(100, c.potty + dt * (isSleepingNow ? 0.18 : 0.45));
       c.happiness = Math.max(0, c.happiness - dt * (isSleepingNow ? 0.04 : 0.14));
 
+      // Recuperación de vida muy poco a poco mientras duermen
+      if (isSleepingNow && c.health < 100) {
+        c.health = Math.min(100, c.health + dt * 0.75);
+      }
+
+      // Si duermen y tienen 10% o menos de sed o hambre, se despiertan
       if (isSleepingNow && (c.hunger <= 10 || c.thirst <= 10)) {
         c.state = 'idle';
         c.assignedBedId = null;
@@ -1795,7 +1828,7 @@
             const dy = targetBuddy.y - c.y;
             const dist = Math.hypot(dx, dy);
             if (dist > 18) {
-              const chaseSpd = sp.speed * 1.15;
+              const chaseSpd = sp.speed * 1.1;
               const nx = c.x + (dx / dist) * chaseSpd * dt;
               const ny = c.y + (dy / dist) * chaseSpd * dt;
               c.facing = dx >= 0 ? 1 : -1;
@@ -1841,6 +1874,18 @@
         }
       } else {
         c.energy = Math.max(0, c.energy - dt * 0.32);
+      }
+
+      // Apartarse cuando otra criatura pide paso
+      if ((Math.abs(c.stepAsideVx) > 0.5 || Math.abs(c.stepAsideVy) > 0.5) && c.state !== 'sleeping') {
+        const sx = c.x + c.stepAsideVx * dt;
+        const sy = c.y + c.stepAsideVy * dt;
+        if (canStepBetween(gx, gy, Math.floor(sx / TILE_SIZE), Math.floor(sy / TILE_SIZE))) {
+          c.x = sx;
+          c.y = sy;
+        }
+        c.stepAsideVx *= Math.pow(0.08, dt);
+        c.stepAsideVy *= Math.pow(0.08, dt);
       }
 
       if (c.poopStepCooldown > 0) {
@@ -1907,8 +1952,8 @@
         c.health = Math.max(0, c.health - dt * 0.65);
       } else if (c.sicknessLevel > 0) {
         c.health = Math.max(0, c.health - dt * 0.18 * c.sicknessLevel);
-      } else if (c.hunger > 25 && c.thirst > 25 && !uncomfortableTemp) {
-        c.health = Math.min(100, c.health + dt * 0.35);
+      } else if (!isSleepingNow && c.hunger > 25 && c.thirst > 25 && !uncomfortableTemp) {
+        c.health = Math.min(100, c.health + dt * 0.25);
       }
 
       if (c.hunger <= 0 || c.thirst <= 0) {
@@ -1919,7 +1964,7 @@
       if (c.health <= 0 || diedOfOldAge) {
         let cause = 'Muerte natural (vejez)';
         if (!diedOfOldAge) {
-          if (state.predators.some(p => Math.hypot(p.x - c.x, p.y - c.y) < 42)) cause = 'Ataque de depredador';
+          if (c.lastAttackedByPredator) cause = 'Mordida de depredador';
           else if (c.sicknessLevel >= 3) {
             if (c.sickCause === 'poop') cause = 'Enfermedad Nivel 3 (pisar mucha popó)';
             else if (c.sickCause === 'cold') cause = 'Enfermedad Nivel 3 (frío prolongado)';
@@ -1952,8 +1997,7 @@
         showToast(`🕊️ ${c.name} murió (${cause}). Ya no podrá volver a adoptarse.`);
         if (selectedCreatureId === c.id) {
           selectedCreatureId = null;
-          const ccEl = document.getElementById('creature-card');
-          if (ccEl) ccEl.classList.remove('visible');
+          document.getElementById('creature-card').classList.remove('visible');
         }
         if (draggingEntity && draggingEntity.kind === 'creature' && draggingEntity.id === c.id) {
           draggingEntity = null;
@@ -2025,7 +2069,7 @@
           decided = startGroupPlay(c);
         }
 
-        if (!decided && Math.random() < 0.04) {
+        if (!decided && Math.random() < 0.045) {
           const rx = gx + Math.floor(Math.random() * 11) - 5;
           const ry = gy + Math.floor(Math.random() * 11) - 5;
           if (isTileWalkable(rx, ry)) {
@@ -2041,6 +2085,25 @@
         const dx = targetPx - c.x;
         const dy = targetPy - c.y;
         const dist = Math.hypot(dx, dy);
+
+        // Pedir paso si otra criatura bloquea el camino cercano
+        const blocker = state.creatures.find(other => {
+          if (other.id === c.id || other.state === 'sleeping') return false;
+          const dOther = Math.hypot(other.x - c.x, other.y - c.y);
+          if (dOther > 26 || dOther < 0.1) return false;
+          const toOtherX = other.x - c.x;
+          const toOtherY = other.y - c.y;
+          const dot = (dx * toOtherX + dy * toOtherY) / (dist || 1);
+          return dot > 0.35;
+        });
+        if (blocker) {
+          c.requestingPassTimer = 1.2;
+          const perpX = -(dy / (dist || 1));
+          const perpY = dx / (dist || 1);
+          const sideSign = ((Math.round(c.id * 100) % 2) === 0 ? 1 : -1);
+          blocker.stepAsideVx += perpX * sideSign * 78 * dt * 8;
+          blocker.stepAsideVy += perpY * sideSign * 78 * dt * 8;
+        }
 
         if (Math.abs(dx) > 1) c.facing = dx >= 0 ? 1 : -1;
         const moveSpeed = c.sicknessLevel > 0 ? sp.speed * 0.55 : sp.speed;
@@ -2059,7 +2122,7 @@
 
           if (Math.hypot(c.x - c.lastX, c.y - c.lastY) < 0.3) {
             c.stuckTimer += dt;
-            if (c.stuckTimer > 1.1) {
+            if (c.stuckTimer > 1.2) {
               c.path = [];
               c.state = 'idle';
               c.stuckTimer = 0;
@@ -2069,6 +2132,25 @@
           }
           c.lastX = c.x;
           c.lastY = c.y;
+        }
+      }
+    }
+
+    // Permitir que las criaturas se peguen mucho entre ellas, pero sin quedar en la misma coordenada
+    for (let i = 0; i < state.creatures.length; i++) {
+      const a = state.creatures[i];
+      for (let j = i + 1; j < state.creatures.length; j++) {
+        const b = state.creatures[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        const minCoordDist = 7.5;
+        if (d < minCoordDist) {
+          const nx = d > 0.001 ? dx / d : ((i + j) % 2 === 0 ? 1 : -1);
+          const ny = d > 0.001 ? dy / d : 0;
+          const push = (minCoordDist - d) * 0.55;
+          if (a.state !== 'sleeping') { a.x -= nx * push; a.y -= ny * push; }
+          if (b.state !== 'sleeping') { b.x += nx * push; b.y += ny * push; }
         }
       }
     }
@@ -2160,7 +2242,7 @@
           hp: 8,
           maxHp: 8,
           coinsReward: 5,
-          stealsSupply: false,
+          biteCooldown: 0,
           timer: 95
         });
       } else {
@@ -2172,7 +2254,7 @@
           hp: 8,
           maxHp: 8,
           coinsReward: 1,
-          stealsSupply: false,
+          biteCooldown: 0,
           timer: 85
         });
       }
@@ -2228,6 +2310,8 @@
     for (let i = state.predators.length - 1; i >= 0; i--) {
       const p = state.predators[i];
       p.timer -= dt;
+      if (p.biteCooldown > 0) p.biteCooldown = Math.max(0, p.biteCooldown - dt);
+
       if (p.hp <= 0) {
         const reward = p.coinsReward || 1;
         state.coins += reward;
@@ -2242,35 +2326,26 @@
         continue;
       }
 
-      let targetPos = null;
-      let targetObj = null;
-
-      if (p.stealsSupply) {
-        const fullContainer = state.structures.find(s => (s.type === 'food' || s.type === 'water') && s.amount > 0);
-        if (fullContainer) {
-          targetPos = { x: (fullContainer.gx + 0.5) * TILE_SIZE, y: (fullContainer.gy + 0.5) * TILE_SIZE };
-          targetObj = fullContainer;
-        }
-      }
-      if (!targetPos) {
-        let minD = Infinity;
-        for (const c of state.creatures) {
-          const inCab = isCellInsideCabin(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
-          if (!inCab) {
-            const d = Math.hypot(c.x - p.x, c.y - p.y);
-            if (d < minD) { minD = d; targetPos = { x: c.x, y: c.y }; targetObj = c; }
-          }
+      let targetCreature = null;
+      let minD = Infinity;
+      for (const c of state.creatures) {
+        const inCab = isCellInsideCabin(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
+        if (!inCab) {
+          const d = Math.hypot(c.x - p.x, c.y - p.y);
+          if (d < minD) { minD = d; targetCreature = c; }
         }
       }
 
-      if (targetPos) {
-        const dx = targetPos.x - p.x;
-        const dy = targetPos.y - p.y;
+      if (targetCreature) {
+        const dx = targetCreature.x - p.x;
+        const dy = targetCreature.y - p.y;
         const dist = Math.hypot(dx, dy);
-        if (dist > 24) {
-          const spd = p.stealsSupply ? 56 : 46;
-          const nx = p.x + (dx / dist) * spd * dt;
-          const ny = p.y + (dy / dist) * spd * dt;
+        const sp = SPECIES[targetCreature.speciesId] || SPECIES[0];
+        const predatorSpeed = Math.max(92, sp.speed * 1.24);
+
+        if (dist > 22) {
+          const nx = p.x + (dx / dist) * predatorSpeed * dt;
+          const ny = p.y + (dy / dist) * predatorSpeed * dt;
           const ngx = Math.floor(nx / TILE_SIZE);
           const ngy = Math.floor(ny / TILE_SIZE);
 
@@ -2280,17 +2355,34 @@
             p.x = nx;
             p.y = ny;
           }
-        } else if (targetObj) {
-          if (p.stealsSupply && targetObj.amount !== undefined) {
-            p.eatAccum = (p.eatAccum || 0) + dt;
-            if (p.eatAccum >= 1.5 && targetObj.amount > 0) {
-              targetObj.amount--;
-              p.eatAccum = 0;
-              showToast(`⚠️ ¡Un saqueador consumió ${targetObj.type === 'food' ? 'comida' : 'agua'} del contenedor!`);
-            }
-          } else if (targetObj.health !== undefined) {
-            targetObj.health = Math.max(0, targetObj.health - dt * 11);
-          }
+        } else if (p.biteCooldown <= 0) {
+          // Cada mordida baja 20% de vida (20 puntos sobre 100) y los lobos no muerden con tanta frecuencia
+          targetCreature.health = Math.max(0, targetCreature.health - 20);
+          targetCreature.lastAttackedByPredator = true;
+          p.biteCooldown = 3.8;
+          AudioFX.play('lobo');
+          showToast(`🐺 ¡Un lobo mordió a ${targetCreature.name} (-20% vida)!`);
+        }
+      }
+    }
+
+    // Separación entre lobos para que no se encimen los dibujos entre ellos
+    for (let i = 0; i < state.predators.length; i++) {
+      const a = state.predators[i];
+      for (let j = i + 1; j < state.predators.length; j++) {
+        const b = state.predators[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        const minWolfDist = 30;
+        if (d < minWolfDist) {
+          const nx = d > 0.001 ? dx / d : ((i + j) % 2 === 0 ? 1 : -1);
+          const ny = d > 0.001 ? dy / d : 0;
+          const sep = (minWolfDist - d) * 0.65;
+          a.x -= nx * sep;
+          a.y -= ny * sep;
+          b.x += nx * sep;
+          b.y += ny * sep;
         }
       }
     }
@@ -2424,7 +2516,8 @@
       drawDetailedCreature(c);
     }
 
-    for (const p of state.predators) {
+    const sortedPredators = [...state.predators].sort((a, b) => a.y - b.y);
+    for (const p of sortedPredators) {
       drawDetailedPredator(p);
     }
 
@@ -2694,7 +2787,7 @@
 
     ctx.fillStyle = '#0d9488';
     ctx.beginPath();
-    ctx.ellipse(px + pw / 2, py + ph / 2 + 4, 26, 16, 0, 0, Math.PI * 2);
+    ctx.ellipse(px + pw / 2, py + ph / 2 + 4, Math.min(44, pw * 0.28), Math.min(24, ph * 0.28), 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#fef08a';
     ctx.lineWidth = 1.5;
@@ -2723,15 +2816,17 @@
     ctx.lineWidth = 7.5;
     ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
 
+    const midX = px + Math.floor(c.w / 2) * TILE_SIZE;
+    const midY = py + Math.floor(c.h / 2) * TILE_SIZE;
     ctx.fillStyle = c.doorOpen ? '#fde047' : '#92400e';
     if (c.doorSide === 'south') {
-      ctx.fillRect(px + TILE_SIZE + 4, py + ph - 6, TILE_SIZE - 8, 9);
+      ctx.fillRect(midX + 4, py + ph - 6, TILE_SIZE - 8, 9);
     } else if (c.doorSide === 'north') {
-      ctx.fillRect(px + TILE_SIZE + 4, py - 3, TILE_SIZE - 8, 9);
+      ctx.fillRect(midX + 4, py - 3, TILE_SIZE - 8, 9);
     } else if (c.doorSide === 'west') {
-      ctx.fillRect(px - 3, py + TILE_SIZE + 4, 9, TILE_SIZE - 8);
+      ctx.fillRect(px - 3, midY + 4, 9, TILE_SIZE - 8);
     } else {
-      ctx.fillRect(px + pw - 6, py + TILE_SIZE + 4, 9, TILE_SIZE - 8);
+      ctx.fillRect(px + pw - 6, midY + 4, 9, TILE_SIZE - 8);
     }
 
     ctx.fillStyle = 'rgba(153, 27, 27, 0.28)';
@@ -2934,7 +3029,6 @@
     const isMovingOrPlaying = c.state === 'moving' || c.state === 'playing';
     const bob = isMovingOrPlaying ? Math.abs(Math.sin(c.bobPhase)) * 3.8 : 0;
 
-    // Complexion proportions
     let bodyRx = 11.5, bodyRy = 9.2, headR = 9.0, headY = -6.8, legSpread = 5.2;
     if (build === 'slim') {
       bodyRx = 9.5; bodyRy = 8.4; headR = 8.3; headY = -7.2; legSpread = 4.4;
@@ -2949,7 +3043,6 @@
     ctx.save();
     ctx.translate(c.x, c.y);
 
-    // Selection ring on ground
     if (c.id === selectedCreatureId) {
       ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 2.5;
@@ -2958,27 +3051,23 @@
       ctx.stroke();
     }
 
-    // Ground shadow
     ctx.fillStyle = 'rgba(0,0,0,0.26)';
     ctx.beginPath();
     ctx.ellipse(0, 12, 12.5 * scale, 5 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Scale creature body around feet anchor (y = +11)
     ctx.translate(0, 11);
     ctx.scale(scale, scale);
     ctx.translate(0, -11 - bob);
 
     const stepOffset = isMovingOrPlaying ? Math.sin(c.bobPhase) * 3.2 : 0;
 
-    // Back legs
     ctx.fillStyle = sp.ear;
     ctx.beginPath();
     ctx.ellipse(-legSpread + stepOffset, 10.5, 3.6, 2.5, 0, 0, Math.PI * 2);
     ctx.ellipse(legSpread - stepOffset, 10.5, 3.6, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Tail with variety
     ctx.save();
     ctx.fillStyle = sp.ear;
     ctx.strokeStyle = sp.accent || sp.ear;
@@ -3041,13 +3130,11 @@
     }
     ctx.restore();
 
-    // Main Torso
     ctx.fillStyle = sp.body;
     ctx.beginPath();
     ctx.ellipse(0, 3.8, bodyRx, bodyRy, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Torso details (stripes, spots, back stripe, spikes)
     if (sp.pattern === 'stripes') {
       ctx.strokeStyle = sp.accent || sp.ear;
       ctx.lineWidth = 1.8;
@@ -3076,27 +3163,23 @@
       }
     }
 
-    // Belly patch
     ctx.fillStyle = sp.belly;
     ctx.beginPath();
     ctx.ellipse(c.facing * (bodyRx * 0.22), 5.2, bodyRx * 0.52, bodyRy * 0.55, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Front legs
     ctx.fillStyle = sp.body;
     ctx.beginPath();
     ctx.ellipse(-legSpread * 0.6 - stepOffset * 0.7, 10, 2.7, 3.2, 0, 0, Math.PI * 2);
     ctx.ellipse(legSpread * 0.6 + stepOffset * 0.7, 10, 2.7, 3.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Head
     const hx = c.facing * 4.2;
     ctx.fillStyle = sp.body;
     ctx.beginPath();
     ctx.arc(hx, headY, headR, 0, Math.PI * 2);
     ctx.fill();
 
-    // Head patterns (mask, snout/muzzle, cheek puffs)
     if (sp.pattern === 'mask') {
       ctx.fillStyle = sp.accent || sp.ear;
       ctx.beginPath();
@@ -3114,7 +3197,6 @@
       ctx.fill();
     }
 
-    // Ears / Horns / Antlers / Gills
     ctx.fillStyle = sp.ear;
     if (sp.ears === 'long') {
       ctx.beginPath();
@@ -3181,13 +3263,11 @@
       ctx.fill();
     }
 
-    // Nose tip
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
     ctx.arc(hx + c.facing * (headR - 0.5), headY + 1.2, 1.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Eye or sleeping lid
     ctx.fillStyle = '#0f172a';
     if (c.state === 'sleeping') {
       ctx.fillRect(hx + c.facing * 2.2, headY - 1.2, 4.5, 1.6);
@@ -3203,8 +3283,13 @@
 
     ctx.restore();
 
-    // Floating status icons & name
     const topOffset = (22 + bob) * scale + 10;
+    if (c.requestingPassTimer > 0) {
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 8.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('¿Paso?', c.x, c.y - topOffset - 18);
+    }
     if (c.state === 'sleeping') {
       ctx.fillStyle = '#38bdf8';
       ctx.font = 'bold 10px sans-serif';
@@ -3228,6 +3313,14 @@
     ctx.font = 'bold 9px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(c.name, c.x, c.y - topOffset);
+
+    // Mini health bar above creature when damaged
+    if (c.health < 100) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fillRect(c.x - 13, c.y - topOffset + 3, 26, 3.5);
+      ctx.fillStyle = c.health > 40 ? '#22c55e' : '#ef4444';
+      ctx.fillRect(c.x - 13, c.y - topOffset + 3, 26 * (c.health / 100), 3.5);
+    }
   }
 
   function drawDetailedPredator(p) {
@@ -3262,7 +3355,7 @@
   }
 
   // ==========================================
-  // TOUCH, LONG-PRESS OBJECT/TABLE, DRAG ENTITIES & PINCH ZOOM
+  // TOUCH, TAP vs LONG-PRESS TABLE/OBJECT, DRAG & ZOOM
   // ==========================================
   let isPanning = false;
   let dragStart = { x: 0, y: 0 };
@@ -3307,10 +3400,6 @@
     }
     const st = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
     if (st) {
-      if (st.type === 'table' && isNightTime() && areAllCreaturesSleeping()) {
-        openBoardGamePage();
-        return true;
-      }
       startMovingStructure(st);
       return true;
     }
@@ -3723,8 +3812,9 @@
 
     const tappedStruct = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
     if (tappedStruct) {
+      // Un clic/toque en la mesa abre los juegos de mesa; mantener presionado la mueve
       if (tappedStruct.type === 'table') {
-        startMovingStructure(tappedStruct);
+        openBoardGamePage();
         return;
       }
       if (tappedStruct.type === 'food' || tappedStruct.type === 'water') {
@@ -3768,6 +3858,7 @@
       if (state.ball && Math.floor(state.ball.x / TILE_SIZE) === gx && Math.floor(state.ball.y / TILE_SIZE) === gy) {
         state.ball = null;
         state.coins += 5;
+        syncUniqueButtonsVisibility();
         AudioFX.play('construir');
         autoSaveDevice(false);
         showToast('🪓 Pelota retirada (+5 🪙)');
@@ -3779,6 +3870,7 @@
         const refunds = { fence: 2, bed: 7, food: 10, water: 10, bath: 12, table: 10 };
         state.coins += refunds[rem.type] || 2;
         recomputeFenceSafeZones();
+        syncUniqueButtonsVisibility();
         AudioFX.play('construir');
         autoSaveDevice(false);
         showToast('🪓 Estructura retirada');
@@ -3810,11 +3902,15 @@
       return;
     }
     if (activeTool === 'build_bath' && state.structures.some(s => s.type === 'bath')) {
-      showToast('⚠️ Solo se puede colocar 1 baño en el santuario');
+      showToast('⚠️ Solo puede existir 1 baño');
+      return;
+    }
+    if (activeTool === 'build_table' && state.structures.some(s => s.type === 'table')) {
+      showToast('⚠️ Solo puede existir 1 mesa de juegos');
       return;
     }
     if (activeTool === 'build_ball' && state.ball !== null) {
-      showToast('⚠️ Ya tienes 1 pelota en el santuario');
+      showToast('⚠️ Solo puede existir 1 pelota');
       return;
     }
 
@@ -3869,9 +3965,12 @@
         vy: 0,
         spin: 0
       };
+      activeTool = null;
+      document.getElementById('tool-banner').classList.remove('visible');
+      syncUniqueButtonsVisibility();
       AudioFX.play('moneda');
       autoSaveDevice(false);
-      showToast('⚽ ¡Pelota colocada! Tus criaturas jugarán con ella y serán más felices');
+      showToast('⚽ ¡Pelota comprada y colocada!');
       return;
     }
 
@@ -3883,16 +3982,62 @@
       amount: 0
     });
     recomputeFenceSafeZones();
+    if (structType === 'bath' || structType === 'table') {
+      activeTool = null;
+      document.getElementById('tool-banner').classList.remove('visible');
+    }
+    syncUniqueButtonsVisibility();
     AudioFX.play('construir');
     autoSaveDevice(false);
-    if (activeTool === 'build_fence' && safeZoneGrid.size > 0) {
+    if (structType === 'fence' && safeZoneGrid.size > 0) {
       showToast(`🛡️ ¡Zona segura cercada activa! (${safeZoneGrid.size} celdas protegidas)`);
-    } else if (activeTool === 'build_table') {
-      showToast('🎲 ¡Mesa 1x1 colocada! Puedes moverla cuando quieras; de noche y con todos dormidos, mantén apretada para jugar');
+    } else if (structType === 'table') {
+      showToast('🎲 ¡Mesa 1x1 colocada! Un clic abre los juegos; mantén presionado para moverla');
     } else {
       showToast('✅ ¡Construido!');
     }
   }
+
+  // Upgrade Cabin 4x3 -> 7x5 (500 coins)
+  document.getElementById('btn-upgrade-cabin').addEventListener('click', () => {
+    if (state.cabin.upgraded || (state.cabin.w >= 7 && state.cabin.h >= 5)) {
+      showToast('🏠 Tu cabaña ya tiene el tamaño máximo 7x5');
+      return;
+    }
+    if (state.coins < CABIN_UPGRADE_COST) {
+      showToast(`🪙 Necesitas ${CABIN_UPGRADE_COST} monedas para mejorar la cabaña a 7x5`);
+      return;
+    }
+    const startX = Math.max(1, Math.min(GRID_COLS - 8, state.cabin.gx - 1));
+    const startY = Math.max(1, Math.min(GRID_ROWS - 6, state.cabin.gy - 1));
+    for (let ix = startX; ix < startX + 7; ix++) {
+      for (let iy = startY; iy < startY + 5; iy++) {
+        if (ix === state.well.gx && iy === state.well.gy) {
+          showToast('⚠️ Mueve el pozo o separa obstáculos para ampliar la cabaña a 7x5');
+          return;
+        }
+        const conflict = state.structures.find(s => !canStructureGoInsideCabin(s.type) && ix >= s.gx && ix < s.gx + s.w && iy >= s.gy && iy < s.gy + s.h);
+        if (conflict) {
+          showToast('⚠️ Retira cercas o baños del área 7x5 antes de ampliar');
+          return;
+        }
+      }
+    }
+    state.coins -= CABIN_UPGRADE_COST;
+    state.cabin.gx = startX;
+    state.cabin.gy = startY;
+    state.cabin.w = 7;
+    state.cabin.h = 5;
+    state.cabin.upgraded = true;
+    state.trees = state.trees.filter(t => !(t.gx >= startX && t.gx < startX + 7 && t.gy >= startY && t.gy < startY + 5));
+    state.bushes = state.bushes.filter(b => !(b.gx >= startX && b.gx < startX + 7 && b.gy >= startY && b.gy < startY + 5));
+    recomputeFenceSafeZones();
+    syncUniqueButtonsVisibility();
+    closeDrawer();
+    AudioFX.play('moneda');
+    autoSaveDevice(false);
+    showToast('🏠 ¡Cabaña ampliada a 7x5! (-500 🪙)');
+  });
 
   // ==========================================
   // BOARD GAMES PAGE (PUZZLE & MEMORY ON TABLE 1x1)
@@ -4250,6 +4395,7 @@
     e.stopPropagation();
     document.getElementById('adopt-slots-txt').textContent = `${state.creatures.length}/${getMaxAdoptionSlots()}`;
     document.getElementById('cemetery-count').textContent = state.cemetery.length + state.deadBodies.length;
+    syncUniqueButtonsVisibility();
     drawer.classList.toggle('open');
     if (drawer.classList.contains('open')) {
       drawer.scrollTop = 0;
@@ -4288,9 +4434,9 @@
         build_bed: 'Toca dentro de la cabaña para cama (15 🪙)',
         build_food: 'Toca dentro o fuera de la cabaña para comedero (20 🪙)',
         build_water: 'Toca dentro o fuera de la cabaña para bebedero (20 🪙)',
-        build_bath: 'Toca para baño 2x2 único (25 🪙)',
-        build_ball: 'Toca el mapa para colocar la pelota (10 🪙)',
-        build_table: 'Toca dentro o fuera para mesa 1x1 (20 🪙)',
+        build_bath: 'Toca para colocar el baño 2x2 único (25 🪙)',
+        build_ball: 'Toca el mapa para colocar la pelota única (10 🪙)',
+        build_table: 'Toca dentro o fuera para colocar la mesa 1x1 única (20 🪙)',
         bulldoze: 'Toca estructura u objeto a retirar'
       };
       document.getElementById('tool-banner-text').textContent = hints[tool];
@@ -4315,8 +4461,8 @@
     e.currentTarget.textContent = AudioFX.enabled ? '🔊 Audio' : '🔇 Mudo';
   });
   document.getElementById('btn-center').addEventListener('click', () => {
-    cam.x = (state.cabin.gx + 2) * TILE_SIZE;
-    cam.y = (state.cabin.gy + 1.5) * TILE_SIZE;
+    cam.x = (state.cabin.gx + state.cabin.w / 2) * TILE_SIZE;
+    cam.y = (state.cabin.gy + state.cabin.h / 2) * TILE_SIZE;
     cam.zoom = 1.0;
     closeDrawer();
   });
@@ -4361,6 +4507,7 @@
     document.getElementById('tool-banner').classList.remove('visible');
     document.getElementById('urgent-alarm').classList.remove('active');
     document.getElementById('season-selector-wrap').classList.remove('hidden');
+    document.getElementById('main-menu-footer-link').classList.remove('hidden');
     document.getElementById('close-adopt-btn').classList.add('hidden');
     document.getElementById('modal-heading').textContent = '🌿 Nuevo Santuario';
     document.getElementById('confirm-start-btn').textContent = 'Comenzar Aventura';
@@ -4369,6 +4516,7 @@
     document.querySelectorAll('.season-btn[data-season]').forEach((b, idx) => {
       b.classList.toggle('selected', idx === 0);
     });
+    syncUniqueButtonsVisibility();
     updateCemeteryUI();
     renderSpeciesGrid();
     updateHUD();
@@ -4378,7 +4526,6 @@
     showToast('🔄 Todo reiniciado desde cero');
   });
 
-  // Dead Body Card & Cemetery Actions
   function openDeadBodyCard(body) {
     selectedCreatureId = null;
     document.getElementById('creature-card').classList.remove('visible');
@@ -4422,7 +4569,6 @@
     }
   });
 
-  // Creature Inspector Buttons
   document.getElementById('cc-close').addEventListener('click', () => {
     selectedCreatureId = null;
     document.getElementById('creature-card').classList.remove('visible');
@@ -4502,6 +4648,8 @@
       sick_bed: 'En cama 🤒'
     };
     document.getElementById('cc-state').textContent = labels[c.state] || c.state;
+    document.getElementById('cc-hp-txt').textContent = `${Math.round(c.health)}%`;
+    document.getElementById('cc-hp-bar').style.width = `${c.health}%`;
     document.getElementById('cc-hunger-txt').textContent = `${Math.round(c.hunger)}%`;
     document.getElementById('cc-hunger-bar').style.width = `${c.hunger}%`;
     document.getElementById('cc-thirst-txt').textContent = `${Math.round(c.thirst)}%`;
@@ -4573,6 +4721,7 @@
     }
     document.getElementById('modal-heading').textContent = `🐾 Adoptar (${state.creatures.length}/${maxSlots} cupos)`;
     document.getElementById('season-selector-wrap').classList.add('hidden');
+    document.getElementById('main-menu-footer-link').classList.add('hidden');
     document.getElementById('close-adopt-btn').classList.remove('hidden');
     const hasAvailable = SPECIES.some((_, idx) => idx < state.unlockedSpecies && !isSpeciesUnavailable(idx));
     if (!hasAvailable) {
@@ -4596,6 +4745,7 @@
       generateNature();
       initDefaultStructures();
       recomputeFenceSafeZones();
+      syncUniqueButtonsVisibility();
       state.creatures.push(createCreature(selectedStartSpecies, rawName));
       cam.x = (state.cabin.gx + 2) * TILE_SIZE;
       cam.y = (state.cabin.gy + 1.5) * TILE_SIZE;
@@ -4627,7 +4777,6 @@
     }
   });
 
-  // Cemetery Modal
   function updateCemeteryUI() {
     document.getElementById('cemetery-count').textContent = state.cemetery.length + state.deadBodies.length;
     const pendingWrap = document.getElementById('cemetery-pending-wrap');
@@ -4721,6 +4870,7 @@
   function applyLoadedState(parsed) {
     if (!parsed || !parsed.started) return false;
     state = { ...createFreshState(), ...parsed };
+    state.cabin = { ...createFreshState().cabin, ...(parsed.cabin || {}) };
     state.structures = (state.structures || []).filter(s => s.type !== 'tv');
     if (!Array.isArray(state.deadBodies)) state.deadBodies = [];
     if (!Array.isArray(state.deceasedSpeciesIds)) state.deceasedSpeciesIds = [];
@@ -4736,6 +4886,7 @@
       document.getElementById('drawer-door-state').textContent = state.cabin.doorOpen ? 'Abierta' : 'Cerrada';
     }
     recomputeFenceSafeZones();
+    syncUniqueButtonsVisibility();
     document.getElementById('start-modal').classList.add('hidden');
     updateCemeteryUI();
     updateHUD();
@@ -4753,10 +4904,16 @@
         applyLoadedState(idbParsed);
       }
     }
-    if (!state.started) renderSpeciesGrid();
+    if (!state.started) {
+      syncUniqueButtonsVisibility();
+      renderSpeciesGrid();
+    }
   });
 
-  if (!state.started) renderSpeciesGrid();
+  if (!state.started) {
+    syncUniqueButtonsVisibility();
+    renderSpeciesGrid();
+  }
 
   window.addEventListener('touchcancel', () => {
     clearHoldTimer();
