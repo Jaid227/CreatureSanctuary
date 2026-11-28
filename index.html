@@ -259,6 +259,27 @@
     cursor: pointer;
   }
 
+  /* Dead Body Action Bar */
+  #dead-body-card {
+    position: fixed;
+    bottom: 26px;
+    left: 6px;
+    right: 48px;
+    background: var(--bg-ui);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow);
+    z-index: 28;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #dead-body-card.visible {
+    display: flex;
+  }
+
   /* Creature Card */
   #creature-card {
     position: fixed;
@@ -359,7 +380,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 10px;
+    padding: 8px;
   }
   .modal-overlay.hidden {
     display: none;
@@ -370,16 +391,16 @@
     border-radius: 18px;
     width: 100%;
     max-width: 420px;
-    max-height: 88vh;
+    max-height: 92dvh;
     overflow-y: auto;
-    padding: 12px;
+    padding: 10px 12px 12px 12px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
   .modal-title {
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 800;
     display: flex;
     justify-content: space-between;
@@ -388,15 +409,15 @@
   .season-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 5px;
+    gap: 4px;
   }
   .season-btn {
-    padding: 7px;
+    padding: 6px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -408,8 +429,8 @@
   .species-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
-    max-height: 44vh;
+    gap: 4px;
+    max-height: 31dvh;
     overflow-y: auto;
     padding: 2px;
   }
@@ -417,7 +438,7 @@
     background: var(--bg-card);
     border: 2px solid var(--border);
     border-radius: 10px;
-    padding: 5px 3px;
+    padding: 4px 3px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -445,12 +466,12 @@
   }
   .input-field {
     width: 100%;
-    padding: 8px 10px;
+    padding: 7px 10px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
   }
   .primary-btn {
@@ -463,6 +484,7 @@
     font-weight: 800;
     cursor: pointer;
     width: 100%;
+    flex-shrink: 0;
   }
   .list-item {
     background: var(--bg-card);
@@ -473,6 +495,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
   }
 
   /* Board Games Page Overlay */
@@ -650,11 +673,11 @@
   <div class="grid-2">
     <button class="btn-tool" data-tool="build_fence">🪵 Cerca Madera<small>5 🪙 (Conecta)</small></button>
     <button class="btn-tool" data-tool="build_bed">🛏️ Cama (Dormir/Curar)<small>15 🪙</small></button>
-    <button class="btn-tool" data-tool="build_food">🥣 Comedero (5)<small>20 🪙</small></button>
-    <button class="btn-tool" data-tool="build_water">🪣 Bebedero (5)<small>20 🪙</small></button>
+    <button class="btn-tool" data-tool="build_food">🥣 Comedero (5)<small>20 🪙 (Cabaña/Fuera)</small></button>
+    <button class="btn-tool" data-tool="build_water">🪣 Bebedero (5)<small>20 🪙 (Cabaña/Fuera)</small></button>
     <button class="btn-tool" data-tool="build_bath">🚽 Baño 2x2 (Máx 1)<small>25 🪙</small></button>
     <button class="btn-tool" data-tool="build_ball">⚽ Pelota (Máx 1)<small>10 🪙 (+Felicidad)</small></button>
-    <button class="btn-tool" data-tool="build_table" style="grid-column: span 2;">🎲 Mesa 1x1<small>20 🪙 (Mantén apretada: Juegos)</small></button>
+    <button class="btn-tool" data-tool="build_table" style="grid-column: span 2;">🎲 Mesa 1x1<small>20 🪙 (Cabaña/Fuera • Noche y dormidos: Juegos)</small></button>
     <button class="btn-tool" data-tool="bulldoze" style="grid-column: span 2;">🪓 Retirar Objeto<small>Reembolso 50%</small></button>
   </div>
 
@@ -686,6 +709,15 @@
   <button id="cancel-tool-btn">Listo</button>
 </div>
 
+<!-- Dead Body Action Card -->
+<div id="dead-body-card">
+  <div class="cc-header">
+    <span id="dbc-info">🕊️ Criatura fallecida</span>
+    <button id="dbc-close" style="background:none;border:none;color:var(--text-muted);font-weight:900;font-size:14px;cursor:pointer;">✕</button>
+  </div>
+  <button class="primary-btn" id="dbc-send-cemetery" style="padding:7px;font-size:12px;">🪦 Mandar al cementerio</button>
+</div>
+
 <!-- Selected Creature Inspector -->
 <div id="creature-card">
   <div class="cc-header">
@@ -709,12 +741,12 @@
   </div>
 </div>
 
-<!-- Board Games Full Page Overlay (Triggered on Long-Pressing Table 1x1) -->
+<!-- Board Games Full Page Overlay (Triggered on Long-Pressing Table 1x1 at Night when all creatures sleep) -->
 <div id="boardgame-page" class="hidden">
   <div class="bg-header">
     <div>
       <div style="font-size:14px;font-weight:800;">🎲 Juegos de Mesa</div>
-      <div style="font-size:10.5px;color:var(--text-muted);">Monedas: 🪙 <strong id="bg-coins">200</strong></div>
+      <div style="font-size:10.5px;color:var(--text-muted);">Monedas: 🪙 <strong id="bg-coins">200</strong> • Solo de noche y dormidos</div>
     </div>
     <button id="bg-exit-btn" style="background:var(--danger);color:#fff;border:none;border-radius:10px;padding:7px 12px;font-size:11.5px;font-weight:800;cursor:pointer;">⬅ Regresar al mapa</button>
   </div>
@@ -772,7 +804,7 @@
       <button id="close-adopt-btn" class="hidden" style="background:none;border:none;color:var(--text-main);font-size:18px;cursor:pointer;">✕</button>
     </div>
     <div id="season-selector-wrap">
-      <div style="font-size:11px;font-weight:700;margin-bottom:4px;color:var(--text-muted);">Estación inicial (2 horas reales c/u):</div>
+      <div style="font-size:10.5px;font-weight:700;margin-bottom:3px;color:var(--text-muted);">Estación inicial (2 horas reales c/u):</div>
       <div class="season-grid">
         <button class="season-btn selected" data-season="0">🌸 Primavera (22°C)</button>
         <button class="season-btn" data-season="1">☀️ Verano (31°C)</button>
@@ -780,7 +812,7 @@
         <button class="season-btn" data-season="3">❄️ Invierno (4°C)</button>
       </div>
     </div>
-    <div style="font-size:10.5px;font-weight:700;color:var(--text-muted);" id="adopt-rules-hint">
+    <div style="font-size:10px;font-weight:700;color:var(--text-muted);" id="adopt-rules-hint">
       Al inicio adoptas 1 criatura. Al cuidarla 1 día podrás adoptar 2 más, y +2 cada estación.
     </div>
     <div class="species-grid" id="species-grid"></div>
@@ -809,10 +841,12 @@
 <div id="cemetery-modal" class="modal-overlay hidden">
   <div class="modal-box">
     <div class="modal-title">
-      <span>🪦 Memorial del Santuario</span>
+      <span>🪦 Cementerio del Santuario</span>
       <button id="close-cemetery-btn" style="background:none;border:none;color:var(--text-main);font-size:18px;cursor:pointer;">✕</button>
     </div>
-    <div id="cemetery-list" style="display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto;"></div>
+    <div id="cemetery-pending-wrap" style="display:flex;flex-direction:column;gap:5px;"></div>
+    <div class="drawer-title" style="margin-top:4px;">Sepultados</div>
+    <div id="cemetery-list" style="display:flex;flex-direction:column;gap:6px;max-height:45vh;overflow-y:auto;"></div>
   </div>
 </div>
 
@@ -1097,7 +1131,7 @@
   const TILE_SIZE = 44;
   const SEASON_DURATION_SEC = 7200;
   const DAY_DURATION_SEC = 300;
-  const STORAGE_KEY = 'santuario_silvestre_v5';
+  const STORAGE_KEY = 'santuario_silvestre_v6';
   const IDB_NAME = 'SantuarioSilvestreDB';
   const IDB_STORE = 'saves';
 
@@ -1128,7 +1162,6 @@
         doorOpen: true
       },
       well: { gx: 14, gy: 18 },
-      cemeteryPlot: { gx: 4, gy: 17, w: 3, h: 3 },
       ball: null,
       structures: [],
       poops: [],
@@ -1260,6 +1293,7 @@
   let movingTarget = null;
   let draggingEntity = null;
   let selectedCreatureId = null;
+  let selectedDeadBodyId = null;
   let selectedStartSpecies = 0;
   let selectedStartSeason = 0;
 
@@ -1267,18 +1301,21 @@
   const ctx = canvas.getContext('2d');
 
   // ==========================================
-  // ADOPTION SLOT & CEMETERY HELPERS
+  // TIME & ADOPTION SLOT HELPERS
   // ==========================================
+  function isNightTime() {
+    return state.timeOfDay < 0.22 || state.timeOfDay > 0.82;
+  }
+
+  function areAllCreaturesSleeping() {
+    return state.creatures.length > 0 && state.creatures.every(c => c.state === 'sleeping');
+  }
+
   function getMaxAdoptionSlots() {
     let slots = 1;
     if (state.day1BonusUnlocked) slots += 2;
     slots += state.seasonsCompleted * 2;
     return Math.min(30, slots);
-  }
-
-  function isCellInCemeteryPlot(gx, gy) {
-    const cp = state.cemeteryPlot;
-    return cp && gx >= cp.gx && gx < cp.gx + cp.w && gy >= cp.gy && gy < cp.gy + cp.h;
   }
 
   // ==========================================
@@ -1288,8 +1325,8 @@
     state.trees = [];
     state.bushes = [];
     const occupied = new Set();
-    for (let x = 3; x <= 25; x++) {
-      for (let y = 12; y <= 25; y++) {
+    for (let x = 10; x <= 25; x++) {
+      for (let y = 13; y <= 24; y++) {
         occupied.add(`${x},${y}`);
       }
     }
@@ -1347,11 +1384,14 @@
     return gx >= c.gx && gx < c.gx + c.w && gy >= c.gy && gy < c.gy + c.h;
   }
 
+  function canStructureGoInsideCabin(type) {
+    return type === 'bed' || type === 'table' || type === 'food' || type === 'water';
+  }
+
   function getExteriorTemp() {
     const baseTemps = [22, 31, 16, 4];
     let t = baseTemps[state.seasonIndex];
-    const isNight = state.timeOfDay < 0.22 || state.timeOfDay > 0.82;
-    if (isNight) t -= 5;
+    if (isNightTime()) t -= 5;
     if (state.weather === 'rain') t -= 3;
     if (state.weather === 'storm') t -= 5;
     return t;
@@ -1415,7 +1455,6 @@
   function isTileWalkable(gx, gy) {
     if (gx < 0 || gy < 0 || gx >= GRID_COLS || gy >= GRID_ROWS) return false;
     if (gx === state.well.gx && gy === state.well.gy) return false;
-    if (isCellInCemeteryPlot(gx, gy)) return false;
     for (const t of state.trees) {
       if (t.gx === gx && t.gy === gy) return false;
     }
@@ -1504,7 +1543,7 @@
   }
 
   // ==========================================
-  // CREATURES & PLAY ACTIVITIES (SOLO, DUO SPIN, 2-5 TAG, BALL)
+  // CREATURES & PLAY ACTIVITIES
   // ==========================================
   function createCreature(speciesId, name) {
     const door = getCabinDoorTile();
@@ -1658,7 +1697,7 @@
   function updateCreatures(dt) {
     const extTemp = getExteriorTemp();
     const cabTemp = getCabinTemp();
-    const isNight = state.timeOfDay < 0.22 || state.timeOfDay > 0.82;
+    const isNight = isNightTime();
     const isStorm = state.weather === 'storm';
 
     let anyLevel3Sick = false;
@@ -1888,7 +1927,7 @@
           cause
         });
 
-        showToast(`🕊️ ${c.name} murió (${cause}). Arrastra su cuerpo hasta el cementerio.`);
+        showToast(`🕊️ ${c.name} murió (${cause}). Toca su cuerpo o ve a Menú → Cementerio.`);
         if (selectedCreatureId === c.id) {
           selectedCreatureId = null;
           const ccEl = document.getElementById('creature-card');
@@ -2324,7 +2363,6 @@
     ctx.lineWidth = 5;
     ctx.strokeRect(0, 0, GRID_COLS * TILE_SIZE, GRID_ROWS * TILE_SIZE);
 
-    drawCemeteryPlot();
     drawDetailedWell(state.well.gx * TILE_SIZE, state.well.gy * TILE_SIZE);
 
     for (const s of state.structures) {
@@ -2472,47 +2510,18 @@
     return 0.5;
   }
 
-  function drawCemeteryPlot() {
-    const cp = state.cemeteryPlot;
-    const px = cp.gx * TILE_SIZE;
-    const py = cp.gy * TILE_SIZE;
-    const pw = cp.w * TILE_SIZE;
-    const ph = cp.h * TILE_SIZE;
-
-    ctx.fillStyle = 'rgba(71, 85, 105, 0.45)';
-    ctx.beginPath();
-    ctx.roundRect(px + 2, py + 2, pw - 4, ph - 4, 10);
-    ctx.fill();
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-
-    const count = Math.min(6, Math.max(2, state.cemetery.length));
-    for (let i = 0; i < count; i++) {
-      const tx = px + 22 + (i % 3) * 42;
-      const ty = py + 34 + Math.floor(i / 3) * 44;
-      ctx.fillStyle = '#94a3b8';
-      ctx.beginPath();
-      ctx.arc(tx, ty, 9, Math.PI, 0);
-      ctx.lineTo(tx + 9, ty + 14);
-      ctx.lineTo(tx - 9, ty + 14);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`🪦 CEMENTERIO (${state.cemetery.length})`, px + pw / 2, py + 15);
-  }
-
   function drawDeadBody(body) {
     const sp = SPECIES[body.speciesId] || SPECIES[0];
     ctx.save();
     ctx.translate(body.x, body.y);
+
+    if (body.id === selectedDeadBodyId) {
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 5, 18, 9, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
     ctx.beginPath();
@@ -2538,7 +2547,7 @@
     ctx.fillStyle = '#fef08a';
     ctx.font = 'bold 9px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`🕊️ ${body.name} (Llevar al cementerio)`, 0, -14);
+    ctx.fillText(`🕊️ ${body.name}`, 0, -14);
     ctx.restore();
   }
 
@@ -3076,12 +3085,21 @@
     const st = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
     if (st) {
       if (st.type === 'table') {
+        if (!isNightTime()) {
+          showToast('🌙 Solo puedes jugar a los juegos de mesa cuando sea de noche');
+          return true;
+        }
+        if (!areAllCreaturesSleeping()) {
+          showToast('💤 Todas tus criaturas deben estar durmiendo para jugar en la mesa');
+          return true;
+        }
         openBoardGamePage();
         return true;
       }
       movingTarget = { kind: 'structure', id: st.id };
       activeTool = null;
       document.getElementById('creature-card').classList.remove('visible');
+      document.getElementById('dead-body-card').classList.remove('visible');
       document.getElementById('tool-banner-text').textContent = 'Da clic donde vas a mover el objeto';
       document.getElementById('tool-banner').classList.add('visible');
       AudioFX.play('toque');
@@ -3092,6 +3110,7 @@
       movingTarget = { kind: 'cabin' };
       activeTool = null;
       document.getElementById('creature-card').classList.remove('visible');
+      document.getElementById('dead-body-card').classList.remove('visible');
       document.getElementById('tool-banner-text').textContent = 'Da clic donde vas a mover la cabaña';
       document.getElementById('tool-banner').classList.add('visible');
       AudioFX.play('toque');
@@ -3201,28 +3220,13 @@
     const movedDist = Math.hypot(clientX - pointerDownPos.x, clientY - pointerDownPos.y);
 
     if (draggingEntity) {
-      const { gx, gy } = screenToWorld(clientX, clientY);
+      const { wx, wy, gx, gy } = screenToWorld(clientX, clientY);
 
       if (draggingEntity.kind === 'deadBody') {
-        const idx = state.deadBodies.findIndex(x => x.id === draggingEntity.id);
-        if (idx !== -1) {
-          if (isCellInCemeteryPlot(gx, gy)) {
-            const buried = state.deadBodies.splice(idx, 1)[0];
-            state.cemetery.push({
-              name: buried.name,
-              speciesName: buried.speciesName,
-              ageDays: buried.ageDays,
-              ageYears: buried.ageYears,
-              cause: buried.cause
-            });
-            updateCemeteryUI();
-            AudioFX.play('moneda');
-            autoSaveDevice(false);
-            showToast(`🪦 ${buried.name} fue sepultado con honor en el cementerio.`);
-          } else {
-            autoSaveDevice(false);
-            showToast('🪦 Arrastra el cuerpo hasta el área del cementerio a la izquierda.');
-          }
+        const b = state.deadBodies.find(x => x.id === draggingEntity.id);
+        autoSaveDevice(false);
+        if (b && movedDist < 10) {
+          openDeadBodyCard(b);
         }
       } else if (draggingEntity.kind === 'ball') {
         autoSaveDevice(false);
@@ -3272,6 +3276,8 @@
           autoSaveDevice(false);
 
           if (movedDist < 10) {
+            selectedDeadBodyId = null;
+            document.getElementById('dead-body-card').classList.remove('visible');
             selectedCreatureId = c.id;
             updateCreatureCard();
             document.getElementById('creature-card').classList.add('visible');
@@ -3351,6 +3357,13 @@
       }
     }
 
+    for (const body of state.deadBodies) {
+      if (Math.hypot(wx - body.x, wy - body.y) < 24) {
+        openDeadBodyCard(body);
+        return;
+      }
+    }
+
     if (movingTarget) {
       if (movingTarget.kind === 'cabin') {
         const w = state.cabin.w, h = state.cabin.h;
@@ -3364,13 +3377,9 @@
               showToast('⚠️ No puede encimarse con el pozo');
               return;
             }
-            if (isCellInCemeteryPlot(ix, iy)) {
-              showToast('⚠️ No puede encimarse con el cementerio');
-              return;
-            }
-            const conflict = state.structures.find(s => s.type !== 'bed' && ix >= s.gx && ix < s.gx + s.w && iy >= s.gy && iy < s.gy + s.h);
+            const conflict = state.structures.find(s => !canStructureGoInsideCabin(s.type) && ix >= s.gx && ix < s.gx + s.w && iy >= s.gy && iy < s.gy + s.h);
             if (conflict) {
-              showToast('⚠️ Hay una estructura en ese espacio');
+              showToast('⚠️ Hay una estructura incompatible en ese espacio');
               return;
             }
           }
@@ -3382,7 +3391,10 @@
         state.cabin.gx = gx;
         state.cabin.gy = gy;
         for (const s of state.structures) {
-          if (s.type === 'bed') { s.gx += dx; s.gy += dy; }
+          if (canStructureGoInsideCabin(s.type) && s.gx >= gx - dx && s.gx < gx - dx + w && s.gy >= gy - dy && s.gy < gy - dy + h) {
+            s.gx += dx;
+            s.gy += dy;
+          }
         }
         for (const c of state.creatures) {
           if (c.assignedBedId) {
@@ -3396,17 +3408,12 @@
           if (gx < 0 || gy < 0 || gx + st.w > GRID_COLS || gy + st.h > GRID_ROWS) return;
           for (let ix = gx; ix < gx + st.w; ix++) {
             for (let iy = gy; iy < gy + st.h; iy++) {
-              if ((ix === state.well.gx && iy === state.well.gy) || isCellInCemeteryPlot(ix, iy)) {
+              if (ix === state.well.gx && iy === state.well.gy) {
                 showToast('⚠️ Espacio ocupado');
                 return;
               }
-              if (st.type === 'bed') {
-                if (!isCellInsideCabin(ix, iy)) {
-                  showToast('🛏️ Las camas deben ir dentro de la cabaña');
-                  return;
-                }
-              } else if (isCellInsideCabin(ix, iy)) {
-                showToast('⚠️ No se puede colocar dentro de la cabaña');
+              if (isCellInsideCabin(ix, iy) && !canStructureGoInsideCabin(st.type)) {
+                showToast('⚠️ Este objeto no se puede colocar dentro de la cabaña');
                 return;
               }
               const other = state.structures.find(s => s.id !== st.id && ix >= s.gx && ix < s.gx + s.w && iy >= s.gy && iy < s.gy + s.h);
@@ -3509,7 +3516,7 @@
     const tappedStruct = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
     if (tappedStruct) {
       if (tappedStruct.type === 'table') {
-        showToast('🎲 Mantén presionada la mesa unos momentos para abrir los Juegos de Mesa');
+        showToast('🎲 Mantén presionada la mesa de noche (con criaturas dormidas) para jugar');
         return;
       }
       if (tappedStruct.type === 'food' || tappedStruct.type === 'water') {
@@ -3543,7 +3550,9 @@
     }
 
     selectedCreatureId = null;
+    selectedDeadBodyId = null;
     document.getElementById('creature-card').classList.remove('visible');
+    document.getElementById('dead-body-card').classList.remove('visible');
   }
 
   function handleBuildPlacement(gx, gy) {
@@ -3601,6 +3610,16 @@
       return;
     }
 
+    const typeMap = {
+      build_fence: 'fence',
+      build_bed: 'bed',
+      build_food: 'food',
+      build_water: 'water',
+      build_bath: 'bath',
+      build_table: 'table'
+    };
+    const structType = typeMap[activeTool];
+
     const w = activeTool === 'build_bath' ? 2 : 1;
     const h = activeTool === 'build_bath' ? 2 : 1;
     if (gx + w > GRID_COLS || gy + h > GRID_ROWS) return;
@@ -3613,8 +3632,12 @@
             return;
           }
         } else {
-          if (isCellInsideCabin(ix, iy) || (ix === state.well.gx && iy === state.well.gy) || isCellInCemeteryPlot(ix, iy)) {
-            showToast('⚠️ Espacio ocupado');
+          if (ix === state.well.gx && iy === state.well.gy) {
+            showToast('⚠️ Espacio ocupado por el pozo');
+            return;
+          }
+          if (isCellInsideCabin(ix, iy) && !canStructureGoInsideCabin(structType)) {
+            showToast('⚠️ No se puede colocar dentro de la cabaña');
             return;
           }
         }
@@ -3644,19 +3667,10 @@
       return;
     }
 
-    const typeMap = {
-      build_fence: 'fence',
-      build_bed: 'bed',
-      build_food: 'food',
-      build_water: 'water',
-      build_bath: 'bath',
-      build_table: 'table'
-    };
-
     state.coins -= cost;
     state.structures.push({
       id: Date.now() + Math.random(),
-      type: typeMap[activeTool],
+      type: structType,
       gx, gy, w, h,
       amount: 0
     });
@@ -3666,7 +3680,7 @@
     if (activeTool === 'build_fence' && safeZoneGrid.size > 0) {
       showToast(`🛡️ ¡Zona segura cercada activa! (${safeZoneGrid.size} celdas protegidas)`);
     } else if (activeTool === 'build_table') {
-      showToast('🎲 ¡Mesa 1x1 colocada! Mantén presionada la mesa para abrir los Juegos de Mesa');
+      showToast('🎲 ¡Mesa 1x1 colocada! De noche y con criaturas dormidas, mantén apretada para jugar');
     } else {
       showToast('✅ ¡Construido!');
     }
@@ -3724,6 +3738,14 @@
   }
 
   function openBoardGamePage() {
+    if (!isNightTime()) {
+      showToast('🌙 Solo puedes jugar a los juegos de mesa cuando sea de noche');
+      return;
+    }
+    if (!areAllCreaturesSleeping()) {
+      showToast('💤 Todas tus criaturas deben estar durmiendo para jugar en la mesa');
+      return;
+    }
     isBoardGameOpen = true;
     closeDrawer();
     document.getElementById('bg-coins').textContent = state.coins;
@@ -3773,6 +3795,12 @@
   });
 
   document.getElementById('puzzle-start-btn').addEventListener('click', () => {
+    if (!isNightTime() || !areAllCreaturesSleeping()) {
+      isBoardGameOpen = false;
+      document.getElementById('boardgame-page').classList.add('hidden');
+      showToast('🌙 Los juegos de mesa solo están disponibles de noche y con criaturas dormidas');
+      return;
+    }
     if (!puzzleImageDataUrl) {
       puzzleImageDataUrl = createDefaultPuzzleImage();
     }
@@ -3872,6 +3900,12 @@
   });
 
   document.getElementById('memory-start-btn').addEventListener('click', () => {
+    if (!isNightTime() || !areAllCreaturesSleeping()) {
+      isBoardGameOpen = false;
+      document.getElementById('boardgame-page').classList.add('hidden');
+      showToast('🌙 Los juegos de mesa solo están disponibles de noche y con criaturas dormidas');
+      return;
+    }
     const fallbackIcons = ['🦊', '🐰', '🐻', '🦝', '🦌', '🦔', '🐿️', '🦉', '🦦', '🐺'];
     const deckItems = [];
     for (let i = 0; i < memoryPairsCount; i++) {
@@ -3965,6 +3999,12 @@
 
   function updateBoardGameAlerts() {
     if (!isBoardGameOpen) return;
+    if (!isNightTime() || !areAllCreaturesSleeping()) {
+      isBoardGameOpen = false;
+      document.getElementById('boardgame-page').classList.add('hidden');
+      showToast('☀️ Terminó la noche o despertó una criatura: regresaste al mapa');
+      return;
+    }
     document.getElementById('bg-coins').textContent = state.coins;
     const alerts = [];
 
@@ -4001,6 +4041,7 @@
   document.getElementById('mini-menu-btn').addEventListener('click', (e) => {
     e.stopPropagation();
     document.getElementById('adopt-slots-txt').textContent = `${state.creatures.length}/${getMaxAdoptionSlots()}`;
+    document.getElementById('cemetery-count').textContent = state.cemetery.length + state.deadBodies.length;
     drawer.classList.toggle('open');
     if (drawer.classList.contains('open')) {
       drawer.scrollTop = 0;
@@ -4037,16 +4078,17 @@
       const hints = {
         build_fence: 'Toca celdas para cercar y rodear zona (5 🪙)',
         build_bed: 'Toca dentro de la cabaña para cama (15 🪙)',
-        build_food: 'Toca para comedero (20 🪙)',
-        build_water: 'Toca para bebedero (20 🪙)',
+        build_food: 'Toca dentro o fuera de la cabaña para comedero (20 🪙)',
+        build_water: 'Toca dentro o fuera de la cabaña para bebedero (20 🪙)',
         build_bath: 'Toca para baño 2x2 único (25 🪙)',
         build_ball: 'Toca el mapa para colocar la pelota (10 🪙)',
-        build_table: 'Toca para mesa 1x1 (20 🪙 - Mantén apretada: Juegos)',
+        build_table: 'Toca dentro o fuera para mesa 1x1 (20 🪙)',
         bulldoze: 'Toca estructura u objeto a retirar'
       };
       document.getElementById('tool-banner-text').textContent = hints[tool];
       document.getElementById('tool-banner').classList.add('visible');
       document.getElementById('creature-card').classList.remove('visible');
+      document.getElementById('dead-body-card').classList.remove('visible');
     });
   });
 
@@ -4098,6 +4140,7 @@
     movingTarget = null;
     draggingEntity = null;
     selectedCreatureId = null;
+    selectedDeadBodyId = null;
     isBoardGameOpen = false;
     document.getElementById('boardgame-page').classList.add('hidden');
     document.getElementById('cemetery-modal').classList.add('hidden');
@@ -4106,6 +4149,7 @@
     safeZoneGrid.clear();
     document.getElementById('reset-modal').classList.add('hidden');
     document.getElementById('creature-card').classList.remove('visible');
+    document.getElementById('dead-body-card').classList.remove('visible');
     document.getElementById('tool-banner').classList.remove('visible');
     document.getElementById('urgent-alarm').classList.remove('active');
     document.getElementById('season-selector-wrap').classList.remove('hidden');
@@ -4124,6 +4168,47 @@
     document.getElementById('start-modal').classList.remove('hidden');
     AudioFX.play('construir');
     showToast('🔄 Todo reiniciado desde cero');
+  });
+
+  // Dead Body Card & Cemetery Actions
+  function openDeadBodyCard(body) {
+    selectedCreatureId = null;
+    document.getElementById('creature-card').classList.remove('visible');
+    selectedDeadBodyId = body.id;
+    document.getElementById('dbc-info').textContent = `🕊️ ${body.name} (${body.speciesName}) • ${body.cause}`;
+    document.getElementById('dead-body-card').classList.add('visible');
+  }
+
+  function sendDeadBodyToCemeteryById(bodyId) {
+    const idx = state.deadBodies.findIndex(b => b.id === bodyId);
+    if (idx === -1) return;
+    const buried = state.deadBodies.splice(idx, 1)[0];
+    state.cemetery.push({
+      name: buried.name,
+      speciesName: buried.speciesName,
+      ageDays: buried.ageDays,
+      ageYears: buried.ageYears,
+      cause: buried.cause
+    });
+    if (selectedDeadBodyId === bodyId) {
+      selectedDeadBodyId = null;
+      document.getElementById('dead-body-card').classList.remove('visible');
+    }
+    updateCemeteryUI();
+    AudioFX.play('moneda');
+    autoSaveDevice(false);
+    showToast(`🪦 ${buried.name} fue mandado al cementerio`);
+  }
+
+  document.getElementById('dbc-close').addEventListener('click', () => {
+    selectedDeadBodyId = null;
+    document.getElementById('dead-body-card').classList.remove('visible');
+  });
+
+  document.getElementById('dbc-send-cemetery').addEventListener('click', () => {
+    if (selectedDeadBodyId !== null) {
+      sendDeadBodyToCemeteryById(selectedDeadBodyId);
+    }
   });
 
   // Creature Inspector Buttons
@@ -4244,7 +4329,7 @@
       const card = document.createElement('div');
       card.className = `species-card ${idx === selectedStartSpecies && selectable ? 'selected' : ''} ${!selectable ? 'locked' : ''}`;
       card.innerHTML = `
-        <div style="width:24px;height:24px;border-radius:50%;background:${sp.body};border:2px solid ${sp.ear};"></div>
+        <div style="width:20px;height:20px;border-radius:50%;background:${sp.body};border:2px solid ${sp.ear};"></div>
         <div class="species-name">${alreadyAdopted ? '✅ Adoptada' : (unlocked ? sp.name : '🔒 Bloqueado')}</div>
         <div class="species-trait">${alreadyAdopted ? sp.name : (unlocked ? sp.quirk : 'Día ' + (Math.ceil((idx - 11)/4)*3))}</div>
       `;
@@ -4331,12 +4416,31 @@
     }
   });
 
-  // Cemetery
+  // Cemetery Modal
   function updateCemeteryUI() {
-    document.getElementById('cemetery-count').textContent = state.cemetery.length;
+    document.getElementById('cemetery-count').textContent = state.cemetery.length + state.deadBodies.length;
+    const pendingWrap = document.getElementById('cemetery-pending-wrap');
+    if (state.deadBodies.length > 0) {
+      pendingWrap.innerHTML = '<div class="drawer-title">Pendientes de enviar al cementerio</div>' +
+        state.deadBodies.map(b => `
+          <div class="list-item">
+            <div><strong>🕊️ ${b.name}</strong> (${b.speciesName})<br><span style="color:var(--text-muted);">${b.cause}</span></div>
+            <button class="primary-btn" data-bury-id="${b.id}" style="width:auto;padding:5px 9px;font-size:10.5px;">🪦 Mandar al cementerio</button>
+          </div>
+        `).join('');
+      pendingWrap.querySelectorAll('[data-bury-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sendDeadBodyToCemeteryById(Number(btn.getAttribute('data-bury-id')));
+          updateCemeteryUI();
+        });
+      });
+    } else {
+      pendingWrap.innerHTML = '';
+    }
+
     const list = document.getElementById('cemetery-list');
     if (state.cemetery.length === 0) {
-      list.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">Sin registros aún. Arrastra cuerpos fallecidos al cementerio del mapa.</div>';
+      list.innerHTML = '<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">Sin registros en el cementerio aún.</div>';
       return;
     }
     list.innerHTML = state.cemetery.map(m => `
@@ -4372,7 +4476,7 @@
     const totalMins = Math.floor(state.timeOfDay * 24 * 60);
     const hh = String(Math.floor(totalMins / 60)).padStart(2, '0');
     const mm = String(totalMins % 60).padStart(2, '0');
-    const isNight = state.timeOfDay < 0.22 || state.timeOfDay > 0.82;
+    const isNight = isNightTime();
     document.getElementById('hud-time').textContent = `${isNight ? '🌙' : '☀️'} D${state.day} ${hh}:${mm}`;
 
     const seasonIcons = ['🌸 Primavera', '☀️ Verano', '🍂 Otoño', '❄️ Invierno'];
@@ -4407,7 +4511,6 @@
     if (!parsed || !parsed.started) return false;
     state = { ...createFreshState(), ...parsed };
     state.structures = (state.structures || []).filter(s => s.type !== 'tv');
-    if (!state.cemeteryPlot) state.cemeteryPlot = { gx: 4, gy: 17, w: 3, h: 3 };
     if (!Array.isArray(state.deadBodies)) state.deadBodies = [];
     if (typeof state.camX === 'number') cam.x = state.camX;
     if (typeof state.camY === 'number') cam.y = state.camY;
