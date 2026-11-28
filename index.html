@@ -127,18 +127,19 @@
     top: 54px;
     right: 6px;
     width: min(306px, calc(100vw - 12px));
-    max-height: calc(100vh - 88px);
+    max-height: calc(100dvh - 80px);
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     background: var(--bg-ui);
     backdrop-filter: blur(12px);
     border: 1px solid var(--border);
     border-radius: 16px;
-    padding: 10px;
+    padding: 10px 10px 14px 10px;
     box-shadow: var(--shadow);
     z-index: 44;
     display: none;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
   }
   #mini-drawer.open {
     display: flex;
@@ -196,8 +197,10 @@
     width: 100%;
   }
   .btn-row.danger {
+    background: rgba(239, 68, 68, 0.14);
     color: var(--danger);
-    border-color: rgba(239, 68, 68, 0.35);
+    border-color: rgba(239, 68, 68, 0.55);
+    font-weight: 800;
   }
 
   /* Zoom Controls */
@@ -651,8 +654,7 @@
     <button class="btn-tool" data-tool="build_water">🪣 Bebedero (5)<small>20 🪙</small></button>
     <button class="btn-tool" data-tool="build_bath">🚽 Baño 2x2 (Máx 1)<small>25 🪙</small></button>
     <button class="btn-tool" data-tool="build_ball">⚽ Pelota (Máx 1)<small>10 🪙 (+Felicidad)</small></button>
-    <button class="btn-tool" data-tool="build_table">🎲 Mesa 1x1<small>20 🪙 (Juegos)</small></button>
-    <button class="btn-tool" data-tool="build_tv">📺 TV 1x1<small>25 🪙 (+Ánimo)</small></button>
+    <button class="btn-tool" data-tool="build_table" style="grid-column: span 2;">🎲 Mesa 1x1<small>20 🪙 (Mantén apretada: Juegos)</small></button>
     <button class="btn-tool" data-tool="bulldoze" style="grid-column: span 2;">🪓 Retirar Objeto<small>Reembolso 50%</small></button>
   </div>
 
@@ -1099,47 +1101,51 @@
   const IDB_NAME = 'SantuarioSilvestreDB';
   const IDB_STORE = 'saves';
 
-  let state = {
-    started: false,
-    coins: 200,
-    day: 1,
-    timeOfDay: 8 / 24,
-    seasonIndex: 0,
-    seasonElapsed: 0,
-    midSeasonSpawned: false,
-    weather: 'clear',
-    lightningAlpha: 0,
-    bagFood: 0,
-    bagWater: 0,
-    unlockedSpecies: 12,
-    seasonsCompleted: 0,
-    day1BonusUnlocked: false,
-    lastNightPaidDay: 0,
-    lastRaiderDay: 0,
-    cabin: {
-      gx: 17,
-      gy: 17,
-      w: 4,
-      h: 3,
-      doorSide: 'south',
-      doorOpen: true
-    },
-    well: { gx: 14, gy: 18 },
-    cemeteryPlot: { gx: 4, gy: 17, w: 3, h: 3 },
-    ball: null,
-    structures: [],
-    poops: [],
-    trees: [],
-    bushes: [],
-    creatures: [],
-    deadBodies: [],
-    cemetery: [],
-    predators: [],
-    camX: 19 * TILE_SIZE,
-    camY: 19 * TILE_SIZE,
-    camZoom: 1.0,
-    savedAt: 0
-  };
+  function createFreshState() {
+    return {
+      started: false,
+      coins: 200,
+      day: 1,
+      timeOfDay: 8 / 24,
+      seasonIndex: 0,
+      seasonElapsed: 0,
+      midSeasonSpawned: false,
+      weather: 'clear',
+      lightningAlpha: 0,
+      bagFood: 0,
+      bagWater: 0,
+      unlockedSpecies: 12,
+      seasonsCompleted: 0,
+      day1BonusUnlocked: false,
+      lastNightPaidDay: 0,
+      lastRaiderDay: 0,
+      cabin: {
+        gx: 17,
+        gy: 17,
+        w: 4,
+        h: 3,
+        doorSide: 'south',
+        doorOpen: true
+      },
+      well: { gx: 14, gy: 18 },
+      cemeteryPlot: { gx: 4, gy: 17, w: 3, h: 3 },
+      ball: null,
+      structures: [],
+      poops: [],
+      trees: [],
+      bushes: [],
+      creatures: [],
+      deadBodies: [],
+      cemetery: [],
+      predators: [],
+      camX: 19 * TILE_SIZE,
+      camY: 19 * TILE_SIZE,
+      camZoom: 1.0,
+      savedAt: 0
+    };
+  }
+
+  let state = createFreshState();
 
   const cam = {
     x: 19 * TILE_SIZE,
@@ -1227,7 +1233,11 @@
         const db = await this.initDB();
         if (db) {
           const tx = db.transaction(IDB_STORE, 'readwrite');
-          tx.objectStore(IDB_STORE).delete(key);
+          await new Promise((resolve) => {
+            const req = tx.objectStore(IDB_STORE).delete(key);
+            req.onsuccess = () => resolve();
+            req.onerror = () => resolve();
+          });
         }
       } catch (e) {}
     }
@@ -1411,7 +1421,7 @@
     }
     for (const s of state.structures) {
       if (gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h) {
-        if (s.type === 'fence' || s.type === 'food' || s.type === 'water' || s.type === 'table' || s.type === 'tv') return false;
+        if (s.type === 'fence' || s.type === 'food' || s.type === 'water' || s.type === 'table') return false;
       }
     }
     return true;
@@ -2331,7 +2341,6 @@
       else if (s.type === 'food') drawDetailedContainer(px, py, 'food', s.amount);
       else if (s.type === 'water') drawDetailedContainer(px, py, 'water', s.amount);
       else if (s.type === 'table') drawDetailedTable(px, py);
-      else if (s.type === 'tv') drawDetailedTV(px, py);
     }
 
     for (const b of state.bushes) {
@@ -2562,42 +2571,6 @@
     ctx.font = 'bold 8.5px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('🎲 MESA', px + 22, py + 7);
-  }
-
-  function drawDetailedTV(px, py) {
-    ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.beginPath();
-    ctx.ellipse(px + 22, py + 38, 16, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(px + 18, py + 30, 8, 7);
-    ctx.fillRect(px + 12, py + 35, 20, 3);
-
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.roundRect(px + 5, py + 9, 34, 22, 4);
-    ctx.fill();
-    ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(px + 8, py + 12, 28, 16);
-    ctx.fillStyle = '#bae6fd';
-    ctx.beginPath();
-    ctx.moveTo(px + 10, py + 14);
-    ctx.lineTo(px + 22, py + 14);
-    ctx.lineTo(px + 14, py + 26);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(px + 22, py + 9); ctx.lineTo(px + 14, py + 2);
-    ctx.moveTo(px + 22, py + 9); ctx.lineTo(px + 30, py + 2);
-    ctx.stroke();
   }
 
   function drawDetailedBall(ball) {
@@ -3539,16 +3512,6 @@
         showToast('🎲 Mantén presionada la mesa unos momentos para abrir los Juegos de Mesa');
         return;
       }
-      if (tappedStruct.type === 'tv') {
-        AudioFX.play('toque');
-        for (const c of state.creatures) {
-          if (Math.hypot(c.x - (tappedStruct.gx + 0.5) * TILE_SIZE, c.y - (tappedStruct.gy + 0.5) * TILE_SIZE) < 120) {
-            c.happiness = Math.min(100, c.happiness + 4);
-          }
-        }
-        showToast('📺 TV encendida: ¡A las criaturas cercanas les encanta!');
-        return;
-      }
       if (tappedStruct.type === 'food' || tappedStruct.type === 'water') {
         if (tappedStruct.type === 'food' && state.bagFood > 0 && tappedStruct.amount < 5) {
           const add = Math.min(state.bagFood, 5 - tappedStruct.amount);
@@ -3596,7 +3559,7 @@
       const idx = state.structures.findIndex(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
       if (idx !== -1) {
         const rem = state.structures.splice(idx, 1)[0];
-        const refunds = { fence: 2, bed: 7, food: 10, water: 10, bath: 12, table: 10, tv: 12 };
+        const refunds = { fence: 2, bed: 7, food: 10, water: 10, bath: 12, table: 10 };
         state.coins += refunds[rem.type] || 2;
         recomputeFenceSafeZones();
         AudioFX.play('construir');
@@ -3613,8 +3576,7 @@
       build_water: 20,
       build_bath: 25,
       build_ball: 10,
-      build_table: 20,
-      build_tv: 25
+      build_table: 20
     };
     const cost = costs[activeTool];
     if (state.coins < cost) {
@@ -3688,8 +3650,7 @@
       build_food: 'food',
       build_water: 'water',
       build_bath: 'bath',
-      build_table: 'table',
-      build_tv: 'tv'
+      build_table: 'table'
     };
 
     state.coins -= cost;
@@ -4041,6 +4002,9 @@
     e.stopPropagation();
     document.getElementById('adopt-slots-txt').textContent = `${state.creatures.length}/${getMaxAdoptionSlots()}`;
     drawer.classList.toggle('open');
+    if (drawer.classList.contains('open')) {
+      drawer.scrollTop = 0;
+    }
     AudioFX.play('toque');
   });
   function closeDrawer() { drawer.classList.remove('open'); }
@@ -4077,8 +4041,7 @@
         build_water: 'Toca para bebedero (20 🪙)',
         build_bath: 'Toca para baño 2x2 único (25 🪙)',
         build_ball: 'Toca el mapa para colocar la pelota (10 🪙)',
-        build_table: 'Toca para mesa 1x1 (20 🪙 - Mantén apretada para jugar)',
-        build_tv: 'Toca para TV 1x1 (25 🪙)',
+        build_table: 'Toca para mesa 1x1 (20 🪙 - Mantén apretada: Juegos)',
         bulldoze: 'Toca estructura u objeto a retirar'
       };
       document.getElementById('tool-banner-text').textContent = hints[tool];
@@ -4124,47 +4087,10 @@
 
   document.getElementById('confirm-reset-btn').addEventListener('click', async () => {
     await DeviceStorage.clear(STORAGE_KEY);
-    state = {
-      started: false,
-      coins: 200,
-      day: 1,
-      timeOfDay: 8 / 24,
-      seasonIndex: 0,
-      seasonElapsed: 0,
-      midSeasonSpawned: false,
-      weather: 'clear',
-      lightningAlpha: 0,
-      bagFood: 0,
-      bagWater: 0,
-      unlockedSpecies: 12,
-      seasonsCompleted: 0,
-      day1BonusUnlocked: false,
-      lastNightPaidDay: 0,
-      lastRaiderDay: 0,
-      cabin: {
-        gx: 17,
-        gy: 17,
-        w: 4,
-        h: 3,
-        doorSide: 'south',
-        doorOpen: true
-      },
-      well: { gx: 14, gy: 18 },
-      cemeteryPlot: { gx: 4, gy: 17, w: 3, h: 3 },
-      ball: null,
-      structures: [],
-      poops: [],
-      trees: [],
-      bushes: [],
-      creatures: [],
-      deadBodies: [],
-      cemetery: [],
-      predators: [],
-      camX: 19 * TILE_SIZE,
-      camY: 19 * TILE_SIZE,
-      camZoom: 1.0,
-      savedAt: 0
-    };
+    state = createFreshState();
+    cam.x = 19 * TILE_SIZE;
+    cam.y = 19 * TILE_SIZE;
+    cam.zoom = 1.0;
     AudioFX.stopLoop('lluvia');
     clearHoldTimer();
     isPanning = false;
@@ -4187,12 +4113,14 @@
     document.getElementById('modal-heading').textContent = '🌿 Nuevo Santuario';
     document.getElementById('confirm-start-btn').textContent = 'Comenzar Aventura';
     document.getElementById('creature-name-input').value = '';
+    document.getElementById('drawer-door-state').textContent = 'Abierta';
     document.querySelectorAll('.season-btn[data-season]').forEach((b, idx) => {
       b.classList.toggle('selected', idx === 0);
     });
     updateCemeteryUI();
     renderSpeciesGrid();
     updateHUD();
+    drawWorld();
     document.getElementById('start-modal').classList.remove('hidden');
     AudioFX.play('construir');
     showToast('🔄 Todo reiniciado desde cero');
@@ -4477,7 +4405,8 @@
 
   function applyLoadedState(parsed) {
     if (!parsed || !parsed.started) return false;
-    state = { ...state, ...parsed };
+    state = { ...createFreshState(), ...parsed };
+    state.structures = (state.structures || []).filter(s => s.type !== 'tv');
     if (!state.cemeteryPlot) state.cemeteryPlot = { gx: 4, gy: 17, w: 3, h: 3 };
     if (!Array.isArray(state.deadBodies)) state.deadBodies = [];
     if (typeof state.camX === 'number') cam.x = state.camX;
