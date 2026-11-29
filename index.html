@@ -706,7 +706,7 @@
   <button id="cancel-tool-btn">Listo</button>
 </div>
 
-<!-- Dead Body Action Card -->
+<!-- Dead Body Action Bar -->
 <div id="dead-body-card">
   <div class="cc-header">
     <span id="dbc-info">🕊️ Criatura fallecida</span>
@@ -3314,7 +3314,6 @@
     ctx.textAlign = 'center';
     ctx.fillText(c.name, c.x, c.y - topOffset);
 
-    // Mini health bar above creature when damaged
     if (c.health < 100) {
       ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
       ctx.fillRect(c.x - 13, c.y - topOffset + 3, 26, 3.5);
@@ -3812,7 +3811,6 @@
 
     const tappedStruct = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
     if (tappedStruct) {
-      // Un clic/toque en la mesa abre los juegos de mesa; mantener presionado la mueve
       if (tappedStruct.type === 'table') {
         openBoardGamePage();
         return;
