@@ -381,7 +381,7 @@
     .menu-card {
       margin: auto;
       width: 100%;
-      max-width: 740px;
+      max-width: 720px;
       background: rgba(30, 41, 59, 0.94);
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 22px;
@@ -505,81 +505,6 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-    }
-
-    /* Página Lista de Criaturas */
-    #creatureRosterPage {
-      position: fixed;
-      inset: 0;
-      z-index: 95;
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      color: #f8fafc;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px;
-      overflow-y: auto;
-    }
-
-    #creatureRosterPage.active { display: flex; }
-
-    .roster-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 14px;
-      margin: 18px 0;
-      flex: 1;
-      align-content: start;
-    }
-
-    .roster-card {
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
-    }
-
-    .roster-card:hover {
-      transform: translateY(-2px);
-      border-color: #818cf8;
-      box-shadow: 0 12px 24px rgba(79, 70, 229, 0.28);
-    }
-
-    .roster-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .roster-card-name {
-      font-weight: 800;
-      font-size: 0.96rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .roster-badge {
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(79, 70, 229, 0.28);
-      color: #c7d2fe;
-    }
-
-    .roster-mini-bars {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px 10px;
-      font-size: 0.72rem;
     }
 
     .modal-backdrop {
@@ -743,7 +668,7 @@
     </header>
 
     <div id="cabinPlacementBanner">
-      <span>🏡 Toca en el mapa para fijar la cabaña y elige el lado de su puerta:</span>
+      <span>🏡 Toca en el mapa para alinear la cabaña a la cuadrícula y elige el lado de su puerta:</span>
       <button type="button" class="btn secondary door-side-btn selected" data-side="north">⬆️ Norte</button>
       <button type="button" class="btn secondary door-side-btn" data-side="south">⬇️ Sur</button>
       <button type="button" class="btn secondary door-side-btn" data-side="west">⬅️ Oeste</button>
@@ -815,9 +740,8 @@
         <span class="pill">🌾 Comida: <span id="foodStockText">0/5</span></span>
         <span class="pill">🚰 Agua: <span id="waterStockText">0/5</span></span>
         <span class="pill">🪵 Cercas: <span id="fenceCountText">0</span></span>
-        <span class="pill">⚽ Pelota: mantén presionado para mover</span>
         <button class="btn secondary" type="button" onclick="openCemeteryPage()">🪦 Cementerio (<span id="graveCountBtn">0</span>)</button>
-        <span style="color:var(--text-muted); font-weight:600;">💾 Guardado auto • Clic en 🪙 para recoger • Clic en reja para quitar</span>
+        <span style="color:var(--text-muted); font-weight:600;">💾 Guardado auto • Contenedores 2×2 en cuadrícula • Clic en reja para quitar</span>
       </div>
       <footer>
         <a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener noreferrer">
@@ -831,7 +755,7 @@
   <section id="mainMenuOverlay" class="active">
     <div class="menu-card">
       <div class="menu-badge">MANDRÁGORA ENTRÓPICA • SANTUARIO DE 30 ANIMALES ÚNICOS</div>
-      <div style="font-size:2.4rem;">🏡🦊⚽🪵🐺</div>
+      <div style="font-size:2.4rem;">🏡🦊🦉🪵🐺</div>
       <h1 style="font-size:1.42rem;">Santuario de Criaturas</h1>
       <p id="menuSubtitle" style="font-size:0.82rem; color:#cbd5e1;">
         Explora las 30 criaturas y sus características antes de empezar. Al inicio creas 1 criatura; tras 3 días desbloqueas +2 y luego +2 cada estación.
@@ -862,10 +786,7 @@
         <button id="startOrContinueBtn" class="btn success" type="button" style="padding:10px; font-size:0.92rem;">
           ▶️ Iniciar Santuario
         </button>
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
-          <button id="openRosterFromMenuBtn" class="btn" type="button">
-            📋 Lista de Criaturas (<span id="menuRosterCount">0</span>)
-          </button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button id="toggleInstructionsBtn" class="btn secondary" type="button">
             📖 Instrucciones
           </button>
@@ -877,39 +798,15 @@
 
       <div id="instructionsBox" class="instructions-box">
         <ul>
-          <li><strong>Pelota ⚽ (1 o grupos de 2 a 6):</strong> puede jugarla una sola criatura o un grupo de 2 a 6 pasándose y persiguiendo la pelota. Mantén presionado sobre la pelota un momento para moverla de lugar.</li>
-          <li><strong>Lista de Criaturas:</strong> abre el botón <em>Lista de Criaturas</em> desde el menú para ver su estado en tiempo real y haz clic en cualquiera para ir directo a su ubicación en el mapa.</li>
-          <li><strong>Contenedores (3 cuadritos, cap. 5 c/u):</strong> compra hasta 3 contenedores de comida y 3 de agua (10🪙 c/u). Al tocarlos, las criaturas toman agua o comen comida.</li>
-          <li><strong>Depredadores:</strong> comedores de comida (1 cada 5s, 3 clics para correr), lobos de mitad de estación (10 clics, sueltan 3🪙) y lobos de cada 5 min (3 lobos de 3 clics, sin monedas, no cruzan cercas).</li>
+          <li><strong>Cabaña y contenedores 2×2 en cuadrícula:</strong> la cabaña y cada contenedor de comida/agua (2×2 cuadros, cap. 5 c/u) se alinean exactamente a la cuadrícula para colocarlos dentro de tu cerca de madera.</li>
+          <li><strong>Cerca de madera (5🪙):</strong> ni las criaturas ni los lobos pueden traspasar las cercas; si rodeas la cabaña y los contenedores, tus criaturas quedan protegidas dentro del corral.</li>
+          <li><strong>Depredadores que se retiran:</strong> si los depredadores no tienen comida, agua ni criaturas alcanzables, esperan un rato y se marchan para regresar después.</li>
+          <li><strong>Regla de supervivencia:</strong> si muere la primera criatura o la última criatura viva del santuario, pierdes la partida y el juego se reinicia por completo.</li>
         </ul>
       </div>
     </div>
 
     <footer style="text-align:center; padding-top:10px;">
-      <a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener noreferrer" style="color:#cbd5e1;">
-        → © 2026 Mandrágora Entrópica | Desarrollo Web Estratégico ←
-      </a>
-    </footer>
-  </section>
-
-  <!-- Página Lista de Todas las Criaturas para Monitoreo y Salto al Mapa -->
-  <section id="creatureRosterPage">
-    <div>
-      <div class="cem-header">
-        <div>
-          <h2>📋 Lista de Criaturas del Santuario</h2>
-          <p style="font-size:0.85rem; color:#94a3b8; margin-top:4px;">
-            Monitorea a todas tus criaturas. Haz clic en cualquiera para ir al mapa exactamente donde está.
-          </p>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn secondary" type="button" onclick="closeRosterPage(true)">🏠 Volver al Menú</button>
-          <button class="btn" type="button" onclick="closeRosterPage(false)">⬅️ Ir al Mapa</button>
-        </div>
-      </div>
-      <div id="rosterGrid" class="roster-grid"></div>
-    </div>
-    <footer style="text-align:center; padding-top:12px; border-top:1px solid rgba(255,255,255,0.12);">
       <a href="https://jaid227.github.io/EntropiaDigital/" target="_blank" rel="noopener noreferrer" style="color:#cbd5e1;">
         → © 2026 Mandrágora Entrópica | Desarrollo Web Estratégico ←
       </a>
@@ -931,7 +828,7 @@
     </div>
   </div>
 
-  <!-- Modal Crear Criatura (Elegir entre disponibles + Nombre Obligatorio) -->
+  <!-- Modal Crear Criatura -->
   <div id="modalBackdrop" class="modal-backdrop">
     <div class="modal-box">
       <div id="modalSpeciesPreview" style="font-size:3rem;">🦊</div>
@@ -963,6 +860,20 @@
     </div>
   </div>
 
+  <!-- Modal Fin de Juego (Muerte de primera o última criatura) -->
+  <div id="gameOverModalBackdrop" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="font-size:2.8rem;">💀</div>
+      <h3>¡Fin del Juego!</h3>
+      <p id="gameOverReasonText" style="font-size:0.86rem; opacity:0.92; line-height:1.45;">
+        Una criatura esencial falleció. El santuario se reiniciará por completo.
+      </p>
+      <button class="btn danger" type="button" style="width:100%; padding:10px;" onclick="acknowledgeGameOverReset()">
+        🔄 Aceptar y Reiniciar Todo
+      </button>
+    </div>
+  </div>
+
   <!-- Hoja Cementerio -->
   <section id="cemeteryPage">
     <div>
@@ -985,7 +896,7 @@
   </section>
 
   <script>
-    const SAVE_KEY = 'santuario_30_animales_pelota_lista_v7';
+    const SAVE_KEY = 'santuario_30_animales_cercas_v7';
     const MAX_CURSOR_TOTAL = 10;
     const TOTAL_UNIQUE_CREATURES = 30;
     const ANNUAL_PREDATOR_LIMIT = 16;
@@ -996,8 +907,9 @@
     const MAX_CONTAINERS_PER_TYPE = 3;
     const CAPACITY_PER_CONTAINER = 5;
     const FIVE_MIN_WOLF_INTERVAL_SEC = 5 * 60;
-    const LONG_PRESS_BALL_MS = 350;
     const GRID_SIZE = 48;
+    const CONTAINER_GRID_SPAN = 2; // Cada contenedor mide exactamente 2x2 cuadros (96x96 px)
+    const CONTAINER_PX = GRID_SIZE * CONTAINER_GRID_SPAN;
     const GAME_DAY_MINUTES = 24 * 60;
     const THREE_DAYS_MINUTES = 3 * GAME_DAY_MINUTES;
 
@@ -1064,7 +976,7 @@
     const sfx = new SoundFX();
 
     // ==========================================================
-    // 2. 30 CRIATURAS DIFERENTES (30 DIBUJOS DE ANIMALES ÚNICOS)
+    // 2. 30 CRIATURAS DIFERENTES
     // ==========================================================
     const UNIQUE_ANIMALS = [
       { emoji: '🦊', label: 'Zorro' },
@@ -1124,8 +1036,8 @@
     ];
 
     const UNIQUE_CUSTOMS = [
-      'Suele descansar en cabaña si llueve', 'Acostumbra jugar con pelota de día', 'Prefiere estar en cabaña en frío o calor',
-      'Suele pasear cerca del centro del campo', 'Acostumbra pasarse la pelota en grupo', 'Prefiere resguardarse si hay tormenta',
+      'Suele descansar en cabaña si llueve', 'Acostumbra jugar con otras criaturas de día', 'Prefiere estar en cabaña en frío o calor',
+      'Suele pasear cerca del centro del campo', 'Acostumbra socializar con otras criaturas', 'Prefiere resguardarse si hay tormenta',
       'Suele alternar trote y paseo tranquilo', 'Acostumbra buscar cercanía del grupo', 'Prefiere la zona de estar ante clima extremo',
       'Suele jugar en las horas de luz', 'Acostumbra caminar por los claros', 'Prefiere entrar a cabaña si llueve',
       'Suele interactuar seguido con otras criaturas', 'Acostumbra tomar siestas cortas de día', 'Prefiere evitar la lluvia',
@@ -1165,14 +1077,22 @@
     const SEASON_DURATION_SEC = 2 * 3600;
 
     // ==========================================================
-    // 3. ESTADO DEL MUNDO + PELOTA INTERACTIVA CON LONG-PRESS
+    // 3. ESTADO DEL MUNDO Y UTILIDADES DE CUADRÍCULA EXACTA
     // ==========================================================
     const canvas = document.getElementById('worldCanvas');
     const ctx = canvas.getContext('2d');
 
-    const MAP_W = 2100;
-    const MAP_H = 1400;
+    const MAP_W = 2112; // Múltiplo exacto de 48 (44 celdas)
+    const MAP_H = 1392; // Múltiplo exacto de 48 (29 celdas)
     const SICK_PER_HOUR_RATE = 100 / 3600;
+
+    function snapCoord(val) {
+      return Math.round(val / GRID_SIZE) * GRID_SIZE;
+    }
+
+    function snapSizeUp(val, minCells = 2) {
+      return Math.max(minCells, Math.ceil(val / GRID_SIZE)) * GRID_SIZE;
+    }
 
     const world = {
       viewW: window.innerWidth,
@@ -1186,6 +1106,7 @@
       camStartY: 0,
 
       hasStarted: false,
+      gameOverPending: false,
       cabinPlaced: false,
       placingCabinMode: false,
       placingFenceMode: false,
@@ -1194,7 +1115,7 @@
       selectedSeasonChoice: 0,
       selectedCatalogId: CREATURE_TEMPLATES[0].id,
 
-      coins: 25,
+      coins: 80,
       totalGameMinutesElapsed: 0,
       seasonsCompletedCount: 0,
       creaturesCreatedEverCount: 0,
@@ -1209,6 +1130,8 @@
 
       fiveMinWolfTimer: FIVE_MIN_WOLF_INTERVAL_SEC,
       foodRaiderSpawnTimer: 38,
+      predatorReturnTimer: 0,
+      predatorStoredReturnCount: 0,
 
       cabinDoorOpen: true,
 
@@ -1216,23 +1139,6 @@
       waterContainers: 1,
       foodUnits: 0,
       waterUnits: 0,
-
-      ball: {
-        x: 980,
-        y: 650,
-        vx: 0,
-        vy: 0,
-        radius: 17,
-        holderId: null,
-        passCooldown: 0,
-        spin: 0
-      },
-      ballLongPressTimer: null,
-      ballPressStartWx: 0,
-      ballPressStartWy: 0,
-      draggingBall: false,
-      dragBallOffsetX: 0,
-      dragBallOffsetY: 0,
 
       cursorWater: 0,
       cursorFruits: 0,
@@ -1277,16 +1183,30 @@
       pendingCreatureTemplate: null
     };
 
-    const wellZone = { cx: 735, cy: 205, radius: 52, label: '⛲ Pozo' };
+    const wellZone = { cx: 744, cy: 192, radius: 48, label: '⛲ Pozo' };
 
+    // Zonas alineadas a la cuadrícula (48px). Comida y Agua miden 2x2 cuadros (96x96) por contenedor
     const zones = {
-      field: { x: 40, y: 80, w: MAP_W - 80, h: MAP_H - 130 },
-      food: { x: 140, y: 150, w: 220, h: 105, label: '🌾 Comida' },
-      water: { x: 390, y: 150, w: 220, h: 105, label: '🚰 Agua' },
-      bathroom: { x: 740, y: MAP_H - 225, w: 250, h: 110, label: '🚽 Zona Baño' },
-      cabin: { x: MAP_W - 520, y: 140, w: 400, h: 205, label: '🏡 Cabaña', beds: [], lounge: null },
-      cemetery: { x: MAP_W - 360, y: MAP_H - 220, w: 250, h: 110, label: '🪦 Cementerio' }
+      field: { x: 48, y: 96, w: MAP_W - 96, h: MAP_H - 144 },
+      food: { x: 144, y: 144, w: CONTAINER_PX, h: CONTAINER_PX, label: '🌾 Comida' },
+      water: { x: 288, y: 144, w: CONTAINER_PX, h: CONTAINER_PX, label: '🚰 Agua' },
+      bathroom: { x: 768, y: MAP_H - 240, w: 240, h: 96, label: '🚽 Zona Baño' },
+      cabin: { x: MAP_W - 528, y: 144, w: 384, h: 192, label: '🏡 Cabaña', beds: [], lounge: null },
+      cemetery: { x: MAP_W - 384, y: MAP_H - 240, w: 240, h: 96, label: '🪦 Cementerio' }
     };
+
+    function syncContainerZoneDimensions() {
+      zones.food.x = snapCoord(zones.food.x);
+      zones.food.y = snapCoord(zones.food.y);
+      zones.food.w = world.foodContainers * CONTAINER_PX;
+      zones.food.h = CONTAINER_PX;
+
+      zones.water.x = snapCoord(zones.water.x);
+      zones.water.y = snapCoord(zones.water.y);
+      zones.water.w = world.waterContainers * CONTAINER_PX;
+      zones.water.h = CONTAINER_PX;
+    }
+    syncContainerZoneDimensions();
 
     function getMaxFoodUnits() {
       return world.foodContainers * CAPACITY_PER_CONTAINER;
@@ -1307,8 +1227,9 @@
       }
       world.coins -= CONTAINER_COST;
       world.foodContainers += 1;
+      syncContainerZoneDimensions();
       sfx.coin();
-      notify(`🌾 Compraste un contenedor de comida (${world.foodContainers}/3 • Capacidad total: ${getMaxFoodUnits()}).`, '#10b981');
+      notify(`🌾 Compraste un contenedor 2×2 de comida (${world.foodContainers}/3 • Capacidad: ${getMaxFoodUnits()}).`, '#10b981');
       saveGameState();
       updateHUD();
     }
@@ -1324,8 +1245,9 @@
       }
       world.coins -= CONTAINER_COST;
       world.waterContainers += 1;
+      syncContainerZoneDimensions();
       sfx.coin();
-      notify(`🚰 Compraste un contenedor de agua (${world.waterContainers}/3 • Capacidad total: ${getMaxWaterUnits()}).`, '#06b6d4');
+      notify(`🚰 Compraste un contenedor 2×2 de agua (${world.waterContainers}/3 • Capacidad: ${getMaxWaterUnits()}).`, '#06b6d4');
       saveGameState();
       updateHUD();
     }
@@ -1363,7 +1285,7 @@
     }
 
     // ==========================================================
-    // 4. CERCA DE MADERA EN CUADRÍCULA, UNIÓN A CABAÑA Y VISIÓN
+    // 4. CERCA DE MADERA EN CUADRÍCULA Y BLOQUEO SÓLIDO
     // ==========================================================
     function snapToGrid(wx, wy) {
       const gx = Math.floor(wx / GRID_SIZE);
@@ -1384,7 +1306,7 @@
 
     function touchesCabin(rect) {
       const z = zones.cabin;
-      const pad = 6;
+      const pad = 4;
       return (
         rect.x <= z.x + z.w + pad &&
         rect.x + rect.w >= z.x - pad &&
@@ -1444,6 +1366,54 @@
       return false;
     }
 
+    // Verifica si un punto está dentro del corral cercado conectado a la cabaña
+    function isPointInsideSafeFencedYard(px, py) {
+      if (world.fences.length < 3) return false;
+      const startGx = Math.floor(px / GRID_SIZE);
+      const startGy = Math.floor(py / GRID_SIZE);
+      if (getFenceAt(startGx, startGy)) return false;
+
+      const cabStartGx = Math.floor(zones.cabin.x / GRID_SIZE);
+      const cabEndGx = Math.floor((zones.cabin.x + zones.cabin.w - 1) / GRID_SIZE);
+      const cabStartGy = Math.floor(zones.cabin.y / GRID_SIZE);
+      const cabEndGy = Math.floor((zones.cabin.y + zones.cabin.h - 1) / GRID_SIZE);
+
+      const isCabinCell = (gx, gy) =>
+        gx >= cabStartGx && gx <= cabEndGx && gy >= cabStartGy && gy <= cabEndGy;
+
+      if (isCabinCell(startGx, startGy)) return true;
+
+      const minGx = 1, maxGx = Math.floor(MAP_W / GRID_SIZE) - 2;
+      const minGy = 2, maxGy = Math.floor(MAP_H / GRID_SIZE) - 2;
+
+      const visited = new Set([`${startGx},${startGy}`]);
+      const queue = [{ gx: startGx, gy: startGy }];
+      let touchesCabinBorder = false;
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        if (cur.gx <= minGx || cur.gx >= maxGx || cur.gy <= minGy || cur.gy >= maxGy) {
+          return false; // Escapó al campo abierto: no es un recinto cerrado
+        }
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (const [dx, dy] of dirs) {
+          const nx = cur.gx + dx;
+          const ny = cur.gy + dy;
+          if (isCabinCell(nx, ny)) {
+            touchesCabinBorder = true;
+            continue;
+          }
+          if (getFenceAt(nx, ny)) continue;
+          const key = `${nx},${ny}`;
+          if (!visited.has(key)) {
+            visited.add(key);
+            queue.push({ gx: nx, gy: ny });
+          }
+        }
+      }
+      return touchesCabinBorder;
+    }
+
     function getNearbyPredatorForCreature(c) {
       if (isCreatureSleeping(c) || c.inCabin || c.activity === 'dead') return null;
       let closest = null;
@@ -1458,9 +1428,11 @@
       return closest;
     }
 
-    function pushOutOfFences(entity, radius = 18) {
-      for (const f of world.fences) {
-        pushOutOfRect(entity, f, radius);
+    function pushOutOfFences(entity, radius = 19) {
+      for (let pass = 0; pass < 2; pass++) {
+        for (const f of world.fences) {
+          pushOutOfRect(entity, f, radius);
+        }
       }
     }
 
@@ -1482,7 +1454,7 @@
 
     function tryPlaceOrRemoveFenceAt(wx, wy) {
       const cell = snapToGrid(wx, wy);
-      if (cell.x < 35 || cell.x + cell.w > MAP_W - 35 || cell.y < 95 || cell.y + cell.h > MAP_H - 65) {
+      if (cell.x < GRID_SIZE || cell.x + cell.w > MAP_W - GRID_SIZE || cell.y < GRID_SIZE * 2 || cell.y + cell.h > MAP_H - GRID_SIZE * 2) {
         notify('Fuera de los límites del campo.', '#f59e0b');
         return;
       }
@@ -1519,19 +1491,18 @@
       world.fences.push(newFence);
 
       for (const c of world.creatures) {
-        if (c.activity !== 'dead' && !c.inCabin) pushOutOfRect(c, newFence, 18);
+        if (c.activity !== 'dead' && !c.inCabin) pushOutOfRect(c, newFence, 19);
       }
       for (const p of world.predators) {
         pushOutOfRect(p, newFence, 20);
       }
-      pushOutOfRect(world.ball, newFence, world.ball.radius + 4);
 
       sfx.wood();
       const linked = isConnectedToCabinZone(newFence);
       notify(
         linked
-          ? `🪵 Reja unida a la cabaña: ¡amplía tu zona segura exterior! (-${FENCE_COST}🪙)`
-          : `🪵 Reja colocada (-${FENCE_COST}🪙). Los lobos no pasan por aquí.`,
+          ? `🪵 Reja alineada a la cabaña: ni criaturas ni lobos la traspasan (-${FENCE_COST}🪙).`
+          : `🪵 Reja colocada (-${FENCE_COST}🪙). Ni criaturas ni lobos pueden cruzarla.`,
         '#10b981'
       );
       saveGameState();
@@ -1552,10 +1523,10 @@
 
     function getCabinDoorPoint() {
       const z = zones.cabin;
-      if (world.cabinDoorSide === 'south') return { x: z.x + z.w * 0.5, y: z.y + z.h + 28 };
-      if (world.cabinDoorSide === 'west') return { x: z.x - 30, y: z.y + z.h * 0.55 };
-      if (world.cabinDoorSide === 'east') return { x: z.x + z.w + 30, y: z.y + z.h * 0.55 };
-      return { x: z.x + z.w * 0.5, y: z.y - 26 };
+      if (world.cabinDoorSide === 'south') return { x: z.x + z.w * 0.5, y: z.y + z.h + 24 };
+      if (world.cabinDoorSide === 'west') return { x: z.x - 24, y: z.y + z.h * 0.5 };
+      if (world.cabinDoorSide === 'east') return { x: z.x + z.w + 24, y: z.y + z.h * 0.5 };
+      return { x: z.x + z.w * 0.5, y: z.y - 24 };
     }
 
     function computeNightFactorFromMinutes(mins) {
@@ -1567,6 +1538,7 @@
       return (mins - 1110) / 150;
     }
 
+    // Cabaña siempre alineada a múltiplos exactos de GRID_SIZE (48px)
     function rebuildCabinBeds() {
       const alivePets = world.creatures.filter(c => c.activity !== 'dead');
       const count = alivePets.length;
@@ -1574,21 +1546,19 @@
 
       const cols = count <= 1 ? 1 : (count <= 4 ? 2 : 3);
       const rows = Math.max(1, Math.ceil(count / cols));
-      const bedCellW = 68;
-      const bedCellH = 44;
+      const bedCellW = 64;
+      const bedCellH = 42;
       const gap = 8;
 
       const bedsBlockW = cols * bedCellW + (cols + 1) * gap;
-      const loungeW = 136;
-      const neededW = Math.max(380, bedsBlockW + loungeW + 24);
-      const neededH = Math.max(195, rows * bedCellH + (rows + 1) * gap + 48);
+      const loungeW = 132;
+      const rawNeededW = Math.max(384, bedsBlockW + loungeW + 24);
+      const rawNeededH = Math.max(192, rows * bedCellH + (rows + 1) * gap + 48);
 
-      const centerX = zones.cabin.x + zones.cabin.w * 0.5;
-      const centerY = zones.cabin.y + zones.cabin.h * 0.5;
-      zones.cabin.w = neededW;
-      zones.cabin.h = neededH;
-      zones.cabin.x = clamp(centerX - zones.cabin.w * 0.5, 50, MAP_W - zones.cabin.w - 50);
-      zones.cabin.y = clamp(centerY - zones.cabin.h * 0.5, 100, MAP_H - zones.cabin.h - 80);
+      zones.cabin.w = snapSizeUp(rawNeededW, 8);
+      zones.cabin.h = snapSizeUp(rawNeededH, 4);
+      zones.cabin.x = clamp(snapCoord(zones.cabin.x), GRID_SIZE, MAP_W - zones.cabin.w - GRID_SIZE);
+      zones.cabin.y = clamp(snapCoord(zones.cabin.y), GRID_SIZE * 2, MAP_H - zones.cabin.h - GRID_SIZE * 2);
 
       const loungeX = zones.cabin.x + zones.cabin.w - loungeW - 10;
       const loungeY = zones.cabin.y + 34;
@@ -1631,15 +1601,15 @@
 
       for (let i = 0; i < 110; i++) {
         world.scenery.seasonProps.push({
-          x: 90 + Math.random() * (MAP_W - 180),
+          x: 96 + Math.random() * (MAP_W - 192),
           y: 360 + Math.random() * (MAP_H - 640),
           scale: 0.8 + Math.random() * 0.65
         });
       }
 
       for (let i = 0; i < 20; i++) {
-        const bx = 130 + Math.random() * (MAP_W - 260);
-        const by = 370 + Math.random() * (MAP_H - 670);
+        const bx = 144 + Math.random() * (MAP_W - 288);
+        const by = 384 + Math.random() * (MAP_H - 672);
         if (!isNearAnyZone(bx, by, 80)) {
           world.scenery.bushes.push({
             x: bx,
@@ -1651,9 +1621,9 @@
       }
 
       const treeCoords = [
-        [240, 430], [680, 390], [1120, 440], [1560, 430],
-        [320, 760], [780, 720], [1240, 760], [1680, 730],
-        [1050, 1040], [1460, 1020]
+        [240, 432], [672, 384], [1104, 432], [1536, 432],
+        [336, 768], [768, 720], [1248, 768], [1680, 720],
+        [1056, 1056], [1488, 1008]
       ];
       treeCoords.forEach(([tx, ty], idx) => {
         const tree = {
@@ -1692,7 +1662,7 @@
       );
     }
 
-    function pushOutOfRect(entity, r, radius = 20) {
+    function pushOutOfRect(entity, r, radius = 19) {
       const cx = clamp(entity.x, r.x, r.x + r.w);
       const cy = clamp(entity.y, r.y, r.y + r.h);
       const dx = entity.x - cx;
@@ -1722,8 +1692,10 @@
         c.activity === 'going_cabin_sleep' ||
         c.activity === 'flee_cabin';
       if (!allowCabin) {
-        pushOutOfRect(c, zones.cabin, 20);
-        pushOutOfFences(c, 18);
+        pushOutOfRect(c, zones.cabin, 19);
+      }
+      if (!c.inCabin) {
+        pushOutOfFences(c, 19);
       }
     }
 
@@ -1750,10 +1722,12 @@
             if (world.draggingPetId !== a.id) {
               a.x -= nx * overlap;
               a.y -= ny * overlap;
+              pushOutOfFences(a, 19);
             }
             if (world.draggingPetId !== b.id) {
               b.x += nx * overlap;
               b.y += ny * overlap;
+              pushOutOfFences(b, 19);
             }
           }
         }
@@ -1782,7 +1756,7 @@
     // 5. GUARDADO AUTOMÁTICO Y CARGA DE AVANCES
     // ==========================================================
     function saveGameState() {
-      if (!world.hasStarted) return;
+      if (!world.hasStarted || world.gameOverPending) return;
       try {
         const payload = {
           hasStarted: world.hasStarted,
@@ -1792,7 +1766,6 @@
           foodRect: { x: zones.food.x, y: zones.food.y },
           waterRect: { x: zones.water.x, y: zones.water.y },
           bathroomRect: { x: zones.bathroom.x, y: zones.bathroom.y },
-          ball: { x: world.ball.x, y: world.ball.y },
           coins: world.coins,
           totalGameMinutesElapsed: world.totalGameMinutesElapsed,
           seasonsCompletedCount: world.seasonsCompletedCount,
@@ -1806,6 +1779,8 @@
           seasonWaveSpawnTimer: world.seasonWaveSpawnTimer,
           fiveMinWolfTimer: world.fiveMinWolfTimer,
           foodRaiderSpawnTimer: world.foodRaiderSpawnTimer,
+          predatorReturnTimer: world.predatorReturnTimer,
+          predatorStoredReturnCount: world.predatorStoredReturnCount,
           cabinDoorOpen: world.cabinDoorOpen,
           foodContainers: world.foodContainers,
           waterContainers: world.waterContainers,
@@ -1839,26 +1814,20 @@
         if (!data || !data.hasStarted) return false;
 
         world.hasStarted = true;
+        world.gameOverPending = false;
         world.cabinPlaced = true;
         world.placingCabinMode = false;
         world.cabinDoorSide = data.cabinDoorSide || 'north';
 
         if (data.cabinRect) {
-          zones.cabin.x = data.cabinRect.x;
-          zones.cabin.y = data.cabinRect.y;
-          zones.cabin.w = data.cabinRect.w;
-          zones.cabin.h = data.cabinRect.h;
+          zones.cabin.x = snapCoord(data.cabinRect.x);
+          zones.cabin.y = snapCoord(data.cabinRect.y);
+          zones.cabin.w = snapSizeUp(data.cabinRect.w, 8);
+          zones.cabin.h = snapSizeUp(data.cabinRect.h, 4);
         }
-        if (data.foodRect) { zones.food.x = data.foodRect.x; zones.food.y = data.foodRect.y; }
-        if (data.waterRect) { zones.water.x = data.waterRect.x; zones.water.y = data.waterRect.y; }
-        if (data.bathroomRect) { zones.bathroom.x = data.bathroomRect.x; zones.bathroom.y = data.bathroomRect.y; }
-        if (data.ball) {
-          world.ball.x = clamp(data.ball.x ?? 980, 90, MAP_W - 90);
-          world.ball.y = clamp(data.ball.y ?? 650, 360, MAP_H - 250);
-          world.ball.vx = 0;
-          world.ball.vy = 0;
-          world.ball.holderId = null;
-        }
+        if (data.foodRect) { zones.food.x = snapCoord(data.foodRect.x); zones.food.y = snapCoord(data.foodRect.y); }
+        if (data.waterRect) { zones.water.x = snapCoord(data.waterRect.x); zones.water.y = snapCoord(data.waterRect.y); }
+        if (data.bathroomRect) { zones.bathroom.x = snapCoord(data.bathroomRect.x); zones.bathroom.y = snapCoord(data.bathroomRect.y); }
 
         world.coins = data.coins ?? 25;
         world.totalGameMinutesElapsed = data.totalGameMinutesElapsed ?? 0;
@@ -1874,10 +1843,13 @@
         world.seasonWaveSpawnTimer = data.seasonWaveSpawnTimer ?? 0;
         world.fiveMinWolfTimer = data.fiveMinWolfTimer ?? FIVE_MIN_WOLF_INTERVAL_SEC;
         world.foodRaiderSpawnTimer = data.foodRaiderSpawnTimer ?? 38;
+        world.predatorReturnTimer = data.predatorReturnTimer ?? 0;
+        world.predatorStoredReturnCount = data.predatorStoredReturnCount ?? 0;
 
         world.cabinDoorOpen = data.cabinDoorOpen !== undefined ? data.cabinDoorOpen : true;
         world.foodContainers = clamp(data.foodContainers ?? 1, 1, MAX_CONTAINERS_PER_TYPE);
         world.waterContainers = clamp(data.waterContainers ?? 1, 1, MAX_CONTAINERS_PER_TYPE);
+        syncContainerZoneDimensions();
         world.foodUnits = clamp(data.foodUnits ?? 0, 0, getMaxFoodUnits());
         world.waterUnits = clamp(data.waterUnits ?? 0, 0, getMaxWaterUnits());
         world.cursorWater = Math.min(MAX_CURSOR_TOTAL, data.cursorWater ?? 0);
@@ -1928,7 +1900,7 @@
     }
 
     // ==========================================================
-    // 6. MENÚ PRINCIPAL, LISTA DE CRIATURAS Y OLEADAS DE DEPREDADORES
+    // 6. MENÚ PRINCIPAL, CATÁLOGO DE 30 ANIMALES Y DEPREDADORES
     // ==========================================================
     function renderMenuCatalog() {
       const strip = document.getElementById('menuCatalogStrip');
@@ -1978,102 +1950,11 @@
         ? '▶️ Continuar Santuario'
         : '▶️ Iniciar Santuario';
       document.getElementById('menuSeasonSection').style.display = hasSave ? 'none' : 'block';
-      document.getElementById('menuRosterCount').textContent = world.creatures.length;
       document.getElementById('menuSubtitle').textContent = hasSave
-        ? 'Continúa tu santuario guardado o abre la Lista de Criaturas para ubicarlas en el mapa.'
+        ? 'Continúa tu santuario guardado (la estación y cabaña solo se eligen al iniciar de cero o reiniciar).'
         : 'Explora las 30 criaturas y sus características antes de empezar. Al inicio creas 1 criatura; tras 3 días desbloqueas +2 y luego +2 cada estación.';
       renderMenuCatalog();
     }
-
-    function openRosterPage() {
-      if (!world.hasStarted && localStorage.getItem(SAVE_KEY)) {
-        loadGameState();
-      }
-      renderRosterGrid();
-      document.getElementById('mainMenuOverlay').classList.remove('active');
-      document.getElementById('creatureRosterPage').classList.add('active');
-      sfx.pop();
-    }
-
-    function closeRosterPage(backToMenu = false) {
-      document.getElementById('creatureRosterPage').classList.remove('active');
-      if (backToMenu) {
-        refreshMenuButtons();
-        document.getElementById('mainMenuOverlay').classList.add('active');
-      } else if (!world.hasStarted) {
-        refreshMenuButtons();
-        document.getElementById('mainMenuOverlay').classList.add('active');
-      }
-      sfx.pop();
-    }
-
-    function renderRosterGrid() {
-      const grid = document.getElementById('rosterGrid');
-      if (world.creatures.length === 0) {
-        grid.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align:center; padding:40px 16px; color:#94a3b8;">
-            <div style="font-size:2.4rem; margin-bottom:8px;">🐾</div>
-            <p style="font-weight:700;">Aún no has creado ninguna criatura en el santuario.</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = world.creatures.map(c => {
-        const isDead = c.activity === 'dead';
-        const loc = isDead ? '💀 Fallecido' : (c.inCabin ? '🏡 En Cabaña' : '🌿 En Campo');
-        return `
-          <div class="roster-card" onclick="focusCreatureOnMap('${c.id}')">
-            <div class="roster-card-top">
-              <div class="roster-card-name">
-                <span style="font-size:1.5rem;">${c.species.emoji}</span>
-                <span>${c.name}</span>
-              </div>
-              <span class="roster-badge">${loc}</span>
-            </div>
-            <div style="font-size:0.75rem; color:#cbd5e1;">
-              <strong>${c.species.code}</strong> • Edad: ${formatCreatureAge(c.ageSeconds || 0)}
-            </div>
-            <div style="font-size:0.75rem; color:#a5b4fc; font-weight:700;">
-              ${c.thoughtEmoji} ${c.thoughtText}
-            </div>
-            <div class="roster-mini-bars">
-              <div>⚡ Energía: <strong>${Math.round(c.energy)}%</strong></div>
-              <div>🍖 Hambre: <strong>${Math.round(c.hunger)}%</strong></div>
-              <div>💧 Sed: <strong>${Math.round(c.thirst)}%</strong></div>
-              <div>💖 Ánimo: <strong>${Math.round(c.happiness)}%</strong></div>
-            </div>
-            <div style="font-size:0.72rem; color:#34d399; font-weight:800; text-align:right; margin-top:2px;">
-              📍 Clic para ir a su ubicación →
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function focusCreatureOnMap(creatureId) {
-      const c = world.creatures.find(x => x.id === creatureId);
-      if (!c) return;
-
-      document.getElementById('creatureRosterPage').classList.remove('active');
-      document.getElementById('mainMenuOverlay').classList.remove('active');
-      document.getElementById('cemeteryPage').classList.remove('active');
-
-      if (!world.cabinPlaced) {
-        finalizeCabinPlacement();
-      }
-
-      world.camX = c.x - world.viewW * 0.5;
-      world.camY = c.y - world.viewH * 0.5;
-      clampCamera();
-
-      world.selectedId = c.id;
-      sfx.pop();
-      notify(`📍 Localizaste a ${c.name} (${c.inCabin ? 'Cabaña' : 'Campo'}).`, '#4f46e5');
-      updateHUD();
-    }
-
-    document.getElementById('openRosterFromMenuBtn').addEventListener('click', openRosterPage);
 
     function setSeasonChoice(idx) {
       world.selectedSeasonChoice = idx;
@@ -2101,7 +1982,6 @@
       sfx.pop();
     });
 
-    // 1) Lobos de mitad de estación: 10 de vida (10 clics), sueltan 3 monedas al morir
     function triggerMidSeasonPredatorWave() {
       const remainingYearSlots = Math.max(0, ANNUAL_PREDATOR_LIMIT - world.predatorsSpawnedThisYear);
       const count = Math.min(SEASON_PREDATOR_WAVE, remainingYearSlots);
@@ -2116,7 +1996,7 @@
         return false;
       }
       const px = Math.random() < 0.5 ? 120 : MAP_W - 120;
-      const py = 380 + Math.random() * (MAP_H - 680);
+      const py = 384 + Math.random() * (MAP_H - 672);
       const wolf = {
         id: 'pred_mid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         kind: 'mid_season_wolf',
@@ -2128,6 +2008,7 @@
         speed: 82,
         attackCooldown: 0,
         eatTimer: 0,
+        boredTimer: 12,
         animPhase: 0,
         x: px,
         y: py
@@ -2139,7 +2020,6 @@
       return true;
     }
 
-    // 2) Lobos sin monedas: salen de 3 en 3 cada 5 minutos, 3 clics de vida, no cruzan cerca de madera
     function spawnThreeCoinlessWolves() {
       for (let i = 0; i < 3; i++) {
         const px = Math.random() < 0.5 ? 110 + i * 26 : MAP_W - 110 - i * 26;
@@ -2155,6 +2035,7 @@
           speed: 78,
           attackCooldown: 0,
           eatTimer: 0,
+          boredTimer: 12,
           animPhase: i * 1.1,
           x: px,
           y: py
@@ -2162,10 +2043,9 @@
         enforceCabinBoundaryForPredator(wolf);
         world.predators.push(wolf);
       }
-      notify('🐺 ¡Llegaron 3 lobos sin monedas (3 clics c/u)! No pueden cruzar cercas de madera.', '#ef4444');
+      notify('🐺 ¡Llegaron 3 lobos sin monedas (3 clics c/u)! No cruzan cercas de madera.', '#ef4444');
     }
 
-    // 3) Depredador comedor de comida: come 1 comida cada 5 segundos, se corre dando 3 clics
     function spawnFoodRaiderPredator() {
       const px = Math.random() < 0.5 ? 130 : MAP_W - 130;
       const py = 390 + Math.random() * (MAP_H - 680);
@@ -2180,20 +2060,22 @@
         speed: 74,
         attackCooldown: 0,
         eatTimer: 5.0,
+        boredTimer: 12,
         animPhase: 0,
         x: px,
         y: py
       };
       enforceCabinBoundaryForPredator(raider);
       world.predators.push(raider);
-      notify('🦡 ¡Apareció un depredador que se come la comida (1 cada 5s)! Dale 3 clics para correrlo.', '#f59e0b');
+      notify('🦡 ¡Apareció un depredador merodeador! Si no hay comida, agua ni presas, se irá tras un rato.', '#f59e0b');
     }
 
     document.getElementById('startOrContinueBtn').addEventListener('click', () => {
       const hadSave = loadGameState();
       if (!hadSave) {
         world.hasStarted = true;
-        world.coins = 25;
+        world.gameOverPending = false;
+        world.coins = 200;
         world.totalGameMinutesElapsed = 0;
         world.seasonsCompletedCount = 0;
         world.creaturesCreatedEverCount = 0;
@@ -2204,7 +2086,12 @@
         world.predatorsSpawnedThisYear = 0;
         world.pendingSeasonWave = 0;
         world.fiveMinWolfTimer = FIVE_MIN_WOLF_INTERVAL_SEC;
-        world.foodRaiderSpawnTimer = 35;
+        world.foodRaiderSpawnTimer = 10;
+        world.predatorReturnTimer = 0;
+        world.predatorStoredReturnCount = 0;
+
+        syncContainerZoneDimensions();
+        rebuildCabinBeds();
 
         const s = getCurrentSeason();
         world.temperature = 22 + s.tempOffset;
@@ -2216,7 +2103,7 @@
         clampCamera();
         document.getElementById('cabinPlacementBanner').classList.add('active');
         canvas.classList.add('placing-cabin');
-        notify('🏡 Toca el mapa para fijar la cabaña. Los 4 lobos de mitad de estación tienen 10 de vida.', '#4f46e5');
+        notify('🏡 Toca el mapa para fijar la cabaña alineada a la cuadrícula.', '#4f46e5');
       }
 
       document.getElementById('mainMenuOverlay').classList.remove('active');
@@ -2239,6 +2126,8 @@
     });
 
     function finalizeCabinPlacement() {
+      zones.cabin.x = clamp(snapCoord(zones.cabin.x), GRID_SIZE, MAP_W - zones.cabin.w - GRID_SIZE);
+      zones.cabin.y = clamp(snapCoord(zones.cabin.y), GRID_SIZE * 2, MAP_H - zones.cabin.h - GRID_SIZE * 2);
       world.cabinPlaced = true;
       world.placingCabinMode = false;
       canvas.classList.remove('placing-cabin');
@@ -2251,7 +2140,7 @@
         }
       }
       sfx.heal();
-      notify(`🏡 ¡Cabaña fijada con puerta al ${doorSideLabel(world.cabinDoorSide)}!`, '#10b981');
+      notify(`🏡 ¡Cabaña alineada a la cuadrícula con puerta al ${doorSideLabel(world.cabinDoorSide)}!`, '#10b981');
       saveGameState();
       updateHUD();
     }
@@ -2528,11 +2417,11 @@
       document.getElementById('resetModalBackdrop').classList.remove('active');
     }
 
-    function confirmResetAll() {
-      closeResetModal();
+    function performFullReset() {
       localStorage.removeItem(SAVE_KEY);
 
       world.hasStarted = false;
+      world.gameOverPending = false;
       world.retiredCreatureIds = [];
       world.creatures = [];
       world.predators = [];
@@ -2540,7 +2429,7 @@
       world.coinsOnMap = [];
       world.dirts = [];
       world.graves = [];
-      world.coins = 25;
+      world.coins = 200;
       world.totalGameMinutesElapsed = 0;
       world.seasonsCompletedCount = 0;
       world.creaturesCreatedEverCount = 0;
@@ -2548,11 +2437,6 @@
       world.waterContainers = 1;
       world.foodUnits = 0;
       world.waterUnits = 0;
-      world.ball.x = 980;
-      world.ball.y = 650;
-      world.ball.vx = 0;
-      world.ball.vy = 0;
-      world.ball.holderId = null;
       world.cursorWater = 0;
       world.cursorFruits = 0;
       world.cabinDoorOpen = true;
@@ -2571,6 +2455,8 @@
       world.seasonWaveSpawnTimer = 0;
       world.fiveMinWolfTimer = FIVE_MIN_WOLF_INTERVAL_SEC;
       world.foodRaiderSpawnTimer = 35;
+      world.predatorReturnTimer = 0;
+      world.predatorStoredReturnCount = 0;
       world.weather = 'clear';
       world.temperature = 22;
       world.gameMinutes = 8 * 60;
@@ -2579,10 +2465,11 @@
       world.camX = 0;
       world.camY = 0;
 
-      zones.food = { x: 140, y: 150, w: 220, h: 105, label: '🌾 Comida' };
-      zones.water = { x: 390, y: 150, w: 220, h: 105, label: '🚰 Agua' };
-      zones.bathroom = { x: 740, y: MAP_H - 225, w: 250, h: 110, label: '🚽 Zona Baño' };
-      zones.cabin = { x: MAP_W - 520, y: 140, w: 400, h: 205, label: '🏡 Cabaña', beds: [], lounge: null };
+      zones.food = { x: 144, y: 144, w: CONTAINER_PX, h: CONTAINER_PX, label: '🌾 Comida' };
+      zones.water = { x: 288, y: 144, w: CONTAINER_PX, h: CONTAINER_PX, label: '🚰 Agua' };
+      zones.bathroom = { x: 768, y: MAP_H - 240, w: 240, h: 96, label: '🚽 Zona Baño' };
+      zones.cabin = { x: MAP_W - 528, y: 144, w: 384, h: 192, label: '🏡 Cabaña', beds: [], lounge: null };
+      syncContainerZoneDimensions();
 
       document.querySelectorAll('.door-side-btn').forEach(b => {
         b.classList.toggle('selected', b.dataset.side === 'north');
@@ -2591,7 +2478,7 @@
 
       document.getElementById('cabinPlacementBanner').classList.remove('active');
       document.getElementById('cemeteryPage').classList.remove('active');
-      document.getElementById('creatureRosterPage').classList.remove('active');
+      document.getElementById('gameOverModalBackdrop').classList.remove('active');
       canvas.classList.remove('placing-cabin', 'placing-fence');
       rebuildCabinBeds();
       generateScenery();
@@ -2600,6 +2487,15 @@
       document.getElementById('mainMenuOverlay').classList.add('active');
       sfx.refill();
       updateHUD();
+    }
+
+    function confirmResetAll() {
+      closeResetModal();
+      performFullReset();
+    }
+
+    function acknowledgeGameOverReset() {
+      performFullReset();
     }
 
     // ==========================================================
@@ -2630,7 +2526,6 @@
       c.teamMode = null;
       c.targetX = null;
       c.targetY = null;
-      if (world.ball.holderId === c.id) world.ball.holderId = null;
       if (toBed || world.isNight) {
         c.activity = world.isNight ? 'sleep' : 'in_cabin';
         placeCreatureOnOwnBed(c);
@@ -2642,7 +2537,9 @@
 
     function canCreatureExitCabinNaturally(c) {
       if (isCreatureSleeping(c)) return false;
-      if (hasAnyPredatorAlive()) {
+      const door = getCabinDoorPoint();
+      const yardSafe = isPointInsideSafeFencedYard(door.x, door.y);
+      if (hasAnyPredatorAlive() && !yardSafe) {
         c.thoughtEmoji = '🐺';
         c.thoughtText = '¡Depredador activo! No sale de cabaña';
         return false;
@@ -2684,7 +2581,8 @@
           notify(`${c.name} está dormido: no se puede sacar de la cabaña mientras duerme.`, '#f59e0b');
           return;
         }
-        if (hasAnyPredatorAlive()) {
+        const door = getCabinDoorPoint();
+        if (hasAnyPredatorAlive() && !isPointInsideSafeFencedYard(door.x, door.y)) {
           notify(`🐺 Hay un depredador activo en el mapa: ${c.name} no saldrá hasta eliminarlo.`, '#ef4444');
           return;
         }
@@ -2771,7 +2669,6 @@
         cause: c.deathCause || 'Causa desconocida'
       });
       world.creatures = world.creatures.filter(item => item.id !== c.id);
-      if (world.ball.holderId === c.id) world.ball.holderId = null;
       rebuildCabinBeds();
       if (world.selectedId === c.id) closeInspector();
       sfx.pop();
@@ -2807,64 +2704,14 @@
     }
 
     // ==========================================================
-    // 10. SIMULACIÓN (PELOTA EN SOLITARIO O EN GRUPO DE 2 A 6, Y DEPREDADORES)
+    // 10. SIMULACIÓN (ENTORNO, DEPREDADORES CON RETIRADA Y CRIATURAS)
     // ==========================================================
     function getCurrentSeason() {
       return SEASONS[world.seasonIndex % SEASONS.length];
     }
 
-    function updateBallPhysics(dt) {
-      if (!world.hasStarted || !world.cabinPlaced) return;
-      const b = world.ball;
-      if (b.passCooldown > 0) b.passCooldown = Math.max(0, b.passCooldown - dt);
-
-      if (world.draggingBall) {
-        b.vx = 0;
-        b.vy = 0;
-        pushOutOfRect(b, zones.cabin, b.radius + 8);
-        pushOutOfFences(b, b.radius + 4);
-        b.x = clamp(b.x, 70, MAP_W - 70);
-        b.y = clamp(b.y, 350, MAP_H - 120);
-        return;
-      }
-
-      if (b.holderId) {
-        const holder = world.creatures.find(c => c.id === b.holderId && c.activity !== 'dead' && !c.inCabin && !isCreatureSleeping(c));
-        if (!holder) {
-          b.holderId = null;
-        } else {
-          const angle = Math.sin(holder.animPhase) * 0.6;
-          b.x = holder.x + Math.cos(angle) * 20;
-          b.y = holder.y + Math.sin(angle) * 20 + 6;
-          b.spin += dt * 6;
-          pushOutOfRect(b, zones.cabin, b.radius + 6);
-          pushOutOfFences(b, b.radius + 3);
-          return;
-        }
-      }
-
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.spin += Math.hypot(b.vx, b.vy) * dt * 0.04;
-      const friction = Math.pow(0.18, dt);
-      b.vx *= friction;
-      b.vy *= friction;
-      if (Math.hypot(b.vx, b.vy) < 4) {
-        b.vx = 0;
-        b.vy = 0;
-      }
-
-      if (b.x < 70) { b.x = 70; b.vx = Math.abs(b.vx) * 0.6; }
-      if (b.x > MAP_W - 70) { b.x = MAP_W - 70; b.vx = -Math.abs(b.vx) * 0.6; }
-      if (b.y < 340) { b.y = 340; b.vy = Math.abs(b.vy) * 0.6; }
-      if (b.y > MAP_H - 110) { b.y = MAP_H - 110; b.vy = -Math.abs(b.vy) * 0.6; }
-
-      pushOutOfRect(b, zones.cabin, b.radius + 6);
-      pushOutOfFences(b, b.radius + 3);
-    }
-
     function updateEnvironment(dt) {
-      if (!world.hasStarted || !world.cabinPlaced) return;
+      if (!world.hasStarted || !world.cabinPlaced || world.gameOverPending) return;
 
       const deltaGameMinutes = dt * 2.5;
       world.totalGameMinutesElapsed += deltaGameMinutes;
@@ -2900,12 +2747,46 @@
         }
       }
 
+      // Regreso de depredadores que se habían marchado por falta de comida/agua/criaturas
+      if (world.predatorReturnTimer > 0) {
+        world.predatorReturnTimer -= dt;
+        if (world.predatorReturnTimer <= 0 && world.predatorStoredReturnCount > 0) {
+          const count = world.predatorStoredReturnCount;
+          world.predatorStoredReturnCount = 0;
+          for (let i = 0; i < count; i++) {
+            const px = Math.random() < 0.5 ? 120 + i * 24 : MAP_W - 120 - i * 24;
+            const py = 400 + i * 70;
+            const returning = {
+              id: 'pred_ret_' + Date.now() + '_' + i,
+              kind: 'pack_wolf_no_coin',
+              emoji: '🐺',
+              hp: 3,
+              maxHp: 3,
+              dropsCoins: false,
+              coinReward: 0,
+              speed: 78,
+              attackCooldown: 0,
+              eatTimer: 0,
+              boredTimer: 12,
+              animPhase: i,
+              x: px,
+              y: py
+            };
+            enforceCabinBoundaryForPredator(returning);
+            world.predators.push(returning);
+          }
+          notify(`🐺 ¡Regresaron ${count} depredador${count > 1 ? 'es' : ''} al santuario!`, '#ef4444');
+        }
+      }
+
+      // Lobos sin monedas cada 5 minutos
       world.fiveMinWolfTimer -= dt;
       if (world.fiveMinWolfTimer <= 0) {
         world.fiveMinWolfTimer = FIVE_MIN_WOLF_INTERVAL_SEC;
         spawnThreeCoinlessWolves();
       }
 
+      // Depredador comedor de comida periódicamente
       world.foodRaiderSpawnTimer -= dt;
       if (world.foodRaiderSpawnTimer <= 0) {
         world.foodRaiderSpawnTimer = 42 + Math.random() * 24;
@@ -2921,7 +2802,6 @@
       world.isNight = world.nightFactor >= 0.55;
 
       if (!wasNight && world.isNight) {
-        world.ball.holderId = null;
         for (const c of world.creatures) {
           if (c.activity === 'dead') continue;
           c.nightCoinClaimed = false;
@@ -3042,43 +2922,25 @@
       }
     }
 
+    // Punto 3: cuando los depredadores ya no tienen ni comida, ni agua, ni criaturas alcanzables,
+    // se quedan un rato y luego se van para regresar después de un rato.
     function updatePredators(dt) {
-      if (!world.hasStarted || !world.cabinPlaced) return;
+      if (!world.hasStarted || !world.cabinPlaced || world.gameOverPending) return;
+
+      let departingCount = 0;
 
       for (let i = world.predators.length - 1; i >= 0; i--) {
         const p = world.predators[i];
         p.animPhase += dt * 7;
         if (p.attackCooldown > 0) p.attackCooldown -= dt;
+        if (p.boredTimer === undefined) p.boredTimer = 12;
 
-        if (p.kind === 'food_raider') {
-          p.emoji = '🦡';
-          const foodCenterX = zones.food.x + zones.food.w * 0.5;
-          const foodCenterY = zones.food.y + zones.food.h * 0.7;
-          const distToFood = Math.hypot(foodCenterX - p.x, foodCenterY - p.y);
-
-          if (distToFood > 24 && world.foodUnits > 0) {
-            moveEntityAvoidingFence(p, foodCenterX, foodCenterY, p.speed, dt);
-          } else if (world.foodUnits > 0) {
-            p.eatTimer -= dt;
-            if (p.eatTimer <= 0) {
-              p.eatTimer = 5.0;
-              world.foodUnits = Math.max(0, world.foodUnits - 1);
-              sfx.pop();
-            }
-          } else {
-            wanderEntity(p, dt, 0.55);
-          }
-          p.x = clamp(p.x, 70, MAP_W - 70);
-          p.y = clamp(p.y, 120, MAP_H - 90);
-          enforceCabinBoundaryForPredator(p);
-          continue;
-        }
-
-        p.emoji = '🐺';
+        // Buscar criatura atacable que NO esté dentro de la cabaña ni dentro de un corral cerrado
         let nearest = null;
         let bestDist = Infinity;
         for (const c of world.creatures) {
           if (c.activity === 'dead' || c.inCabin || isCreatureSleeping(c)) continue;
+          if (isPointInsideSafeFencedYard(c.x, c.y)) continue;
           const d = Math.hypot(c.x - p.x, c.y - p.y);
           if (d < bestDist) {
             bestDist = d;
@@ -3086,32 +2948,111 @@
           }
         }
 
-        let goalX = MAP_W * 0.5 + Math.cos(p.animPhase * 0.25) * 320;
-        let goalY = MAP_H * 0.55 + Math.sin(p.animPhase * 0.25) * 220;
-        let speedMult = 0.55;
+        const foodAvailable = world.foodUnits > 0 && !isPointInsideSafeFencedYard(zones.food.x + zones.food.w * 0.5, zones.food.y + zones.food.h * 0.5);
+        const waterAvailable = world.waterUnits > 0 && !isPointInsideSafeFencedYard(zones.water.x + zones.water.w * 0.5, zones.water.y + zones.water.h * 0.5);
+        const hasAnyObjective = Boolean(nearest) || foodAvailable || waterAvailable;
+
+        if (!hasAnyObjective) {
+          // Ya no hay ni comida, ni agua, ni criaturas alcanzables: merodean un rato y luego se marchan
+          wanderEntity(p, dt, 0.35);
+          p.boredTimer -= dt;
+          if (p.boredTimer <= 0) {
+            world.predators.splice(i, 1);
+            departingCount += 1;
+          }
+          continue;
+        } else {
+          p.boredTimer = 12;
+        }
+
+        if (p.kind === 'food_raider') {
+          p.emoji = '🦡';
+          if (foodAvailable) {
+            const foodCenterX = zones.food.x + zones.food.w * 0.5;
+            const foodCenterY = zones.food.y + zones.food.h + 14;
+            const distToFood = Math.hypot(foodCenterX - p.x, foodCenterY - p.y);
+            if (distToFood > 24) {
+              moveEntityAvoidingFence(p, foodCenterX, foodCenterY, p.speed, dt);
+            } else {
+              p.eatTimer -= dt;
+              if (p.eatTimer <= 0) {
+                p.eatTimer = 5.0;
+                world.foodUnits = Math.max(0, world.foodUnits - 1);
+                sfx.pop();
+              }
+            }
+          } else if (waterAvailable) {
+            const waterCenterX = zones.water.x + zones.water.w * 0.5;
+            const waterCenterY = zones.water.y + zones.water.h + 14;
+            const distToWater = Math.hypot(waterCenterX - p.x, waterCenterY - p.y);
+            if (distToWater > 24) {
+              moveEntityAvoidingFence(p, waterCenterX, waterCenterY, p.speed, dt);
+            } else {
+              p.eatTimer -= dt;
+              if (p.eatTimer <= 0) {
+                p.eatTimer = 5.0;
+                world.waterUnits = Math.max(0, world.waterUnits - 1);
+                sfx.pop();
+              }
+            }
+          } else if (nearest) {
+            moveEntityAvoidingFence(p, nearest.x, nearest.y, p.speed * 0.85, dt);
+          }
+
+          p.x = clamp(p.x, 70, MAP_W - 70);
+          p.y = clamp(p.y, 120, MAP_H - 90);
+          enforceCabinBoundaryForPredator(p);
+          continue;
+        }
+
+        // Lobos
+        p.emoji = '🐺';
+        let goalX = null;
+        let goalY = null;
+        let speedMult = 1.0;
 
         if (nearest) {
           goalX = nearest.x;
           goalY = nearest.y;
           speedMult = 1.0;
+        } else if (foodAvailable) {
+          goalX = zones.food.x + zones.food.w * 0.5;
+          goalY = zones.food.y + zones.food.h + 14;
+          speedMult = 0.7;
+        } else if (waterAvailable) {
+          goalX = zones.water.x + zones.water.w * 0.5;
+          goalY = zones.water.y + zones.water.h + 14;
+          speedMult = 0.7;
         }
 
-        const dx = goalX - p.x;
-        const dy = goalY - p.y;
-        const dist = Math.hypot(dx, dy);
-
-        if (nearest && dist <= 26 && p.attackCooldown <= 0) {
-          p.attackCooldown = 2.2;
-          nearest.health = clamp(nearest.health - 6);
-          nearest.happiness = clamp(nearest.happiness - 10);
-          sfx.hit();
-        } else if (dist > 1) {
-          moveEntityAvoidingFence(p, goalX, goalY, p.speed * speedMult, dt);
+        if (goalX !== null && goalY !== null) {
+          const dist = Math.hypot(goalX - p.x, goalY - p.y);
+          if (nearest && dist <= 26 && p.attackCooldown <= 0) {
+            p.attackCooldown = 2.2;
+            nearest.health = clamp(nearest.health - 6);
+            nearest.happiness = clamp(nearest.happiness - 10);
+            sfx.hit();
+          } else if (!nearest && dist <= 24) {
+            p.eatTimer = (p.eatTimer || 5) - dt;
+            if (p.eatTimer <= 0) {
+              p.eatTimer = 5.0;
+              if (foodAvailable) world.foodUnits = Math.max(0, world.foodUnits - 1);
+              else if (waterAvailable) world.waterUnits = Math.max(0, world.waterUnits - 1);
+            }
+          } else if (dist > 1) {
+            moveEntityAvoidingFence(p, goalX, goalY, p.speed * speedMult, dt);
+          }
         }
 
         p.x = clamp(p.x, 70, MAP_W - 70);
         p.y = clamp(p.y, 120, MAP_H - 90);
         enforceCabinBoundaryForPredator(p);
+      }
+
+      if (departingCount > 0) {
+        world.predatorStoredReturnCount += departingCount;
+        world.predatorReturnTimer = 25;
+        notify('🐺 Al no haber comida, agua ni criaturas afuera, los depredadores se marcharon temporalmente (volverán en un rato).', '#64748b');
       }
     }
 
@@ -3161,7 +3102,7 @@
         if (c.inCabin) {
           const door = getCabinDoorPoint();
           px = clamp(door.x + (Math.random() - 0.5) * 90, 90, MAP_W - 90);
-          py = clamp(door.y + (Math.random() - 0.5) * 90, 360, MAP_H - 260);
+          py = clamp(door.y + (Math.random() - 0.5) * 90, 120, MAP_H - 260);
         } else {
           px = clamp(c.x + (Math.random() - 0.5) * 40, 80, MAP_W - 80);
           py = clamp(c.y + 12, 120, MAP_H - 80);
@@ -3190,57 +3131,37 @@
       }
     }
 
-    // Inicia juego de pelota: puede ser 1 sola criatura o un grupo de 2 a 6 criaturas
-    function startBallGame(initiator) {
+    function formTeamPlayGroup(initiator) {
       const eligible = world.creatures.filter(o =>
         o.id !== initiator.id &&
         o.activity !== 'dead' &&
         !o.inCabin &&
         !isCreatureSleeping(o) &&
-        !o.teamGroupId &&
-        !isLineBlockedByFence(o.x, o.y, world.ball.x, world.ball.y)
+        !o.teamGroupId
       );
+      if (eligible.length === 0) return false;
 
-      if (isLineBlockedByFence(initiator.x, initiator.y, world.ball.x, world.ball.y)) {
-        return false;
-      }
-
-      // 1 sola criatura o grupo de entre 2 y 6 criaturas
-      const soloRoll = eligible.length === 0 || Math.random() < 0.32;
-      const groupId = 'ball_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-      const dur = 5.5 + Math.random() * 2.5;
-
-      if (soloRoll) {
-        initiator.teamGroupId = groupId;
-        initiator.teamMode = 'ball_solo';
-        initiator.activity = 'ball_play';
-        initiator.activityTimer = dur;
-        initiator.targetX = null;
-        initiator.targetY = null;
-        return true;
-      }
-
-      const maxGroup = Math.min(6, eligible.length + 1);
-      const groupSize = Math.min(maxGroup, 2 + Math.floor(Math.random() * (maxGroup - 1)));
-      const members = [initiator, ...eligible.slice(0, groupSize - 1)];
+      const maxTeamSize = Math.min(6, eligible.length + 1);
+      const teamSize = Math.min(maxTeamSize, 2 + Math.floor(Math.random() * (maxTeamSize - 1)));
+      const members = [initiator, ...eligible.slice(0, teamSize - 1)];
+      const groupId = 'team_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      const mode = Math.random() < 0.5 ? 'chase' : 'shuttle';
+      const dur = 4.5 + Math.random() * 2.5;
 
       members.forEach((m, idx) => {
         m.teamGroupId = groupId;
-        m.teamMode = 'ball_pass';
-        m.teamLeg = idx;
-        m.activity = 'ball_play';
+        m.teamMode = mode;
+        m.teamLeg = idx % 2;
+        m.activity = mode === 'chase' ? 'team_chase' : 'team_shuttle';
         m.activityTimer = dur;
         m.targetX = null;
         m.targetY = null;
       });
-      if (!world.ball.holderId) {
-        world.ball.holderId = initiator.id;
-      }
       return true;
     }
 
     function updateCreatures(dt) {
-      if (!world.hasStarted || !world.cabinPlaced) return;
+      if (!world.hasStarted || !world.cabinPlaced || world.gameOverPending) return;
 
       const isExtremeCold = world.temperature <= 8;
       const isExtremeHeat = world.temperature >= 34;
@@ -3328,6 +3249,7 @@
 
         updateThought(c);
         checkDeath(c);
+        if (world.gameOverPending) return;
       }
 
       resolveCreatureOverlaps();
@@ -3380,11 +3302,10 @@
         if (seenPredator || c.activity === 'flee_cabin') {
           c.teamGroupId = null;
           c.teamMode = null;
-          if (world.ball.holderId === c.id) world.ball.holderId = null;
           c.activity = 'flee_cabin';
           const cabinTargetX = zones.cabin.x + zones.cabin.w * 0.5;
           const cabinTargetY = zones.cabin.y + zones.cabin.h * 0.6;
-          if (moveDirectlyTowards(c, cabinTargetX, cabinTargetY, dt, 2.0)) {
+          if (moveDirectlyTowards(c, cabinTargetX, cabinTargetY, dt, 2.0, true)) {
             putInCabin(c, false);
           }
           enforceCabinBoundaryForCreature(c);
@@ -3397,7 +3318,6 @@
       if (c.bathroomQueue > 0) {
         c.teamGroupId = null;
         c.teamMode = null;
-        if (world.ball.holderId === c.id) world.ball.holderId = null;
         if (!c.bathroomLearned) {
           dropPoopForCreature(c, true);
           c.bathroomQueue = Math.max(0, c.bathroomQueue - 1);
@@ -3484,7 +3404,7 @@
         }
         const cabinTargetX = zones.cabin.x + zones.cabin.w * 0.5;
         const cabinTargetY = zones.cabin.y + zones.cabin.h * 0.62;
-        if (moveDirectlyTowards(c, cabinTargetX, cabinTargetY, dt, 1.2)) {
+        if (moveDirectlyTowards(c, cabinTargetX, cabinTargetY, dt, 1.2, true)) {
           putInCabin(c, c.activity === 'going_cabin_sleep');
           if (c.activity === 'going_cabin_sleep') c.activity = 'sleep';
         }
@@ -3533,23 +3453,21 @@
       if (c.hunger < 55 && c.activity !== 'going_food' && c.activity !== 'going_water') {
         c.teamGroupId = null;
         c.teamMode = null;
-        if (world.ball.holderId === c.id) world.ball.holderId = null;
         c.activity = 'going_food';
-        c.targetX = zones.food.x + zones.food.w * 0.5 + (Math.random() - 0.5) * 40;
-        c.targetY = zones.food.y + zones.food.h * 0.72;
+        c.targetX = zones.food.x + zones.food.w * 0.5;
+        c.targetY = zones.food.y + zones.food.h * 0.5;
       } else if (c.thirst < 55 && c.activity !== 'going_water' && c.activity !== 'going_food') {
         c.teamGroupId = null;
         c.teamMode = null;
-        if (world.ball.holderId === c.id) world.ball.holderId = null;
         c.activity = 'going_water';
-        c.targetX = zones.water.x + zones.water.w * 0.5 + (Math.random() - 0.5) * 40;
-        c.targetY = zones.water.y + zones.water.h * 0.72;
+        c.targetX = zones.water.x + zones.water.w * 0.5;
+        c.targetY = zones.water.y + zones.water.h * 0.5;
       }
 
       if (c.activity === 'going_food') {
         if (!pointInRect(c.targetX, c.targetY, zones.food)) {
           c.targetX = zones.food.x + zones.food.w * 0.5;
-          c.targetY = zones.food.y + zones.food.h * 0.72;
+          c.targetY = zones.food.y + zones.food.h * 0.5;
         }
         if (moveDirectlyTowards(c, c.targetX, c.targetY, dt, 1.0)) {
           if (world.foodUnits > 0) {
@@ -3577,7 +3495,7 @@
       if (c.activity === 'going_water') {
         if (!pointInRect(c.targetX, c.targetY, zones.water)) {
           c.targetX = zones.water.x + zones.water.w * 0.5;
-          c.targetY = zones.water.y + zones.water.h * 0.72;
+          c.targetY = zones.water.y + zones.water.h * 0.5;
         }
         if (moveDirectlyTowards(c, c.targetX, c.targetY, dt, 1.0)) {
           if (world.waterUnits > 0) {
@@ -3600,64 +3518,27 @@
         return;
       }
 
-      // Juego con pelota: 1 sola criatura o grupo de 2 a 6 pasándose la pelota
-      if (c.teamGroupId && c.activity === 'ball_play') {
+      if (c.teamGroupId && (c.activity === 'team_chase' || c.activity === 'team_shuttle')) {
         c.activityTimer -= dt;
-        const mates = world.creatures.filter(m =>
-          m.teamGroupId === c.teamGroupId &&
-          m.activity !== 'dead' &&
-          !m.inCabin &&
-          !isCreatureSleeping(m)
-        );
-        if (c.activityTimer <= 0 || mates.length === 0 || isLineBlockedByFence(c.x, c.y, world.ball.x, world.ball.y)) {
+        const mates = world.creatures.filter(m => m.teamGroupId === c.teamGroupId && m.activity !== 'dead' && !m.inCabin && !isCreatureSleeping(m));
+        if (c.activityTimer <= 0 || mates.length < 2) {
           c.teamGroupId = null;
           c.teamMode = null;
           c.activity = 'walk';
           c.targetX = null;
           c.targetY = null;
-          if (world.ball.holderId === c.id) world.ball.holderId = null;
         } else {
-          c.happiness = clamp(c.happiness + dt * 1.6);
-          if (!world.draggingBall) {
-            if (c.teamMode === 'ball_solo' || mates.length === 1) {
-              if (world.ball.holderId === c.id) {
-                if (world.ball.passCooldown <= 0) {
-                  const ang = Math.random() * Math.PI * 2;
-                  world.ball.holderId = null;
-                  world.ball.vx = Math.cos(ang) * 190;
-                  world.ball.vy = Math.sin(ang) * 190;
-                  world.ball.passCooldown = 1.4;
-                }
-              } else {
-                moveDirectlyTowards(c, world.ball.x, world.ball.y, dt, 1.5);
-                if (Math.hypot(world.ball.x - c.x, world.ball.y - c.y) <= 26 && world.ball.passCooldown <= 0) {
-                  world.ball.holderId = c.id;
-                  world.ball.vx = 0;
-                  world.ball.vy = 0;
-                }
-              }
-            } else {
-              // Grupo de 2 a 6 pasándose la pelota
-              if (world.ball.holderId === c.id && world.ball.passCooldown <= 0) {
-                const idx = mates.findIndex(m => m.id === c.id);
-                const nextMate = mates[(idx + 1) % mates.length];
-                const dx = nextMate.x - world.ball.x;
-                const dy = nextMate.y - world.ball.y;
-                const d = Math.max(1, Math.hypot(dx, dy));
-                world.ball.holderId = null;
-                world.ball.vx = (dx / d) * 230;
-                world.ball.vy = (dy / d) * 230;
-                world.ball.passCooldown = 1.1;
-              } else {
-                const targetGoalX = world.ball.holderId ? (world.ball.x + (c.teamLeg - 1.5) * 32) : world.ball.x;
-                const targetGoalY = world.ball.holderId ? (world.ball.y + Math.sin(c.animPhase * 0.5) * 28) : world.ball.y;
-                moveDirectlyTowards(c, targetGoalX, targetGoalY, dt, 1.52);
-                if (!world.ball.holderId && Math.hypot(world.ball.x - c.x, world.ball.y - c.y) <= 26 && world.ball.passCooldown <= 0) {
-                  world.ball.holderId = c.id;
-                  world.ball.vx = 0;
-                  world.ball.vy = 0;
-                }
-              }
+          c.happiness = clamp(c.happiness + dt * 1.4);
+          if (c.activity === 'team_chase') {
+            const idx = mates.findIndex(m => m.id === c.id);
+            const targetMate = mates[(idx + 1) % mates.length];
+            moveDirectlyTowards(c, targetMate.x, targetMate.y, dt, 1.48);
+          } else {
+            const pA = { x: 420, y: 560 };
+            const pB = { x: MAP_W - 580, y: 690 };
+            const goal = c.teamLeg === 0 ? pB : pA;
+            if (moveDirectlyTowards(c, goal.x, goal.y, dt, 1.52)) {
+              c.teamLeg = c.teamLeg === 0 ? 1 : 0;
             }
           }
           enforceCabinBoundaryForCreature(c);
@@ -3676,14 +3557,16 @@
         if (!world.isNight && c.energy < 65 && roll < 0.14) {
           c.activity = 'nap';
           c.activityTimer = 5 + Math.random() * 4;
-        } else if (roll < 0.44 && startBallGame(c)) {
+        } else if (roll < 0.34 && formTeamPlayGroup(c)) {
           return;
-        } else if (roll < 0.62) {
+        } else if (roll < 0.52) {
           c.activity = 'idle';
-        } else if (roll < 0.82) {
+        } else if (roll < 0.72) {
           c.activity = 'walk';
-        } else {
+        } else if (roll < 0.88) {
           c.activity = 'run';
+        } else {
+          c.activity = 'walk';
         }
       }
 
@@ -3695,22 +3578,51 @@
       const speedMult = c.activity === 'run' ? 1.65 : (c.sickSeverity >= 100 ? 0.5 : 1.0);
       wanderInside(c, dt, {
         x: zones.field.x + 70,
-        y: zones.field.y + 280,
+        y: zones.field.y + 120,
         w: zones.field.w - 140,
-        h: zones.field.h - 510
+        h: zones.field.h - 320
       }, speedMult);
 
       enforceCabinBoundaryForCreature(c);
     }
 
-    function moveDirectlyTowards(c, tx, ty, dt, mult = 1) {
+    // Punto 2: movimiento paso a paso que jamás permite a las criaturas traspasar la cerca de madera
+    function moveDirectlyTowards(c, tx, ty, dt, mult = 1, allowCabinInterior = false) {
       const dx = tx - c.x;
       const dy = ty - c.y;
       const dist = Math.hypot(dx, dy);
       if (dist < 7) return true;
-      const step = c.species.speed * mult * dt;
-      c.x += (dx / dist) * Math.min(step, dist);
-      c.y += (dy / dist) * Math.min(step, dist);
+
+      const totalStep = Math.min(c.species.speed * mult * dt, dist);
+      const subSteps = Math.max(1, Math.ceil(totalStep / 8));
+      const subStepLen = totalStep / subSteps;
+
+      for (let s = 0; s < subSteps; s++) {
+        const prevX = c.x;
+        const prevY = c.y;
+        const remDx = tx - c.x;
+        const remDy = ty - c.y;
+        const remDist = Math.hypot(remDx, remDy);
+        if (remDist < 7) return true;
+
+        c.x += (remDx / remDist) * Math.min(subStepLen, remDist);
+        c.y += (remDy / remDist) * Math.min(subStepLen, remDist);
+
+        if (!allowCabinInterior && !c.inCabin) {
+          pushOutOfRect(c, zones.cabin, 19);
+        }
+        if (!c.inCabin) {
+          pushOutOfFences(c, 19);
+        }
+
+        // Si la cerca bloqueó el avance, cancela este destino para elegir otro camino sin atravesar
+        if (Math.hypot(c.x - prevX, c.y - prevY) < subStepLen * 0.25) {
+          c.targetX = null;
+          c.targetY = null;
+          return false;
+        }
+      }
+
       return Math.hypot(tx - c.x, ty - c.y) < 8;
     }
 
@@ -3750,9 +3662,12 @@
       } else if (c.activity === 'flee_cabin') {
         c.thoughtEmoji = '🏡';
         c.thoughtText = '¡Vio depredador cerca y huye!';
-      } else if (c.activity === 'ball_play') {
-        c.thoughtEmoji = '⚽';
-        c.thoughtText = c.teamMode === 'ball_solo' ? 'Jugando con la pelota' : 'Pasándose la pelota en grupo';
+      } else if (c.activity === 'team_chase') {
+        c.thoughtEmoji = '🏃';
+        c.thoughtText = 'Correteada en equipo';
+      } else if (c.activity === 'team_shuttle') {
+        c.thoughtEmoji = '💨';
+        c.thoughtText = 'Carrera de ida y vuelta en equipo';
       } else if (c.activity === 'sleep') {
         c.thoughtEmoji = '💤';
         c.thoughtText = 'Durmiendo en cabaña';
@@ -3798,19 +3713,23 @@
       }
     }
 
+    // Punto 4: cuando se muere la primera criatura o la última criatura viva, se acaba el juego y se reinicia todo
     function checkDeath(c) {
-      if (c.activity === 'dead') return;
+      if (c.activity === 'dead' || world.gameOverPending) return;
       const starved = (c.hunger <= 0 && c.energy <= 3);
       const dehydrated = (c.thirst <= 0 && c.energy <= 3);
       const fatalSickness = (c.health <= 0 || c.sickSeverity >= 100);
 
       if (starved || dehydrated || fatalSickness) {
+        const aliveBeforeThisDeath = world.creatures.filter(item => item.activity !== 'dead').length;
+        const isFirstCreatureEver = world.creaturesCreatedEverCount <= 1 && world.graves.length === 0;
+        const isLastAliveCreature = aliveBeforeThisDeath <= 1;
+
         c.activity = 'dead';
         c.teamGroupId = null;
         c.teamMode = null;
         c.inNightmare = false;
         c.callingForPets = false;
-        if (world.ball.holderId === c.id) world.ball.holderId = null;
 
         if (starved) c.deathCause = 'Hambre';
         else if (dehydrated) c.deathCause = 'Sed';
@@ -3818,11 +3737,23 @@
         else c.deathCause = 'Enfermedad por no comer bien y se infectó';
 
         rebuildCabinBeds();
+
+        if (isFirstCreatureEver || isLastAliveCreature) {
+          world.gameOverPending = true;
+          localStorage.removeItem(SAVE_KEY);
+          sfx.cry();
+          const reasonTitle = isFirstCreatureEver
+            ? `Falleció tu primera criatura (${c.name} • Causa: ${c.deathCause}).`
+            : `Falleció tu última criatura viva (${c.name} • Causa: ${c.deathCause}).`;
+          document.getElementById('gameOverReasonText').textContent =
+            `${reasonTitle} Al perder la primera o la última criatura, el juego ha terminado y se reiniciará todo.`;
+          document.getElementById('gameOverModalBackdrop').classList.add('active');
+        }
       }
     }
 
     // ==========================================================
-    // 11. INTERACCIÓN CON CANVAS (LONG-PRESS EN PELOTA + DEPREDADORES + CONTENEDORES)
+    // 11. INTERACCIÓN CON CANVAS
     // ==========================================================
     function getScreenPos(e) {
       const rect = canvas.getBoundingClientRect();
@@ -3830,13 +3761,6 @@
       const clientX = t ? t.clientX : e.clientX;
       const clientY = t ? t.clientY : e.clientY;
       return { sx: clientX - rect.left, sy: clientY - rect.top };
-    }
-
-    function clearBallLongPress() {
-      if (world.ballLongPressTimer) {
-        clearTimeout(world.ballLongPressTimer);
-        world.ballLongPressTimer = null;
-      }
     }
 
     function detectClickedCabinWall(wx, wy) {
@@ -3850,11 +3774,8 @@
     }
 
     function handleWorldDown(e) {
-      if (!world.hasStarted) return;
+      if (!world.hasStarted || world.gameOverPending) return;
       if (e.button !== undefined && e.button !== 0) return;
-
-      clearBallLongPress();
-      world.draggingBall = false;
 
       const { sx, sy } = getScreenPos(e);
       const wx = sx + world.camX;
@@ -3863,14 +3784,13 @@
       world.pointerWorldY = wy;
 
       if (world.placingCabinMode) {
-        zones.cabin.x = clamp(wx - zones.cabin.w * 0.5, 50, MAP_W - zones.cabin.w - 50);
-        zones.cabin.y = clamp(wy - zones.cabin.h * 0.5, 100, MAP_H - zones.cabin.h - 80);
+        zones.cabin.x = clamp(snapCoord(wx - zones.cabin.w * 0.5), GRID_SIZE, MAP_W - zones.cabin.w - GRID_SIZE);
+        zones.cabin.y = clamp(snapCoord(wy - zones.cabin.h * 0.5), GRID_SIZE * 2, MAP_H - zones.cabin.h - GRID_SIZE * 2);
         rebuildCabinBeds();
         sfx.pop();
         return;
       }
 
-      // Recoger monedas 🪙 con un clic
       for (let i = world.coinsOnMap.length - 1; i >= 0; i--) {
         const coin = world.coinsOnMap[i];
         const ownerPet = coin.ownerPetId ? world.creatures.find(x => x.id === coin.ownerPetId) : null;
@@ -3899,7 +3819,6 @@
       world.draggingZoneKey = null;
       world.isPanningMap = false;
 
-      // Clic en depredadores
       for (let i = world.predators.length - 1; i >= 0; i--) {
         const p = world.predators[i];
         if (Math.hypot(p.x - wx, p.y - wy) <= 32) {
@@ -3918,7 +3837,7 @@
               notify('🛡️ ¡Lobo de mitad de estación derrotado (10 clics)! Soltó 3 monedas (🪙).', '#10b981');
             } else if (isRaider) {
               sfx.defeatPred();
-              notify('🏃 ¡Corriste al depredador comedor de comida (3 clics)!', '#10b981');
+              notify('🏃 ¡Corriste al depredador merodeador (3 clics)!', '#10b981');
             } else {
               sfx.defeatPred();
               notify('🛡️ ¡Lobo eliminado (3 clics)! (Este lobo no suelta monedas).', '#10b981');
@@ -3932,25 +3851,6 @@
           updateHUD();
           return;
         }
-      }
-
-      // Long-press sobre la pelota ⚽ para moverla de lugar
-      if (Math.hypot(world.ball.x - wx, world.ball.y - wy) <= 28) {
-        world.ballPressStartWx = wx;
-        world.ballPressStartWy = wy;
-        world.dragBallOffsetX = world.ball.x - wx;
-        world.dragBallOffsetY = world.ball.y - wy;
-        world.ballLongPressTimer = setTimeout(() => {
-          world.ballLongPressTimer = null;
-          world.isPanningMap = false;
-          world.draggingBall = true;
-          world.ball.holderId = null;
-          world.ball.vx = 0;
-          world.ball.vy = 0;
-          sfx.pop();
-          notify('⚽ Pelota lista para mover: arrástrala a su nuevo lugar.', '#10b981');
-        }, LONG_PRESS_BALL_MS);
-        return;
       }
 
       for (let i = world.fruitsOnTrees.length - 1; i >= 0; i--) {
@@ -4087,25 +3987,15 @@
       world.pointerWorldX = sx + world.camX;
       world.pointerWorldY = sy + world.camY;
 
-      if (world.ballLongPressTimer && Math.hypot(world.pointerWorldX - world.ballPressStartWx, world.pointerWorldY - world.ballPressStartWy) > 12) {
-        clearBallLongPress();
-      }
-
-      if (world.draggingBall) {
-        e.preventDefault();
-        world.ball.x = clamp(world.pointerWorldX + world.dragBallOffsetX, 70, MAP_W - 70);
-        world.ball.y = clamp(world.pointerWorldY + world.dragBallOffsetY, 350, MAP_H - 120);
-        pushOutOfRect(world.ball, zones.cabin, world.ball.radius + 8);
-        pushOutOfFences(world.ball, world.ball.radius + 4);
-        return;
-      }
-
       if (world.draggingZoneKey) {
         e.preventDefault();
         const key = world.draggingZoneKey;
         const z = zones[key];
-        z.x = clamp(world.pointerWorldX + world.dragZoneOffsetX, 50, MAP_W - z.w - 50);
-        z.y = clamp(world.pointerWorldY + world.dragZoneOffsetY, 90, MAP_H - z.h - 70);
+        const rawX = clamp(world.pointerWorldX + world.dragZoneOffsetX, GRID_SIZE, MAP_W - z.w - GRID_SIZE);
+        const rawY = clamp(world.pointerWorldY + world.dragZoneOffsetY, GRID_SIZE * 2, MAP_H - z.h - GRID_SIZE * 2);
+        // Contenedores de comida y agua se alinean en forma de cuadrícula (2x2 cada uno)
+        z.x = snapCoord(rawX);
+        z.y = snapCoord(rawY);
         return;
       }
 
@@ -4139,16 +4029,11 @@
     }
 
     function handleWorldUp() {
-      clearBallLongPress();
-      if (world.draggingBall) {
-        world.draggingBall = false;
-        world.ball.vx = 0;
-        world.ball.vy = 0;
-        saveGameState();
-        return;
-      }
-
       if (world.draggingZoneKey) {
+        const key = world.draggingZoneKey;
+        const z = zones[key];
+        z.x = clamp(snapCoord(z.x), GRID_SIZE, MAP_W - z.w - GRID_SIZE);
+        z.y = clamp(snapCoord(z.y), GRID_SIZE * 2, MAP_H - z.h - GRID_SIZE * 2);
         world.draggingZoneKey = null;
         saveGameState();
         return;
@@ -4235,6 +4120,7 @@
         }
         c.inCabin = false;
         c.activity = 'walk';
+        enforceCabinBoundaryForCreature(c);
         updateInspector();
         return;
       }
@@ -4331,7 +4217,7 @@
     })();
 
     // ==========================================================
-    // 12. RENDERIZADO (PELOTA ⚽, 3 CUADRITOS, DEPREDADORES, CERCAS)
+    // 12. RENDERIZADO (CUADRÍCULA, CONTENEDORES 2x2, CERCAS Y ENTIDADES)
     // ==========================================================
     function renderWorld() {
       const vw = world.viewW;
@@ -4360,8 +4246,9 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, MAP_W, MAP_H);
 
-      if (world.placingFenceMode || world.placingCabinMode) {
-        ctx.strokeStyle = 'rgba(120, 53, 15, 0.22)';
+      // Cuadrícula visible al colocar cabaña, cercas o arrastrar contenedores
+      if (world.placingFenceMode || world.placingCabinMode || world.draggingZoneKey) {
+        ctx.strokeStyle = 'rgba(120, 53, 15, 0.24)';
         ctx.lineWidth = 1;
         const startX = Math.floor(world.camX / GRID_SIZE) * GRID_SIZE;
         const endX = Math.min(MAP_W, world.camX + vw + GRID_SIZE);
@@ -4390,7 +4277,7 @@
 
       ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
       ctx.lineWidth = 6;
-      ctx.strokeRect(20, 68, MAP_W - 40, MAP_H - 110);
+      ctx.strokeRect(GRID_SIZE * 0.5, GRID_SIZE * 1.5, MAP_W - GRID_SIZE, MAP_H - GRID_SIZE * 2.5);
 
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -4432,8 +4319,6 @@
         ctx.fillStyle = '#0f172a';
         ctx.fillText('💩', d.x + 11, d.y - 9);
       }
-
-      drawBall();
 
       for (const p of world.predators) {
         drawPredator(p);
@@ -4487,128 +4372,118 @@
       }
     }
 
-    function drawBall() {
-      const b = world.ball;
+    // Dibuja cada contenedor de exactamente 2x2 cuadros de cuadrícula (96x96 px)
+    function drawGrid2x2Container(boxX, boxY, unitsInThis, fillColor, strokeColor, icon, titleTag) {
+      const size = CONTAINER_PX; // 96x96 (2x2 celdas)
       ctx.save();
-      ctx.globalAlpha = 1;
-      ctx.translate(b.x, b.y);
-
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
-      ctx.beginPath();
-      ctx.ellipse(0, 12, 14, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (world.draggingBall) {
-        ctx.strokeStyle = '#10b981';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, 22, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      ctx.rotate(b.spin);
-      ctx.font = '26px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('⚽', 0, 0);
-      ctx.restore();
-    }
-
-    function drawThreeSlotContainer(boxX, boxY, boxW, boxH, unitsInThis, fillColor, strokeColor, icon) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+      ctx.roundRect(boxX + 2, boxY + 2, size - 4, size - 4, 10);
       ctx.fill();
       ctx.stroke();
 
-      const pad = 5;
-      const gap = 4;
-      const slotW = (boxW - pad * 2 - gap * 2) / 3;
-      const slotH = boxH - 18;
-      const slotY = boxY + 4;
+      // Cuadrícula interna de 2x2
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(boxX + GRID_SIZE, boxY + 4);
+      ctx.lineTo(boxX + GRID_SIZE, boxY + size - 4);
+      ctx.moveTo(boxX + 4, boxY + GRID_SIZE);
+      ctx.lineTo(boxX + size - 4, boxY + GRID_SIZE);
+      ctx.stroke();
 
-      for (let s = 0; s < 3; s++) {
-        const sx = boxX + pad + s * (slotW + gap);
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 1.2;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 10px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(titleTag, boxX + size * 0.5, boxY + 14);
+
+      // Barra de capacidad (5 unidades) dentro del contenedor 2x2
+      const barW = size - 20;
+      const barH = 14;
+      const barX = boxX + 10;
+      const barY = boxY + size * 0.5 - 6;
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, barH, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      const fillRatio = clamp(unitsInThis / CAPACITY_PER_CONTAINER, 0, 1);
+      if (fillRatio > 0) {
+        ctx.fillStyle = fillColor;
         ctx.beginPath();
-        ctx.roundRect(sx, slotY, slotW, slotH, 4);
+        ctx.roundRect(barX + 2, barY + 2, (barW - 4) * fillRatio, barH - 4, 4);
         ctx.fill();
-        ctx.stroke();
-
-        if (s < unitsInThis) {
-          ctx.fillStyle = fillColor;
-          ctx.beginPath();
-          ctx.roundRect(sx + 2, slotY + 2, slotW - 4, slotH - 4, 3);
-          ctx.fill();
-        }
       }
 
       ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 9px Segoe UI, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${icon} ${unitsInThis}/${CAPACITY_PER_CONTAINER}`, boxX + boxW * 0.5, boxY + boxH - 6);
+      ctx.font = 'bold 10px Segoe UI, sans-serif';
+      ctx.fillText(`${icon} ${unitsInThis}/${CAPACITY_PER_CONTAINER}`, boxX + size * 0.5, boxY + size - 14);
       ctx.restore();
     }
 
     function drawFoodContainersZone() {
+      syncContainerZoneDimensions();
       const z = zones.food;
-      drawZoneBox(z, 'rgba(254, 243, 199, 0.96)', '#d97706');
 
-      const count = world.foodContainers;
-      const unitBoxW = 64;
-      const gap = 6;
-      const totalW = count * unitBoxW + Math.max(0, count - 1) * gap;
-      z.w = Math.max(220, totalW + 24);
+      ctx.save();
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.45)';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(z.x, z.y, z.w, z.h, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
 
-      const startX = z.x + (z.w - totalW) * 0.5;
       let rem = world.foodUnits;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < world.foodContainers; i++) {
         const u = Math.min(CAPACITY_PER_CONTAINER, Math.max(0, rem));
         rem -= u;
-        drawThreeSlotContainer(startX + i * (unitBoxW + gap), z.y + 30, unitBoxW, 44, u, '#f59e0b', '#b45309', '🌾');
+        drawGrid2x2Container(
+          z.x + i * CONTAINER_PX,
+          z.y,
+          u,
+          '#f59e0b',
+          '#b45309',
+          '🌾',
+          `Comida #${i + 1}`
+        );
       }
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 11px Segoe UI, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(
-        `Total: ${world.foodUnits}/${getMaxFoodUnits()} • Toca para comer`,
-        z.x + z.w * 0.5,
-        z.y + 88
-      );
     }
 
     function drawWaterContainersZone() {
+      syncContainerZoneDimensions();
       const z = zones.water;
-      drawZoneBox(z, 'rgba(224, 242, 254, 0.96)', '#0284c7');
 
-      const count = world.waterContainers;
-      const unitBoxW = 64;
-      const gap = 6;
-      const totalW = count * unitBoxW + Math.max(0, count - 1) * gap;
-      z.w = Math.max(220, totalW + 24);
+      ctx.save();
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.45)';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(z.x, z.y, z.w, z.h, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
 
-      const startX = z.x + (z.w - totalW) * 0.5;
       let rem = world.waterUnits;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < world.waterContainers; i++) {
         const u = Math.min(CAPACITY_PER_CONTAINER, Math.max(0, rem));
         rem -= u;
-        drawThreeSlotContainer(startX + i * (unitBoxW + gap), z.y + 30, unitBoxW, 44, u, '#06b6d4', '#0369a1', '💧');
+        drawGrid2x2Container(
+          z.x + i * CONTAINER_PX,
+          z.y,
+          u,
+          '#06b6d4',
+          '#0369a1',
+          '💧',
+          `Agua #${i + 1}`
+        );
       }
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 11px Segoe UI, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(
-        `Total: ${world.waterUnits}/${getMaxWaterUnits()} • Toca para beber`,
-        z.x + z.w * 0.5,
-        z.y + 88
-      );
     }
 
     function drawWoodenFences() {
@@ -4708,7 +4583,7 @@
       ctx.strokeStyle = stroke;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(z.x, z.y, z.w, z.h, 14);
+      ctx.roundRect(z.x, z.y, z.w, z.h, 10);
       ctx.fill();
       ctx.stroke();
 
@@ -4731,8 +4606,20 @@
 
     function drawZoneCabin() {
       const z = zones.cabin;
-      const lockTag = world.cabinPlaced ? '📌 Fija' : '📍 Colocando';
+      const lockTag = world.cabinPlaced ? '📌 Cuadrícula' : '📍 Alineando';
       drawZoneBox(z, 'rgba(254, 226, 226, 0.96)', '#991b1b');
+
+      // Líneas guía de cuadrícula sutiles sobre la cabaña para verificar alineación
+      ctx.save();
+      ctx.strokeStyle = 'rgba(153, 27, 27, 0.14)';
+      ctx.lineWidth = 1;
+      for (let gx = z.x + GRID_SIZE; gx < z.x + z.w; gx += GRID_SIZE) {
+        ctx.beginPath();
+        ctx.moveTo(gx, z.y + 28);
+        ctx.lineTo(gx, z.y + z.h - 4);
+        ctx.stroke();
+      }
+      ctx.restore();
 
       ctx.fillStyle = world.cabinDoorOpen ? '#15803d' : '#b91c1c';
       ctx.font = 'bold 11px Segoe UI, sans-serif';
@@ -4794,7 +4681,7 @@
       ctx.fillText(
         `Sepultados: ${world.graves.length} • Clic para abrir`,
         z.x + z.w / 2,
-        z.y + 55
+        z.y + 52
       );
     }
 
@@ -4918,7 +4805,6 @@
     function updateHUD() {
       const slots = getRemainingCreationSlots();
       document.getElementById('petCount').textContent = world.creatures.length;
-      document.getElementById('menuRosterCount').textContent = world.creatures.length;
       document.getElementById('unlockAllowanceText').textContent = `${slots} disp. (${world.creaturesCreatedEverCount}/${getMaxCreaturesAllowed()})`;
       document.getElementById('coinsText').textContent = world.coins;
       document.getElementById('fenceCountText').textContent = world.fences.length;
@@ -4971,10 +4857,6 @@
       const tf = document.getElementById('thermoFill');
       tf.style.width = `${thermoPct}%`;
       tf.style.background = temp >= 34 ? '#ef4444' : (temp <= 8 ? '#3b82f6' : '#10b981');
-
-      if (document.getElementById('creatureRosterPage').classList.contains('active')) {
-        renderRosterGrid();
-      }
 
       updateInspector();
     }
@@ -5072,7 +4954,6 @@
       lastTime = now;
 
       updateEnvironment(dt);
-      updateBallPhysics(dt);
       updatePredators(dt);
       updateCreatures(dt);
       renderWorld();
