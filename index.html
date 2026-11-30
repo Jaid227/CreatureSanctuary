@@ -921,24 +921,25 @@
   // Si falta alguno, el juego usa un sonido sintético de respaldo (o silencio en los ambientes).
   const SONIDOS_JUEGO = {
     musica_fondo:   { archivo: 'sonidos/musica_fondo.mp3',   bucle: true,  volumen: 0.28 },
-    ambiente_dia:   { archivo: 'sonidos/ambiente_dia.mp3',   bucle: true,  volumen: 0.45 },
-    ambiente_noche: { archivo: 'sonidos/ambiente_noche.mp3', bucle: true,  volumen: 0.45 },
-    amanecer:       { archivo: 'sonidos/amanecer.mp3',       bucle: false, volumen: 0.80 },
-    anochecer:      { archivo: 'sonidos/anochecer.mp3',      bucle: false, volumen: 0.80 },
-    lluvia:         { archivo: 'sonidos/lluvia.mp3',         bucle: true,  volumen: 0.50 },
-    trueno:         { archivo: 'sonidos/trueno.mp3',         bucle: false, volumen: 0.85 },
-    relampago:      { archivo: 'sonidos/relampago.mp3',      bucle: false, volumen: 0.80 },
+    ambiente_dia:   { archivo: 'sonidos/dia1.MP3',   bucle: false,  volumen: 0.45 },
+    ambiente_noche: { archivo: 'sonidos/noche.MP3', bucle: true,  volumen: 0.45 },
+    amanecer:       { archivo: 'sonidos/gallo.MP3',       bucle: false, volumen: 0.80 },
+    anochecer:      { archivo: 'sonidos/anochecer.MP3',      bucle: false, volumen: 0.80 },
+    lluvia:         { archivo: 'sonidos/lluvia1.MP3',         bucle: true,  volumen: 0.50 },
+    trueno:         { archivo: 'sonidos/truenofinal.MP3',         bucle: false, volumen: 0.85 },
+    relampago:      { archivo: 'sonidos/relampfinal.MP3',      bucle: false, volumen: 0.80 },
     lobo_aparece:   { archivo: 'sonidos/lobo_aparece.mp3',   bucle: false, volumen: 0.90 },
-    lobo_mordida:   { archivo: 'sonidos/lobo_mordida.mp3',   bucle: false, volumen: 0.80 },
+    lobo_mordida:   { archivo: 'sonidos/mordida.MP3',   bucle: false, volumen: 0.80 },
     toque:          { archivo: 'sonidos/toque.mp3',          bucle: false, volumen: 0.65 },
     pelota:         { archivo: 'sonidos/pelota.mp3',         bucle: false, volumen: 0.65 },
     moneda:         { archivo: 'sonidos/moneda.mp3',         bucle: false, volumen: 0.70 },
     construir:      { archivo: 'sonidos/construir.mp3',      bucle: false, volumen: 0.70 },
-    comer:          { archivo: 'sonidos/comer.mp3',          bucle: false, volumen: 0.65 },
-    beber:          { archivo: 'sonidos/beber.mp3',          bucle: false, volumen: 0.65 },
+    comer:          { archivo: 'sonidos/comer1.MP3',          bucle: false, volumen: 0.65 },
+    beber:          { archivo: 'sonidos/beber1.MP3',          bucle: false, volumen: 0.65 },
+    pozo:           { archivo: 'sonidos/beber1.MP3',          bucle: false, volumen: 0.65 }, // mismo sonido que beber
     popo:           { archivo: 'sonidos/popo.mp3',           bucle: false, volumen: 0.65 },
-    enfermo:        { archivo: 'sonidos/enfermo.mp3',        bucle: false, volumen: 0.75 },
-    curar:          { archivo: 'sonidos/curar.mp3',          bucle: false, volumen: 0.75 }
+    enfermo:        { archivo: 'sonidos/enfer.MP3',        bucle: false, volumen: 0.75 },
+    curar:          { archivo: 'sonidos/sanar.MP3',          bucle: false, volumen: 0.75 }
   };
 
   // ==========================================
@@ -1131,7 +1132,7 @@
       osc.connect(gain);
       gain.connect(this.masterGain);
 
-      if (type === 'toque' || type === 'comer' || type === 'beber' || type === 'pelota') {
+      if (type === 'toque' || type === 'comer' || type === 'beber' || type === 'pozo' || type === 'pelota') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(520, now);
         osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
@@ -1834,7 +1835,7 @@
   function canJoinBallGame(o) {
     return o.sicknessLevel === 0 && o.energy > 30 && o.hunger > 30 && o.thirst > 30 &&
       o.state !== 'sleeping' && o.state !== 'eating' && o.state !== 'drinking' && o.state !== 'sick_bed' &&
-      !o.playMode && !isCreatureInsideCabin(o);
+      !o.injured && !o.playMode && !isCreatureInsideCabin(o);
   }
 
   function getBallGameMembers() {
@@ -1922,6 +1923,7 @@
       other.state !== 'sleeping' &&
       other.state !== 'eating' &&
       other.state !== 'drinking' &&
+      !other.injured &&
       !other.playMode &&
       other.id !== initiator.id &&
       !isCreatureInsideCabin(other) &&
@@ -2062,8 +2064,40 @@
       c.potty = Math.min(100, c.potty + dt * (isSleepingNow ? 0.18 : 0.45));
       c.happiness = Math.max(0, c.happiness - dt * (isSleepingNow ? 0.04 : 0.14));
 
+      // Bono por dormir: de noche, al quedarse dormida aparece una moneda (5 🪙) sobre ella
+      if (isNight && isSleepingNow) {
+        const nightKey = state.timeOfDay > 0.5 ? state.day : state.day - 1;
+        if (c.bonusNightKey !== nightKey) {
+          c.bonusNightKey = nightKey;
+          c.bonusCoin = true;
+        }
+      }
+
+      // Criatura mordida (herida): solo se recupera en cama y no se mueve de donde la mordieron
+      if (c.injured) {
+        const bedUnder = isCreatureOnBed(c);
+        const inBedNow = (c.state === 'sleeping' || c.state === 'sick_bed') && bedUnder;
+        if (inBedNow) {
+          if (c.health >= 100) {
+            c.injured = false;
+            showToast(`💚 ${c.name} se recuperó de la mordida`);
+            autoSaveDevice(false);
+          }
+        } else if (bedUnder && c.sicknessLevel === 0 && c.hunger > 10 && c.thirst > 10) {
+          c.state = 'sleeping';
+          c.assignedBedId = bedUnder.id;
+          c.path = [];
+        } else if (c.state !== 'injured') {
+          c.state = 'injured';
+          c.path = [];
+          c.playMode = null;
+          c.targetAction = null;
+          c.targetObjId = null;
+        }
+      }
+
       // Recuperación de vida muy poco a poco mientras duermen
-      if (isSleepingNow && c.health < 100) {
+      if (c.state === 'sleeping' && c.health < 100) {
         c.health = Math.min(100, c.health + dt * 0.75);
       }
 
@@ -2081,7 +2115,7 @@
       const insideCabin = isCellInsideCabin(gx, gy);
       const localTemp = insideCabin ? cabTemp : extTemp;
 
-      if (state.ball && !ballGameOn && !insideCabin && c.state !== 'sleeping' && Math.hypot(state.ball.x - c.x, state.ball.y - c.y) < 24 && c.sicknessLevel === 0) {
+      if (state.ball && !ballGameOn && !insideCabin && c.state !== 'sleeping' && !c.injured && Math.hypot(state.ball.x - c.x, state.ball.y - c.y) < 24 && c.sicknessLevel === 0) {
         const ang = Math.atan2(state.ball.y - c.y, state.ball.x - c.x) + (Math.random() - 0.5) * 0.7;
         state.ball.vx = Math.cos(ang) * 145;
         state.ball.vy = Math.sin(ang) * 145;
@@ -2327,7 +2361,7 @@
           c.state = 'idle';
         } else {
           c.energy = Math.min(100, c.energy + dt * 3.5);
-          if (c.energy >= 98 && !isNight && !isStorm && c.sicknessLevel === 0) {
+          if (c.energy >= 98 && !isNight && !isStorm && c.sicknessLevel === 0 && !c.injured) {
             c.state = 'idle';
             c.assignedBedId = null;
           }
@@ -2386,7 +2420,6 @@
         if (c.sicknessProgress >= SICKNESS_CONFIG.progressSecondsPerLevel && c.sicknessLevel < 3) {
           c.sicknessLevel++;
           c.sicknessProgress = 0;
-          AudioFX.play('enfermo');
           autoSaveDevice(false);
           if (c.sicknessLevel < 3) {
             const motivoTxt = c.sickCause === 'poop'
@@ -2404,7 +2437,7 @@
         c.health = Math.max(0, c.health - dt * 0.65);
       } else if (c.sicknessLevel > 0) {
         c.health = Math.max(0, c.health - dt * 0.18 * c.sicknessLevel);
-      } else if (!isSleepingNow && c.hunger > 25 && c.thirst > 25 && !uncomfortableTemp) {
+      } else if (!isSleepingNow && !c.injured && c.hunger > 25 && c.thirst > 25 && !uncomfortableTemp) {
         c.health = Math.min(100, c.health + dt * 0.25);
       }
 
@@ -2569,6 +2602,13 @@
 
     // Las criaturas pueden traspasarse entre ellas: no se empujan (así nadie sale de la cerca)
 
+    // Sonido de enfermedad: solo en Nivel 3 y se repite hasta que se cure o muera
+    if (state.creatures.some(m => m.sicknessLevel === 3)) {
+      AudioFX.startLoop('enfermo');
+    } else {
+      AudioFX.stopLoop('enfermo');
+    }
+
     const alarmEl = document.getElementById('urgent-alarm');
     if (anyLevel3Sick) {
       const sickOne = state.creatures.find(c => c.sicknessLevel === 3);
@@ -2724,15 +2764,7 @@
       autoSaveDevice(false);
     }
 
-    const isNight = state.timeOfDay > 0.84;
-    if (isNight && state.lastNightPaidDay < state.day && state.creatures.length > 0) {
-      state.lastNightPaidDay = state.day;
-      const sleepBonus = state.creatures.length * 5;
-      state.coins += sleepBonus;
-      AudioFX.play('moneda');
-      autoSaveDevice(false);
-      showToast(`🌙 Bono por dormir: +${sleepBonus} 🪙 (5 por cada criatura)`);
-    }
+    // El bono por dormir ahora aparece como moneda sobre cada criatura dormida (ver updateCreatures)
 
     if (state.day >= 1 && Math.floor(state.timeOfDay * 24) === 15 && state.lastRaiderDay < state.day) {
       state.lastRaiderDay = state.day;
@@ -2814,7 +2846,22 @@
           targetCreature.lastAttackedByPredator = true;
           p.biteCooldown = 3.8;
           AudioFX.play('lobo_mordida');
-          showToast(`🐺 ¡Un lobo mordió a ${targetCreature.name} (-20% vida)!`);
+          const wasInjured = !!targetCreature.injured;
+          targetCreature.injured = true;
+          const beingDragged = draggingEntity && draggingEntity.kind === 'creature' && draggingEntity.id === targetCreature.id;
+          if (!beingDragged && !isCreatureOnBed(targetCreature)) {
+            targetCreature.state = 'injured';
+            targetCreature.path = [];
+            targetCreature.playMode = null;
+            targetCreature.targetAction = null;
+            targetCreature.targetObjId = null;
+          }
+          if (!wasInjured && !beingDragged) {
+            focusCameraOn(targetCreature.x, targetCreature.y);
+            showToast(`🐺 ¡Un lobo mordió a ${targetCreature.name} (-20% vida)! 🩹 Arrástrala a una cama para rescatarla`);
+          } else {
+            showToast(`🐺 ¡Un lobo mordió a ${targetCreature.name} (-20% vida)!`);
+          }
         }
       }
     }
@@ -4328,6 +4375,8 @@
     return Math.max(18, -headTop);
   }
 
+  const bonusCoinPositions = new Map();
+
   function drawDetailedCreature(c) {
     const sp = SPECIES[c.speciesId] || SPECIES[0];
     const scale = sp.scale || 1.0;
@@ -4392,6 +4441,39 @@
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(`🤒 Nv.${c.sicknessLevel}`, c.x, c.y - topOffset - 9);
+    }
+    if (c.injured) {
+      const blink = 0.55 + 0.45 * Math.abs(Math.sin(performance.now() / 260));
+      ctx.globalAlpha = c.state === 'injured' ? blink : 1;
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🩹 Herida', c.x, c.y - topOffset - (c.sicknessLevel > 0 ? 20 : 9));
+      ctx.globalAlpha = 1;
+    }
+    if (c.bonusCoin) {
+      const coinY = c.y - topOffset - 30 - Math.abs(Math.sin(performance.now() / 320)) * 4;
+      bonusCoinPositions.set(c.id, { x: c.x, y: coinY });
+      ctx.save();
+      ctx.shadowColor = 'rgba(250,204,21,0.9)';
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(c.x, coinY, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('5', c.x, coinY + 0.5);
+      ctx.textBaseline = 'alphabetic';
+      ctx.restore();
+    } else {
+      bonusCoinPositions.delete(c.id);
     }
 
     ctx.fillStyle = 'rgba(15,23,42,0.84)';
@@ -4466,6 +4548,27 @@
   let holdTimer = null;
   let justSelectedByHold = false;
 
+  // Cámara que se desliza automáticamente hacia una criatura mordida
+  let camFocusTarget = null;
+  function focusCameraOn(x, y) {
+    camFocusTarget = {
+      x: Math.max(0, Math.min(GRID_COLS * TILE_SIZE, x)),
+      y: Math.max(0, Math.min(GRID_ROWS * TILE_SIZE, y))
+    };
+    isPanning = false;
+  }
+  function updateCameraFocus(dt) {
+    if (!camFocusTarget) return;
+    const k = Math.min(1, dt * 5);
+    cam.x += (camFocusTarget.x - cam.x) * k;
+    cam.y += (camFocusTarget.y - cam.y) * k;
+    if (Math.hypot(camFocusTarget.x - cam.x, camFocusTarget.y - cam.y) < 1.5) {
+      cam.x = camFocusTarget.x;
+      cam.y = camFocusTarget.y;
+      camFocusTarget = null;
+    }
+  }
+
   function screenToWorld(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const sx = clientX - rect.left;
@@ -4523,6 +4626,24 @@
     justSelectedByHold = false;
     clearHoldTimer();
     const { wx, wy, gx, gy } = screenToWorld(clientX, clientY);
+    camFocusTarget = null;
+
+    // Recoger la moneda del bono por dormir que flota sobre una criatura
+    for (const c of state.creatures) {
+      if (!c.bonusCoin) continue;
+      const pos = bonusCoinPositions.get(c.id);
+      if (pos && Math.hypot(wx - pos.x, wy - pos.y) < 16) {
+        c.bonusCoin = false;
+        bonusCoinPositions.delete(c.id);
+        state.coins += 5;
+        AudioFX.play('moneda');
+        autoSaveDevice(false);
+        showToast(`🌙 Bono por dormir de ${c.name}: +5 🪙`);
+        justSelectedByHold = true;
+        isPanning = false;
+        return;
+      }
+    }
 
     for (const body of state.deadBodies) {
       if (Math.hypot(wx - body.x, wy - body.y) < 22) {
@@ -4650,7 +4771,9 @@
             AudioFX.play('toque');
             showToast(c.sicknessLevel > 0
               ? `🛏️ ${c.name} está en cama. Presiona 💊 Medicina para curarla.`
-              : `💤 ${c.name} se acostó en la cama.`);
+              : (c.injured
+                ? `🩹 ${c.name} fue rescatada y se recupera de la mordida en la cama.`
+                : `💤 ${c.name} se acostó en la cama.`));
           }
 
           const bath = state.structures.find(s => s.type === 'bath' && gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
@@ -4853,13 +4976,13 @@
     if (Math.abs(gx - state.well.gx) <= 1 && Math.abs(gy - state.well.gy) <= 1) {
       if (state.bagFood + state.bagWater < 10) {
         state.bagWater++;
-        AudioFX.play('beber');
+        AudioFX.play('pozo');
         autoSaveDevice(false);
         showToast(`💧 Agua recogida (${state.bagFood + state.bagWater}/10: 🍎${state.bagFood} 💧${state.bagWater})`);
       } else if (state.bagFood > 0) {
         state.bagFood--;
         state.bagWater++;
-        AudioFX.play('beber');
+        AudioFX.play('pozo');
         autoSaveDevice(false);
         showToast(`💧 Cambiaste 1 fruto por 1 agua (🍎${state.bagFood} 💧${state.bagWater})`);
       } else {
@@ -5783,7 +5906,7 @@
   document.getElementById('cc-pet').addEventListener('click', () => {
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
-    c.health = Math.min(100, c.health + 5);
+    if (!c.injured || isCreatureOnBed(c)) c.health = Math.min(100, c.health + 5);
     c.happiness = Math.min(100, (c.happiness ?? 80) + 10);
     AudioFX.play('moneda');
     autoSaveDevice(false);
@@ -5792,6 +5915,10 @@
   document.getElementById('cc-feed-hand').addEventListener('click', () => {
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
+    if (c.state === 'sleeping') {
+      showToast(`💤 ${c.name} está dormida, no puedes darle comida mientras duerme`);
+      return;
+    }
     if (state.bagFood > 0) {
       state.bagFood--;
       c.hunger = Math.min(100, c.hunger + 42);
@@ -5803,6 +5930,10 @@
   document.getElementById('cc-water-hand').addEventListener('click', () => {
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
+    if (c.state === 'sleeping') {
+      showToast(`💤 ${c.name} está dormida, no puedes darle agua mientras duerme`);
+      return;
+    }
     if (state.bagWater > 0) {
       state.bagWater--;
       c.thirst = Math.min(100, c.thirst + 48);
@@ -5857,7 +5988,8 @@
       eating: 'Comiendo 🍎',
       drinking: 'Bebiendo 💧',
       playing: playLabel,
-      sick_bed: 'En cama 🤒'
+      sick_bed: 'En cama 🤒',
+      injured: 'Herida 🩹 (llévala a una cama)'
     };
     return labels[c.state] || c.state;
   }
@@ -6218,6 +6350,7 @@
         updateEnvironmentAndPredators(dt);
         updateBall(dt);
         updateCreatures(dt);
+        updateCameraFocus(dt);
         updateHUD();
         updateBoardGameAlerts();
         creatureListRefreshTimer -= dt;
