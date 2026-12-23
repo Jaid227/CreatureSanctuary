@@ -695,7 +695,7 @@
   <div class="pill" id="hud-season">🌸 Primavera</div>
   <div class="pill" id="hud-temp">🌡️ Ext:22° | Cab:22°</div>
   <div class="pill">🎒 <span id="hud-bag">0/10</span> (🍎<span id="hud-food">0</span> 💧<span id="hud-water">0</span>)</div>
-  <div class="pill" id="hud-door-pill">🚪 Puerta Abierta</div>
+  <div class="pill" id="hud-door-pill">🚪 Puertas Abiertas</div>
 </div>
 
 <!-- Silent Urgent Alarm Banner (Level 3 Sickness) -->
@@ -706,9 +706,9 @@
 <!-- Top-Right Mini Menu -->
 <button id="mini-menu-btn" aria-label="Menú">☰</button>
 <div id="mini-drawer">
-  <div class="drawer-title">Cabaña y Puerta</div>
+  <div class="drawer-title">Cabaña y Puertas (delantera y trasera)</div>
   <div class="grid-2">
-    <button class="btn-tool" data-tool="toggle_door">🚪 Puerta<small id="drawer-door-state">Abierta</small></button>
+    <button class="btn-tool" data-tool="toggle_door">🚪 Puertas<small id="drawer-door-state">Abiertas</small></button>
     <button class="btn-tool" data-tool="door_cycle">🔄 Rotar<small>4 lados</small></button>
   </div>
   <button class="btn-row" id="btn-upgrade-cabin">🏠 Mejorar Cabaña (7x5) <span>500 🪙</span></button>
@@ -717,12 +717,21 @@
   <div class="grid-2">
     <button class="btn-tool" data-tool="build_fence">🪵 Cerca Madera<small>5 🪙 (Conecta)</small></button>
     <button class="btn-tool" data-tool="build_bed">🛏️ Cama (Dormir/Curar)<small>15 🪙</small></button>
-    <button class="btn-tool" data-tool="build_food">🥣 Comedero (10)<small>20 🪙 (Cabaña/Fuera)</small></button>
-    <button class="btn-tool" data-tool="build_water">🪣 Bebedero (10)<small>20 🪙 (Cabaña/Fuera)</small></button>
+    <button class="btn-tool" id="btn-tool-food" data-tool="build_food">🥣 Comedero (10) <span id="food-count-txt">0/5</span><small>20 🪙 (Cabaña/Fuera)</small></button>
+    <button class="btn-tool" id="btn-tool-water" data-tool="build_water">🪣 Bebedero (10) <span id="water-count-txt">0/5</span><small>20 🪙 (Cabaña/Fuera)</small></button>
     <button class="btn-tool" id="btn-tool-bath" data-tool="build_bath">🚽 Baño 2x2 (1 máx)<small>25 🪙</small></button>
     <button class="btn-tool" id="btn-tool-ball" data-tool="build_ball">⚽ Pelota (1 máx)<small>10 🪙 (+Felicidad)</small></button>
     <button class="btn-tool" id="btn-tool-table" data-tool="build_table" style="grid-column: span 2;">🎲 Mesa 1x1 (1 máx)<small>20 🪙 (Clic: Juegos • Mantén: Mover)</small></button>
-    <button class="btn-tool" data-tool="bulldoze" style="grid-column: span 2;">🪓 Retirar Objeto<small>Reembolso 50%</small></button>
+    <button class="btn-tool" data-tool="build_tree">🌳 Sembrar Árbol<small>5 🪙 (Da comida • Mantén: Mover)</small></button>
+    <button class="btn-tool" data-tool="bulldoze">🪓 Retirar Objeto<small>Reembolso 50%</small></button>
+  </div>
+
+  <div class="drawer-title">Zonas con Techo (100 🪙 c/u • 1 de cada una • Mantén: Mover)</div>
+  <div class="grid-2">
+    <button class="btn-tool" id="btn-tool-zone-dance" data-tool="build_zone_dance">🪩 Zona de Baile<small>100 🪙 Bola disco</small></button>
+    <button class="btn-tool" id="btn-tool-zone-park" data-tool="build_zone_park">🛝 Zona de Parque<small>100 🪙 Resbaladilla y columpios</small></button>
+    <button class="btn-tool" id="btn-tool-zone-reading" data-tool="build_zone_reading">📚 Zona de Lectura<small>100 🪙 A leer tranquilas</small></button>
+    <button class="btn-tool" id="btn-tool-zone-music" data-tool="build_zone_music">🎸 Zona de Instrumentos<small>100 🪙 Batería, guitarra, bajo y teclado</small></button>
   </div>
 
   <div class="drawer-title">Criaturas y Adopción</div>
@@ -945,7 +954,14 @@
     pozo:           { archivo: 'sonidos/beber1.MP3',          bucle: false, volumen: 0.65 }, // mismo sonido que beber
     popo:           { archivo: 'sonidos/popo.mp3',           bucle: false, volumen: 0.65 },
     enfermo:        { archivo: 'sonidos/enfer.MP3',        bucle: false, volumen: 0.75 },
-    curar:          { archivo: 'sonidos/sanar.MP3',          bucle: false, volumen: 0.75 }
+    curar:          { archivo: 'sonidos/sanar.MP3',          bucle: false, volumen: 0.75 },
+    // Zona de instrumentos y baile: pon estos archivos en la carpeta "sonidos".
+    // Si falta alguno, suena un instrumento sintético de respaldo.
+    bateria:        { archivo: 'sonidos/bateria.mp3',        bucle: false, volumen: 0.55 },
+    guitarra:       { archivo: 'sonidos/guitarra.mp3',       bucle: false, volumen: 0.50 },
+    bajo_electrico: { archivo: 'sonidos/bajo_electrico.mp3', bucle: false, volumen: 0.50 },
+    teclado:        { archivo: 'sonidos/teclado.mp3',        bucle: false, volumen: 0.50 },
+    baile:          { archivo: 'sonidos/baile.mp3',          bucle: false, volumen: 0.55 }
   };
 
   // ==========================================
@@ -1173,6 +1189,18 @@
         gain.gain.setValueAtTime(0.12, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
         osc.start(now); osc.stop(now + 0.24);
+      } else if (type === 'bateria' || type === 'guitarra' || type === 'bajo_electrico' || type === 'teclado' || type === 'baile') {
+        // Respaldo sintético de cada instrumento si falta su archivo en "sonidos".
+        const notas = {
+          bateria: [120, 90], guitarra: [392, 494], bajo_electrico: [98, 147],
+          teclado: [523, 659], baile: [440, 554]
+        }[type];
+        osc.type = type === 'bateria' || type === 'bajo_electrico' ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(notas[0], now);
+        osc.frequency.exponentialRampToValueAtTime(notas[1], now + 0.16);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now); osc.stop(now + 0.24);
       } else if (type === 'lobo_aparece' || type === 'lobo_mordida' || type === 'enfermo') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(220, now);
@@ -1255,6 +1283,19 @@
   const SPECIES_UNLOCKED_PER_SEASON = 5;
   const ADOPTION_SLOTS_PER_SEASON = 5;
   const CONTAINER_CAPACITY = 10; // capacidad de cada comedero y bebedero
+  const MAX_FOOD_CONTAINERS = 5;
+  const MAX_WATER_CONTAINERS = 5;
+  const ZONE_COST = 100;
+  const TREE_PLANT_COST = 5;
+  const ZONE_W = 5;
+  const ZONE_H = 4;
+  const ZONE_DEFS = {
+    zone_dance:   { mode: 'dance',   icon: '🪩', name: 'Zona de Baile',        capacity: 6, floor: '#312e81', roof: '#7c3aed' },
+    zone_park:    { mode: 'park',    icon: '🛝', name: 'Zona de Parque',       capacity: 5, floor: '#14532d', roof: '#16a34a' },
+    zone_reading: { mode: 'reading', icon: '📚', name: 'Zona de Lectura',      capacity: 4, floor: '#713f12', roof: '#b45309' },
+    zone_music:   { mode: 'music',   icon: '🎸', name: 'Zona de Instrumentos', capacity: 4, floor: '#3b0764', roof: '#9333ea' }
+  };
+  const ZONE_TYPES = Object.keys(ZONE_DEFS);
 
   function createFreshState() {
     return {
@@ -1462,10 +1503,22 @@
     const hasBath = state.structures.some(s => s.type === 'bath');
     const hasTable = state.structures.some(s => s.type === 'table');
     const hasBall = state.ball !== null;
+    const foodCount = state.structures.filter(s => s.type === 'food').length;
+    const waterCount = state.structures.filter(s => s.type === 'water').length;
 
     document.getElementById('btn-tool-bath').classList.toggle('hidden', hasBath);
     document.getElementById('btn-tool-table').classList.toggle('hidden', hasTable);
     document.getElementById('btn-tool-ball').classList.toggle('hidden', hasBall);
+    // Al comprar los 5 contenedores de comida/agua, su botón ya no sale.
+    document.getElementById('btn-tool-food').classList.toggle('hidden', foodCount >= MAX_FOOD_CONTAINERS);
+    document.getElementById('btn-tool-water').classList.toggle('hidden', waterCount >= MAX_WATER_CONTAINERS);
+    document.getElementById('food-count-txt').textContent = `${foodCount}/${MAX_FOOD_CONTAINERS}`;
+    document.getElementById('water-count-txt').textContent = `${waterCount}/${MAX_WATER_CONTAINERS}`;
+    // Una sola zona de cada tipo: al comprarla, su botón ya no sale.
+    for (const type of ZONE_TYPES) {
+      const btn = document.getElementById('btn-tool-' + type.replace('_', '-'));
+      if (btn) btn.classList.toggle('hidden', state.structures.some(s => s.type === type));
+    }
 
     const upgradeBtn = document.getElementById('btn-upgrade-cabin');
     if (state.cabin.upgraded || (state.cabin.w >= 7 && state.cabin.h >= 5)) {
@@ -1497,7 +1550,7 @@
         occupied.add(key);
         const types = ['oak', 'pine', 'berry'];
         const t = types[i % 3];
-        state.trees.push({ gx, gy, type: t, fruit: t === 'berry' ? 3 : 0, regenTimer: 0 });
+        state.trees.push({ id: Date.now() + Math.random() + i, gx, gy, type: t, fruit: t === 'berry' ? 3 : 0, regenTimer: 0, planted: false, growth: 1 });
       }
     }
     for (let i = 0; i < 50; i++) {
@@ -1522,29 +1575,92 @@
   // ==========================================
   // CABIN, TEMPERATURE & FENCE ENCLOSURE LOGIC
   // ==========================================
-  function getCabinDoorTile() {
+  // La cabaña tiene DOS puertas: la delantera (doorSide, se puede rotar)
+  // y la trasera, siempre en el lado opuesto.
+  function getOppositeSide(side) {
+    return { south: 'north', north: 'south', west: 'east', east: 'west' }[side] || 'north';
+  }
+
+  function getCabinDoorTileForSide(side) {
     const c = state.cabin;
     const midX = c.gx + Math.floor(c.w / 2);
     const midY = c.gy + Math.floor(c.h / 2);
-    if (c.doorSide === 'south') return { gx: midX, gy: c.gy + c.h };
-    if (c.doorSide === 'north') return { gx: midX, gy: c.gy - 1 };
-    if (c.doorSide === 'west') return { gx: c.gx - 1, gy: midY };
+    if (side === 'south') return { gx: midX, gy: c.gy + c.h };
+    if (side === 'north') return { gx: midX, gy: c.gy - 1 };
+    if (side === 'west') return { gx: c.gx - 1, gy: midY };
     return { gx: c.gx + c.w, gy: midY };
   }
 
-  function getCabinInnerDoorTile() {
+  function getCabinInnerDoorTileForSide(side) {
     const c = state.cabin;
     const midX = c.gx + Math.floor(c.w / 2);
     const midY = c.gy + Math.floor(c.h / 2);
-    if (c.doorSide === 'south') return { gx: midX, gy: c.gy + c.h - 1 };
-    if (c.doorSide === 'north') return { gx: midX, gy: c.gy };
-    if (c.doorSide === 'west') return { gx: c.gx, gy: midY };
+    if (side === 'south') return { gx: midX, gy: c.gy + c.h - 1 };
+    if (side === 'north') return { gx: midX, gy: c.gy };
+    if (side === 'west') return { gx: c.gx, gy: midY };
     return { gx: c.gx + c.w - 1, gy: midY };
+  }
+
+  function getCabinDoorTiles() {
+    const front = state.cabin.doorSide;
+    const back = getOppositeSide(front);
+    return [
+      { which: 'front', side: front, out: getCabinDoorTileForSide(front), inner: getCabinInnerDoorTileForSide(front) },
+      { which: 'back', side: back, out: getCabinDoorTileForSide(back), inner: getCabinInnerDoorTileForSide(back) }
+    ];
+  }
+
+  function getCabinDoorTile(which = 'front') {
+    const side = which === 'back' ? getOppositeSide(state.cabin.doorSide) : state.cabin.doorSide;
+    return getCabinDoorTileForSide(side);
+  }
+
+  function getCabinInnerDoorTile(which = 'front') {
+    const side = which === 'back' ? getOppositeSide(state.cabin.doorSide) : state.cabin.doorSide;
+    return getCabinInnerDoorTileForSide(side);
   }
 
   function isCellInsideCabin(gx, gy) {
     const c = state.cabin;
     return gx >= c.gx && gx < c.gx + c.w && gy >= c.gy && gy < c.gy + c.h;
+  }
+
+  // ---- Zonas con techo (baile, parque, lectura, instrumentos) ----
+  function isZoneType(type) {
+    return ZONE_TYPES.includes(type);
+  }
+
+  function getZoneAtCell(gx, gy) {
+    return state.structures.find(s => isZoneType(s.type) &&
+      gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h) || null;
+  }
+
+  function isCellInsideZone(gx, gy) {
+    return !!getZoneAtCell(gx, gy);
+  }
+
+  function isCreatureInsideZone(c) {
+    return isCellInsideZone(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
+  }
+
+  // Refugio con techo: la cabaña o cualquiera de las zonas.
+  function getShelterIdAtCell(gx, gy) {
+    if (isCellInsideCabin(gx, gy)) return 'cabin';
+    const zone = getZoneAtCell(gx, gy);
+    return zone ? `zone:${zone.id}` : null;
+  }
+
+  function isCreatureSheltered(c) {
+    return !!getShelterIdAtCell(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
+  }
+
+  // Puerta de cada zona: al centro del lado sur, como la cabaña.
+  function getZoneDoorTiles(zone) {
+    const midX = zone.gx + Math.floor(zone.w / 2);
+    return {
+      inner: { gx: midX, gy: zone.gy + zone.h - 1 },
+      out: { gx: midX, gy: zone.gy + zone.h }
+    };
   }
 
   function canStructureGoInsideCabin(type) {
@@ -1579,6 +1695,14 @@
     for (let x = state.cabin.gx; x < state.cabin.gx + state.cabin.w; x++) {
       for (let y = state.cabin.gy; y < state.cabin.gy + state.cabin.h; y++) {
         blocked.add(`${x},${y}`);
+      }
+    }
+    for (const s of state.structures) {
+      if (!isZoneType(s.type)) continue;
+      for (let x = s.gx; x < s.gx + s.w; x++) {
+        for (let y = s.gy; y < s.gy + s.h; y++) {
+          blocked.add(`${x},${y}`);
+        }
       }
     }
 
@@ -1638,14 +1762,31 @@
   function canStepBetween(ax, ay, bx, by) {
     if (!isTileWalkable(bx, by)) return false;
     if (!allowBathEntry && isBathCell(bx, by) && !isBathCell(ax, ay)) return false;
-    const aIn = isCellInsideCabin(ax, ay);
-    const bIn = isCellInsideCabin(bx, by);
-    if (aIn === bIn) return true;
-    if (!state.cabin.doorOpen) return false;
-    const outDoor = getCabinDoorTile();
-    const inDoor = getCabinInnerDoorTile();
-    return (ax === outDoor.gx && ay === outDoor.gy && bx === inDoor.gx && by === inDoor.gy) ||
-           (ax === inDoor.gx && ay === inDoor.gy && bx === outDoor.gx && by === outDoor.gy);
+    const aShelter = getShelterIdAtCell(ax, ay);
+    const bShelter = getShelterIdAtCell(bx, by);
+    if (aShelter === bShelter) return true;
+    // Las zonas no tienen puerta: se entra y se sale por cualquier lado.
+    if ((aShelter && aShelter.startsWith('zone:') && bShelter !== 'cabin') ||
+        (bShelter && bShelter.startsWith('zone:') && aShelter !== 'cabin')) {
+      return true;
+    }
+    // La cabaña sí se cruza solo por una de sus dos puertas.
+    if (aShelter === 'cabin' || bShelter === 'cabin') {
+      if (!state.cabin.doorOpen) return false;
+      for (const door of getCabinDoorTiles()) {
+        if ((ax === door.out.gx && ay === door.out.gy && bx === door.inner.gx && by === door.inner.gy) ||
+            (ax === door.inner.gx && ay === door.inner.gy && bx === door.out.gx && by === door.out.gy)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    const zoneId = (aShelter || bShelter || '').replace('zone:', '');
+    const zone = state.structures.find(s => String(s.id) === zoneId);
+    if (!zone) return false;
+    const door = getZoneDoorTiles(zone);
+    return (ax === door.out.gx && ay === door.out.gy && bx === door.inner.gx && by === door.inner.gy) ||
+           (ax === door.inner.gx && ay === door.inner.gy && bx === door.out.gx && by === door.out.gy);
   }
 
   // Penaliza caminar pegado a cercas y objetos: las rutas forman "paseos"
@@ -1786,7 +1927,7 @@
   // Casilla abierta para jugar: sin cerca de madera pegada, fuera de la
   // cabaña y del baño. Así el juego no queda "atrás de las cercas".
   function isOpenPlayCell(gx, gy) {
-    return isTileWalkable(gx, gy) && !isCellInsideCabin(gx, gy) &&
+    return isTileWalkable(gx, gy) && !isCellInsideCabin(gx, gy) && !isCellInsideZone(gx, gy) &&
       !isBathCell(gx, gy) && !hasFenceNear(gx, gy, 1);
   }
 
@@ -1794,7 +1935,7 @@
   // Sirve para que todas las que juegan estén del MISMO lado de la cerca.
   function getOutdoorArea(startGx, startGy) {
     const area = new Set();
-    if (!isTileWalkable(startGx, startGy) || isCellInsideCabin(startGx, startGy) || isBathCell(startGx, startGy)) {
+    if (!isTileWalkable(startGx, startGy) || isCellInsideCabin(startGx, startGy) || isCellInsideZone(startGx, startGy) || isBathCell(startGx, startGy)) {
       return area;
     }
     const queue = [[startGx, startGy]];
@@ -1805,7 +1946,7 @@
         const nx = cx + dx, ny = cy + dy;
         const key = `${nx},${ny}`;
         if (area.has(key)) continue;
-        if (!isTileWalkable(nx, ny) || isCellInsideCabin(nx, ny) || isBathCell(nx, ny)) continue;
+        if (!isTileWalkable(nx, ny) || isCellInsideCabin(nx, ny) || isCellInsideZone(nx, ny) || isBathCell(nx, ny)) continue;
         area.add(key);
         queue.push([nx, ny]);
       }
@@ -1826,7 +1967,7 @@
       const t = i / steps;
       const gx = Math.floor((x1 + (x2 - x1) * t) / TILE_SIZE);
       const gy = Math.floor((y1 + (y2 - y1) * t) / TILE_SIZE);
-      if (!isTileWalkable(gx, gy) || isCellInsideCabin(gx, gy) || isBathCell(gx, gy)) return false;
+      if (!isTileWalkable(gx, gy) || isCellInsideCabin(gx, gy) || isCellInsideZone(gx, gy) || isBathCell(gx, gy)) return false;
     }
     return true;
   }
@@ -1896,7 +2037,7 @@
       for (let i = 0; i < 22; i++) {
         const gx = Math.max(1, Math.min(GRID_COLS - 2, zone.zx * 10 + Math.floor(Math.random() * 10)));
         const gy = Math.max(1, Math.min(GRID_ROWS - 2, zone.zy * 10 + Math.floor(Math.random() * 10)));
-        if (isCellInsideCabin(gx, gy) || isBathCell(gx, gy)) continue;
+        if (isCellInsideCabin(gx, gy) || isCellInsideZone(gx, gy) || isBathCell(gx, gy)) continue;
         if (forPlay ? !isOpenPlayCell(gx, gy) : !isTileWalkable(gx, gy)) continue;
         if (area && !area.has(`${gx},${gy}`)) continue;
         samples.push({ gx, gy, clear: hasFenceNear(gx, gy, 2) ? 1 : 0 });
@@ -1973,7 +2114,7 @@
           const dxp = c.x + Math.cos(ang) * radius;
           const dyp = c.y + Math.sin(ang) * radius;
           const dgx = Math.floor(dxp / TILE_SIZE), dgy = Math.floor(dyp / TILE_SIZE);
-          if (!isTileWalkable(dgx, dgy) || isCellInsideCabin(dgx, dgy) || isBathCell(dgx, dgy)) continue;
+          if (!isTileWalkable(dgx, dgy) || isCellInsideCabin(dgx, dgy) || isCellInsideZone(dgx, dgy) || isBathCell(dgx, dgy)) continue;
           if (!isLineClearForPlay(c.x, c.y, dxp, dyp) &&
               findPath(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE), dgx, dgy, 900).length === 0) continue;
           c.detourX = dxp;
@@ -1998,8 +2139,12 @@
       c.detourTimer = 0;
     }
 
-    // Camino libre: directo, sin rodeos.
-    if (isLineClearForPlay(c.x, c.y, tx, ty) && stepDirect(tx, ty, spd)) {
+    // Camino libre: directo, sin rodeos. Dentro del mismo refugio con
+    // techo también va directo (la línea de juego excluye interiores).
+    const shelterHere = getShelterIdAtCell(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
+    const shelterDest = getShelterIdAtCell(Math.floor(tx / TILE_SIZE), Math.floor(ty / TILE_SIZE));
+    if (((shelterHere && shelterHere === shelterDest) || isLineClearForPlay(c.x, c.y, tx, ty)) &&
+        stepDirect(tx, ty, spd)) {
       c.playPath = [];
       noteProgress(beforeX, beforeY);
       return Math.hypot(tx - c.x, ty - c.y) < 5;
@@ -2008,8 +2153,9 @@
     // Hay algo en medio: traza un paseo que lo esquive.
     let goalGx = Math.floor(tx / TILE_SIZE);
     let goalGy = Math.floor(ty / TILE_SIZE);
-    if (!isTileWalkable(goalGx, goalGy) || isBathCell(goalGx, goalGy) ||
-        (!isCellInsideCabin(goalGx, goalGy) && hasFenceNear(goalGx, goalGy, 1) && !isOpenPlayCell(goalGx, goalGy))) {
+    if (!getShelterIdAtCell(goalGx, goalGy) &&
+        (!isTileWalkable(goalGx, goalGy) || isBathCell(goalGx, goalGy) ||
+        (hasFenceNear(goalGx, goalGy, 1) && !isOpenPlayCell(goalGx, goalGy)))) {
       const spot = findOpenPlaySpotNear(tx, ty, c, 5);
       if (spot) { goalGx = spot.gx; goalGy = spot.gy; }
     }
@@ -2054,11 +2200,101 @@
     const area = getOutdoorArea(Math.floor(state.ball.x / TILE_SIZE), Math.floor(state.ball.y / TILE_SIZE));
     return team.map((m, idx) => {
       const angle = (Math.PI * 2 * idx) / team.length - Math.PI / 2;
-      const desiredX = centerX + Math.cos(angle) * radius;
-      const desiredY = centerY + Math.sin(angle) * radius;
-      const spot = findOpenPlaySpotNear(desiredX, desiredY, state.ball, 5, area);
-      return spot ? { x: spot.x, y: spot.y } : { x: desiredX, y: desiredY };
+      // El lugar de cada una debe quedar en la misma zona abierta que el
+      // centro, sin una cerca de madera entre ella y el centro.
+      for (const scale of [1, 0.78, 0.58, 0.42]) {
+        for (const off of [0, 0.5, -0.5, 1.0, -1.0]) {
+          const desiredX = centerX + Math.cos(angle + off) * radius * scale;
+          const desiredY = centerY + Math.sin(angle + off) * radius * scale;
+          const spot = findOpenPlaySpotNear(desiredX, desiredY, state.ball, 4, area);
+          if (spot && isLineClearForPlay(centerX, centerY, spot.x, spot.y)) {
+            return { x: spot.x, y: spot.y };
+          }
+        }
+      }
+      // Último recurso: lugares distintos alrededor del centro, nunca
+      // todas amontonadas en el mismo punto.
+      return {
+        x: centerX + Math.cos(angle) * TILE_SIZE * 0.9,
+        y: centerY + Math.sin(angle) * TILE_SIZE * 0.9
+      };
     });
+  }
+
+  // ¿Cabe todo el equipo en esta área? Cuenta espacio libre alrededor y
+  // lugares del círculo con línea libre desde el centro.
+  function ballAreaScore(centerX, centerY, teamSize) {
+    const cgx = Math.floor(centerX / TILE_SIZE), cgy = Math.floor(centerY / TILE_SIZE);
+    if (!isOpenPlayCell(cgx, cgy)) return { score: -Infinity, validSlots: 0 };
+    const radius = TILE_SIZE * (teamSize === 1 ? 1.6 : 2.5 + teamSize * 0.35);
+    let validSlots = 0;
+    for (let idx = 0; idx < teamSize; idx++) {
+      const angle = (Math.PI * 2 * idx) / teamSize - Math.PI / 2;
+      const sx = centerX + Math.cos(angle) * radius;
+      const sy = centerY + Math.sin(angle) * radius;
+      if (isOpenPlayCell(Math.floor(sx / TILE_SIZE), Math.floor(sy / TILE_SIZE)) &&
+          isLineClearForPlay(centerX, centerY, sx, sy)) {
+        validSlots++;
+      }
+    }
+    let openCells = 0, totalCells = 0;
+    const rTiles = Math.ceil(radius / TILE_SIZE) + 1;
+    for (let dx = -rTiles; dx <= rTiles; dx++) {
+      for (let dy = -rTiles; dy <= rTiles; dy++) {
+        if (Math.hypot(dx, dy) > rTiles) continue;
+        totalCells++;
+        if (isOpenPlayCell(cgx + dx, cgy + dy)) openCells++;
+      }
+    }
+    const openness = totalCells ? openCells / totalCells : 0;
+    return {
+      score: validSlots * 10 + openness * 24,
+      validSlots,
+      openness
+    };
+  }
+
+  // Busca un área amplia donde quepan todas, del mismo lado de las
+  // cercas que la pelota, prefiriendo cercanía al punto de referencia.
+  function findSpaciousBallArea(teamSize, refX, refY, maxRadiusTiles = 16) {
+    if (!state.ball) return null;
+    const area = getOutdoorArea(Math.floor(state.ball.x / TILE_SIZE), Math.floor(state.ball.y / TILE_SIZE));
+    const rgx = Math.floor(refX / TILE_SIZE), rgy = Math.floor(refY / TILE_SIZE);
+    let best = null, bestScore = -Infinity;
+    for (let dx = -maxRadiusTiles; dx <= maxRadiusTiles; dx++) {
+      for (let dy = -maxRadiusTiles; dy <= maxRadiusTiles; dy++) {
+        const gx = rgx + dx, gy = rgy + dy;
+        if (!area.has(`${gx},${gy}`) || !isOpenPlayCell(gx, gy)) continue;
+        const cx = (gx + 0.5) * TILE_SIZE, cy = (gy + 0.5) * TILE_SIZE;
+        const result = ballAreaScore(cx, cy, teamSize);
+        if (result.validSlots < teamSize) continue;
+        const dist = Math.hypot(dx, dy);
+        const score = result.score - dist * 0.55;
+        if (score > bestScore) {
+          bestScore = score;
+          best = { x: cx, y: cy, gx, gy, score: result.score, validSlots: result.validSlots };
+        }
+      }
+    }
+    return best;
+  }
+
+  // Si el área actual está apretada para el equipo, se mudan con la
+  // pelota a un área amplia donde quepan todas.
+  function ensureSpaciousBallArea(team, refX = null, refY = null) {
+    if (!state.ball || team.length < 2) return false;
+    const ball = state.ball;
+    const current = ballAreaScore(ball.gameCenterX ?? ball.x, ball.gameCenterY ?? ball.y, team.length);
+    if (current.validSlots >= team.length && current.openness >= 0.62) return false;
+    const spot = findSpaciousBallArea(team.length, refX ?? ball.x, refY ?? ball.y, 18);
+    if (!spot) return false;
+    ball.gameCenterX = spot.x;
+    ball.gameCenterY = spot.y;
+    ball.slots = computeBallSlots(team);
+    ball._slotsTeamKey = team.map(m => m.id).join(',');
+    ball.regrouping = true;
+    ball.regroupTimer = 0;
+    return true;
   }
 
   function refreshBallGameCenter(team, force = false) {
@@ -2077,7 +2313,15 @@
       }
     }
     if (force || !centerValid) {
-      const spot = findOpenPlaySpotNear(ball.x, ball.y, ball, 9);
+      let spot = null;
+      for (const r of [3, 5, 9]) {
+        const candidate = findOpenPlaySpotNear(ball.x, ball.y, ball, r);
+        if (candidate && isLineClearForPlay(ball.x, ball.y, candidate.x, candidate.y)) {
+          spot = candidate;
+          break;
+        }
+        if (!spot) spot = candidate;
+      }
       if (spot) {
         ball.gameCenterX = spot.x;
         ball.gameCenterY = spot.y;
@@ -2100,8 +2344,8 @@
   function getCreatureHealthStatus(c) {
     const health = Math.max(0, Math.min(100, c.health ?? 100));
     const reasons = [];
-    if (c.sicknessLevel > 0) reasons.push(`enferma Nv.${c.sicknessLevel}/3`);
-    if (c.injured) reasons.push('herida por mordida');
+    if (c.sicknessLevel > 0) reasons.push(sicknessRecoveryStatus(c) || `enferma Nv.${c.sicknessLevel}/3`);
+    if (c.injured) reasons.push(injuryTreatmentStatus(c) || 'herida por mordida');
     if (c.hunger < 25) reasons.push('hambre baja');
     if (c.thirst < 25) reasons.push('sed baja');
     if (c.energy < 20) reasons.push('muy cansada');
@@ -2137,6 +2381,10 @@
       pottyLessons: 0,
       sicknessLevel: 0,
       sicknessProgress: 0,
+      sicknessRecoveryTimer: null,
+      sicknessRecoveryDuration: null,
+      sicknessRecoveryStartHealth: null,
+      sicknessRecoveryTargetHealth: null,
       poopStepsCount: 0,
       poopStepCooldown: 0,
       poopDecayTimer: 0,
@@ -2146,6 +2394,11 @@
       ageDays: 0,
       maxAgeYears,
       assignedBedId: null,
+      injured: false,
+      injuryMedicineGiven: false,
+      injuryPettingGiven: false,
+      injuryRecoveryTimer: null,
+      injuryRecoveryStartHealth: null,
       state: 'idle',
       playMode: null,
       playGroupIds: [],
@@ -2276,7 +2529,8 @@
     // Las de adentro de la cabaña pueden salir a jugar si la puerta está abierta.
     return o.sicknessLevel === 0 && o.energy > 22 && o.hunger > 22 && o.thirst > 22 &&
       o.state !== 'sleeping' && o.state !== 'eating' && o.state !== 'drinking' && o.state !== 'sick_bed' &&
-      !o.injured && !o.playMode && (!isCreatureInsideCabin(o) || state.cabin.doorOpen);
+      o.state !== 'pooping' && o.state !== 'falling_asleep' && o.state !== 'waking_up' &&
+      !o.injured && !o.playMode && (!isCreatureInsideCabin(o) || state.cabin.doorOpen); // desde una zona con techo siempre puede salir por cualquier lado
   }
 
   function getBallGameMembers() {
@@ -2302,7 +2556,7 @@
   function startBallGame(initiator) {
     if (!state.ball || !canJoinBallGame(initiator)) return false;
     const ball = state.ball;
-    const initiatorOutside = !isCreatureInsideCabin(initiator);
+    const initiatorOutside = !isCreatureInsideCabin(initiator) && !isCreatureInsideZone(initiator);
     if (initiatorOutside && !isSameOutdoorArea(initiator.x, initiator.y, ball.x, ball.y)) {
       return false; // la pelota quedó atrás de una cerca cerrada para ella
     }
@@ -2313,14 +2567,22 @@
       for (const m of current) m.playGroupIds = ids;
       setBallPlayer(initiator, ids, Math.max(12, current[0].playTimer));
       refreshBallGameCenter(getBallGameMembers(), false);
+      ensureSpaciousBallArea(getBallGameMembers());
       showToast(`⚽ ${initiator.name} se unió al juego de pelota (${ids.length}/6)`);
       return true;
     }
     const ballArea = getOutdoorArea(Math.floor(ball.x / TILE_SIZE), Math.floor(ball.y / TILE_SIZE));
     const others = state.creatures
       .filter(o => o.id !== initiator.id && canJoinBallGame(o) &&
-        (isCreatureInsideCabin(o) || ballArea.has(`${Math.floor(o.x / TILE_SIZE)},${Math.floor(o.y / TILE_SIZE)}`)))
-      .sort((a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y));
+        (isCreatureInsideCabin(o) || isCreatureInsideZone(o) || ballArea.has(`${Math.floor(o.x / TILE_SIZE)},${Math.floor(o.y / TILE_SIZE)}`)))
+      // Primero las que ya están en la misma zona abierta que la pelota,
+      // sin cerca en medio; las demás se mueven hasta ahí para jugar.
+      .sort((a, b) => {
+        const aClear = isLineClearForPlay(ball.x, ball.y, a.x, a.y) ? 0 : 1;
+        const bClear = isLineClearForPlay(ball.x, ball.y, b.x, b.y) ? 0 : 1;
+        if (aClear !== bClear) return aClear - bClear;
+        return Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y);
+      });
     // De 1 (sola) a 6 al mismo tiempo, según cuántas puedan unirse.
     const wanted = others.length === 0 ? 1 : Math.min(others.length + 1, 2 + Math.floor(Math.random() * 5));
     const team = [initiator, ...others.slice(0, wanted - 1)];
@@ -2332,6 +2594,14 @@
     ball.passTo = closest.id;
     ball.gameCenterTimer = 8 + Math.random() * 6;
     refreshBallGameCenter(team, true);
+    ensureSpaciousBallArea(team);
+    ball.regroupTimer = 0;
+    // Si alguien viene de lejos o del otro lado de un tramo de cerca,
+    // primero todas se reúnen en la zona del centro y luego empiezan
+    // los pases: nadie juega del otro lado de la cerca.
+    ball.regrouping = team.length > 1 && team.some(m =>
+      Math.hypot(m.x - ball.gameCenterX, m.y - ball.gameCenterY) > TILE_SIZE * 7 ||
+      (!isCreatureSheltered(m) && !isLineClearForPlay(ball.gameCenterX, ball.gameCenterY, m.x, m.y)));
     showToast(team.length === 1
       ? `⚽ ${initiator.name} juega sola con la pelota`
       : `⚽ ¡${team.length} criaturas juegan a pasarse la pelota!`);
@@ -2350,6 +2620,12 @@
     c.playPath = [];
     c.detourTimer = 0;
     c.escapeWaypoint = null;
+    c.playTargetId = null;
+    c.playTargetTimer = 0;
+    c.zoneId = null;
+    c.zoneSpotIndex = null;
+    c.zoneArrived = false;
+    c.instrument = null;
     // Descanso breve y a jugar otra vez: así juegan mucho más seguido.
     c.playCooldown = 5 + Math.random() * 7;
   }
@@ -2391,12 +2667,17 @@
       other.state !== 'sleeping' &&
       other.state !== 'eating' &&
       other.state !== 'drinking' &&
+      other.state !== 'sick_bed' &&
+      other.state !== 'pooping' &&
+      other.state !== 'falling_asleep' &&
+      other.state !== 'waking_up' &&
       !other.injured &&
       !other.playMode &&
       other.id !== initiator.id &&
       (isCreatureInsideCabin(other)
         ? state.cabin.doorOpen
-        : initiatorArea.has(`${Math.floor(other.x / TILE_SIZE)},${Math.floor(other.y / TILE_SIZE)}`))
+        : (isCreatureInsideZone(other) ||
+           initiatorArea.has(`${Math.floor(other.x / TILE_SIZE)},${Math.floor(other.y / TILE_SIZE)}`)))
     ).sort((a, b) =>
       Math.hypot(a.x - initiator.x, a.y - initiator.y) - Math.hypot(b.x - initiator.x, b.y - initiator.y)
     );
@@ -2446,6 +2727,9 @@
           m.playCenterX = spot ? spot.x : cx;
           m.playCenterY = spot ? spot.y : cy;
           m.playMigrationTimer = 10 + Math.random() * 6;
+          m.playTargetId = null;
+          m.playTargetTimer = 0;
+          m.playTargetPatience = 4 + Math.random() * 3;
           m.escapeWaypoint = null;
           m.escapeTimer = 0;
           m.playTimer = tagTime;
@@ -2465,24 +2749,298 @@
     return true;
   }
 
+
+  // ==========================================
+  // ZONAS CON TECHO: BAILE, PARQUE, LECTURA E INSTRUMENTOS
+  // ==========================================
+  const ZONE_SPOTS = {
+    dance: [[2.5,1.15],[3.75,1.7],[3.75,2.95],[2.5,3.35],[1.25,2.95],[1.25,1.7]],
+    park: [[1.05,1.35],[2.65,1.55],[4.05,1.55],[2.95,3.05],[4.05,3.05]],
+    reading: [[1.15,2.55],[2.25,3.05],[3.25,2.55],[4.05,3.05]],
+    music: [[1.0,1.65],[2.05,2.8],[3.15,2.8],[4.1,1.65]]
+  };
+  const INSTRUMENTS = [
+    { key: 'bateria', name: 'Batería', icon: '🥁', beat: 0.55 },
+    { key: 'guitarra', name: 'Guitarra', icon: '🎸', beat: 0.8 },
+    { key: 'bajo_electrico', name: 'Bajo eléctrico', icon: '🎸', beat: 1.05 },
+    { key: 'teclado', name: 'Teclado', icon: '🎹', beat: 1.3 }
+  ];
+
+  function getZoneMembers(zoneId, mode) {
+    return state.creatures.filter(m => m.state === 'playing' && m.playMode === mode && m.zoneId === zoneId);
+  }
+
+  function canJoinZoneActivity(o) {
+    return !!o && o.sicknessLevel === 0 && o.energy > 16 && o.hunger > 20 && o.thirst > 20 &&
+      o.state !== 'sleeping' && o.state !== 'eating' && o.state !== 'drinking' &&
+      o.state !== 'sick_bed' && o.state !== 'pooping' &&
+      o.state !== 'falling_asleep' && o.state !== 'waking_up' &&
+      !o.injured && !o.playMode && (!isCreatureInsideCabin(o) || state.cabin.doorOpen);
+  }
+
+  function getZoneSpotPosition(zone, mode, spotIndex) {
+    const spots = ZONE_SPOTS[mode] || ZONE_SPOTS.dance;
+    const spot = spots[Math.abs(spotIndex || 0) % spots.length];
+    return { x: (zone.gx + spot[0]) * TILE_SIZE, y: (zone.gy + spot[1]) * TILE_SIZE };
+  }
+
+  function setZonePlayer(m, zone, def, ids, timer, spotIndex) {
+    m.state = 'playing';
+    m.playMode = def.mode;
+    m.playGroupIds = ids;
+    m.playTimer = timer;
+    m.zoneId = zone.id;
+    m.zoneSpotIndex = spotIndex;
+    m.zoneArrived = false;
+    m.instrument = def.mode === 'music' ? INSTRUMENTS[spotIndex % INSTRUMENTS.length] : null;
+    m.soundTimer = 0.3 + Math.random() * 0.8;
+    m.parkPhase = Math.random() * 4;
+    m.path = [];
+    m.playPath = [];
+    m.targetAction = null;
+  }
+
+  // Una criatura sola o varias disfrutan la zona; también pueden unirse
+  // a una actividad ya empezada hasta llenar su capacidad.
+  function startZoneActivity(initiator, zoneType) {
+    const zone = state.structures.find(s => s.type === zoneType);
+    if (!zone || !canJoinZoneActivity(initiator)) return false;
+    const def = ZONE_DEFS[zoneType];
+    const current = getZoneMembers(zone.id, def.mode);
+    if (current.length >= def.capacity) return false;
+    const usedSpots = new Set(current.map(m => m.zoneSpotIndex));
+    const freeSpots = ZONE_SPOTS[def.mode].map((_, i) => i).filter(i => !usedSpots.has(i));
+    if (!freeSpots.length) return false;
+
+    if (current.length > 0) {
+      const spotIndex = def.mode === 'music'
+        ? freeSpots[Math.floor(Math.random() * freeSpots.length)]
+        : freeSpots[0];
+      const ids = [...current.map(m => m.id), initiator.id];
+      for (const m of current) m.playGroupIds = ids;
+      setZonePlayer(initiator, zone, def, ids, Math.max(16, current[0].playTimer), spotIndex);
+      showToast(`${def.icon} ${initiator.name} se unió a la ${def.name} (${ids.length}/${def.capacity})`);
+      return true;
+    }
+
+    const centerX = (zone.gx + zone.w / 2) * TILE_SIZE;
+    const centerY = (zone.gy + zone.h / 2) * TILE_SIZE;
+    const others = state.creatures
+      .filter(o => o.id !== initiator.id && canJoinZoneActivity(o))
+      .sort((a, b) => Math.hypot(a.x - centerX, a.y - centerY) - Math.hypot(b.x - centerX, b.y - centerY));
+    const wanted = Math.min(def.capacity, others.length + 1,
+      1 + Math.floor(Math.pow(Math.random(), 0.65) * def.capacity));
+    const team = [initiator, ...others.slice(0, wanted - 1)];
+    const ids = team.map(m => m.id);
+    const timer = 35 + Math.random() * 18;
+    let spotOrder = ZONE_SPOTS[def.mode].map((_, i) => i);
+    if (def.mode === 'music') {
+      // Sola puede tocar cualquier instrumento; en grupo, uno distinto cada una.
+      spotOrder.sort(() => Math.random() - 0.5);
+    }
+    team.forEach((m, idx) => setZonePlayer(m, zone, def, ids, timer, spotOrder[idx]));
+    showToast(team.length === 1
+      ? `${def.icon} ${initiator.name} va a la ${def.name}`
+      : `${def.icon} ¡${team.length} criaturas van a la ${def.name}!`);
+    return true;
+  }
+
+  // Al mover/soltar una criatura dentro de una zona, empieza a hacer
+  // la actividad de esa zona (bailar, parque, leer o tocar).
+  function dropCreatureInZone(c, zone) {
+    if (!c || !zone || !isZoneType(zone.type)) return false;
+    const def = ZONE_DEFS[zone.type];
+    if (c.playMode === def.mode && c.zoneId === zone.id) return true;
+    if (c.injured || c.sicknessLevel > 0) {
+      showToast(`🩹 ${c.name} no puede usar la ${def.name} hasta recuperarse`);
+      return false;
+    }
+    if (c.playMode) endCreaturePlay(c);
+    c.state = 'idle';
+    c.path = [];
+    c.playPath = [];
+    c.targetAction = null;
+    c.playCooldown = 0;
+    if (startZoneActivity(c, zone.type)) return true;
+    showToast(`${def.icon} La ${def.name} está llena (${def.capacity}/${def.capacity})`);
+    return false;
+  }
+
+  function isZoneActive(zone) {
+    const def = ZONE_DEFS[zone.type];
+    return !!def && state.creatures.some(c => c.state === 'playing' &&
+      c.playMode === def.mode && c.zoneId === zone.id && c.zoneArrived);
+  }
+
+  function updateZoneActivity(c, dt, sp) {
+    const zone = state.structures.find(s => s.id === c.zoneId && isZoneType(s.type));
+    if (!zone) return true;
+    const def = ZONE_DEFS[zone.type];
+    const spot = getZoneSpotPosition(zone, def.mode, c.zoneSpotIndex);
+    if (!c.zoneArrived) {
+      moveCreatureToward(c, spot.x, spot.y, sp.speed * 1.08, dt);
+      if (Math.hypot(spot.x - c.x, spot.y - c.y) < 8) {
+        c.zoneArrived = true;
+        c.soundTimer = 0.25 + Math.random() * 0.7;
+        if (def.mode === 'dance') AudioFX.play('baile');
+        if (def.mode === 'music' && c.instrument) AudioFX.play(c.instrument.key);
+      }
+      return false;
+    }
+
+    const centerX = (zone.gx + zone.w / 2) * TILE_SIZE;
+    const centerY = (zone.gy + 2.25) * TILE_SIZE;
+    const now = performance.now() / 1000;
+    if (def.mode === 'dance') {
+      // Bailan en círculo bajo la bola disco encendida.
+      const team = getZoneMembers(zone.id, 'dance');
+      const angle = now * 1.15 + (c.zoneSpotIndex || 0) * (Math.PI * 2 / Math.max(1, team.length));
+      const tx = centerX + Math.cos(angle) * TILE_SIZE * 1.25;
+      const ty = centerY + Math.sin(angle) * TILE_SIZE * 0.82;
+      moveCreatureToward(c, tx, ty, sp.speed * 1.05, dt);
+      c.bobPhase += dt * 9;
+      const leader = team[0];
+      if (leader && leader.id === c.id) {
+        c.soundTimer = (c.soundTimer || 0) - dt;
+        if (c.soundTimer <= 0) {
+          c.soundTimer = 7 + Math.random() * 3;
+          AudioFX.play('baile');
+        }
+      }
+    } else if (def.mode === 'park') {
+      c.parkPhase = ((c.parkPhase || 0) + dt) % 4.4;
+      if (c.zoneSpotIndex === 0) {
+        // Resbaladilla: sube, se desliza y vuelve a subir.
+        const phase = c.parkPhase;
+        let tx, ty;
+        if (phase < 1.5) {
+          const t = phase / 1.5;
+          tx = (zone.gx + 0.85 + t * 1.05) * TILE_SIZE;
+          ty = (zone.gy + 1.15 + t * 1.35) * TILE_SIZE;
+        } else {
+          const t = (phase - 1.5) / 2.9;
+          tx = (zone.gx + 1.9 - t * 1.05) * TILE_SIZE;
+          ty = (zone.gy + 2.5 - t * 1.35) * TILE_SIZE;
+        }
+        moveCreatureToward(c, tx, ty, sp.speed * 1.15, dt);
+      } else if (c.zoneSpotIndex === 1 || c.zoneSpotIndex === 2) {
+        // Sube y baja: los extremos se mueven en sentidos opuestos.
+        const dir = c.zoneSpotIndex === 1 ? 1 : -1;
+        const ty = spot.y + Math.sin(now * 2.6) * 9 * dir;
+        moveCreatureToward(c, spot.x, ty, sp.speed * 0.8, dt);
+      } else {
+        // Columpios: se mecen de un lado a otro.
+        const tx = spot.x + Math.sin(now * 2.2 + c.zoneSpotIndex) * 13;
+        moveCreatureToward(c, tx, spot.y, sp.speed * 0.85, dt);
+      }
+      c.bobPhase += dt * 6;
+    } else if (def.mode === 'reading') {
+      if (Math.hypot(spot.x - c.x, spot.y - c.y) > 5) {
+        moveCreatureToward(c, spot.x, spot.y, sp.speed * 0.7, dt);
+      }
+      if (Math.random() < dt * 0.35) c.facing *= -1;
+      c.bobPhase += dt * 1.6;
+    } else if (def.mode === 'music') {
+      if (Math.hypot(spot.x - c.x, spot.y - c.y) > 5) {
+        moveCreatureToward(c, spot.x, spot.y, sp.speed * 0.85, dt);
+      }
+      c.bobPhase += dt * 7;
+      c.facing = spot.x >= c.x ? 1 : -1;
+      // Cada instrumento suena con su propio ritmo desde la carpeta
+      // "sonidos"; entre varias hacen música juntas.
+      c.soundTimer = (c.soundTimer || 0) - dt;
+      if (c.soundTimer <= 0 && c.instrument) {
+        AudioFX.play(c.instrument.key);
+        c.soundTimer = c.instrument.beat * (0.9 + Math.random() * 0.25);
+        c.happiness = Math.min(100, c.happiness + 0.6);
+      }
+    }
+    return false;
+  }
+
+  // Si la pelota quedó dentro de una zona o la cabaña (arrastrada o al
+  // construir encima), sale al borde libre más cercano: nunca se queda
+  // ni juega adentro de las zonas.
+  function ejectBallFromShelter(ball) {
+    const gx = Math.floor(ball.x / TILE_SIZE), gy = Math.floor(ball.y / TILE_SIZE);
+    if (!getShelterIdAtCell(gx, gy) && !isBathCell(gx, gy)) return false;
+    let best = null, bestD = Infinity;
+    for (let r = 1; r <= 8; r++) {
+      for (let dx = -r; dx <= r; dx++) {
+        for (let dy = -r; dy <= r; dy++) {
+          const nx = gx + dx, ny = gy + dy;
+          if (!isTileWalkable(nx, ny) || getShelterIdAtCell(nx, ny) || isBathCell(nx, ny)) continue;
+          const d = Math.hypot(nx - gx, ny - gy);
+          if (d < bestD) { bestD = d; best = { gx: nx, gy: ny }; }
+        }
+      }
+      if (best) break;
+    }
+    if (!best) return false;
+    ball.x = (best.gx + 0.5) * TILE_SIZE;
+    ball.y = (best.gy + 0.5) * TILE_SIZE;
+    ball.vx = 0;
+    ball.vy = 0;
+    return true;
+  }
+
   function updateBall(dt) {
     if (!state.ball) return;
     if (draggingEntity && draggingEntity.kind === 'ball') return;
     const ball = state.ball;
+    ejectBallFromShelter(ball);
 
     // El juego de pelota viaja a otras zonas del mapa cada cierto tiempo:
     // el círculo se mueve a un claro de una zona poco visitada (del mismo
     // lado de las cercas) y el equipo se traslada pasándose la pelota.
     const ballTeam = getBallGameMembers();
-    if (ballTeam.length > 0) {
+    if (ballTeam.length > 1 && ball.regrouping) {
+      // Todas se mueven juntas a la zona del centro, donde la cerca no
+      // estorba; los pases se reanudan cuando ya están reunidas ahí.
+      ball.regroupTimer = (ball.regroupTimer || 0) + dt;
+      const ready = m => !isCreatureSheltered(m) &&
+        Math.hypot(m.x - ball.gameCenterX, m.y - ball.gameCenterY) <= TILE_SIZE * 6.5 &&
+        isLineClearForPlay(ball.gameCenterX, ball.gameCenterY, m.x, m.y);
+      const gathered = ballTeam.every(ready);
+      // Anti-traba: si tardan demasiado en reunirse, se busca un área
+      // amplia más cercana a la pelota y se llevan la pelota ahí.
+      if (!gathered && ball.regroupTimer > 14) {
+        ball.regroupTimer = 0;
+        const spot = findSpaciousBallArea(ballTeam.length, ball.x, ball.y, 18);
+        if (spot) {
+          ball.gameCenterX = spot.x;
+          ball.gameCenterY = spot.y;
+          ball.slots = computeBallSlots(ballTeam);
+          ball._slotsTeamKey = ballTeam.map(m => m.id).join(',');
+        }
+      }
+      // Si casi todas ya están listas, el juego sigue sin trabarse
+      // esperando a una sola que viene de lejos.
+      const readyCount = ballTeam.filter(ready).length;
+      if (gathered || (ball.regroupTimer > 8 && readyCount >= Math.max(2, ballTeam.length - 1))) {
+        ball.regrouping = false;
+        ball.regroupTimer = 0;
+      }
+    }
+    if (ballTeam.length > 0 && !ball.regrouping) {
       ball.gameCenterTimer = (ball.gameCenterTimer ?? 10) - dt;
       if (ball.gameCenterTimer <= 0) {
         ball.gameCenterTimer = 10 + Math.random() * 6;
         const spot = findExplorationSpot(ballTeam[0], { forPlay: true, reference: ball });
         if (spot && Math.hypot(spot.x - (ball.gameCenterX ?? ball.x), spot.y - (ball.gameCenterY ?? ball.y)) > TILE_SIZE * 4) {
-          ball.gameCenterX = spot.x;
-          ball.gameCenterY = spot.y;
-          ball.slots = computeBallSlots(ballTeam);
+          // El nuevo centro debe ser un área amplia donde quepan todas.
+          const spacious = ballTeam.length > 1
+            ? findSpaciousBallArea(ballTeam.length, spot.x, spot.y, 12)
+            : null;
+          const dest = spacious || spot;
+          if (ballTeam.length === 1 || spacious) {
+            ball.gameCenterX = dest.x;
+            ball.gameCenterY = dest.y;
+            ball.slots = computeBallSlots(ballTeam);
+            ball._slotsTeamKey = ballTeam.map(m => m.id).join(',');
+            ball.regrouping = ballTeam.length > 1;
+            ball.regroupTimer = 0;
+          }
         }
       }
     }
@@ -2497,7 +3055,7 @@
         const nx = ball.x + ball.vx * subDt;
         const gx = Math.floor(nx / TILE_SIZE);
         const gy = Math.floor(ball.y / TILE_SIZE);
-        if (isTileWalkable(gx, gy) && !isCellInsideCabin(gx, gy) && !isBathCell(gx, gy)) {
+        if (isTileWalkable(gx, gy) && !isCellInsideCabin(gx, gy) && !isCellInsideZone(gx, gy) && !isBathCell(gx, gy)) {
           ball.x = nx;
         } else {
           ball.vx *= -0.6;
@@ -2505,7 +3063,7 @@
         const ny = ball.y + ball.vy * subDt;
         const gy2 = Math.floor(ny / TILE_SIZE);
         const gx2 = Math.floor(ball.x / TILE_SIZE);
-        if (isTileWalkable(gx2, gy2) && !isCellInsideCabin(gx2, gy2) && !isBathCell(gx2, gy2)) {
+        if (isTileWalkable(gx2, gy2) && !isCellInsideCabin(gx2, gy2) && !isCellInsideZone(gx2, gy2) && !isBathCell(gx2, gy2)) {
           ball.y = ny;
         } else {
           ball.vy *= -0.6;
@@ -2520,6 +3078,124 @@
     }
   }
 
+
+  // Hacer del baño toma un momento distinto cada vez, en el baño o donde sea.
+  function startPooping(c, inBath, bathId = null) {
+    c.state = 'pooping';
+    c.actionTimer = 2.6 + Math.random() * 4.2;
+    c.poopInBath = !!inBath;
+    c.poopBathId = bathId;
+    c.path = [];
+    c.playPath = [];
+    c.targetAction = null;
+    c.targetObjId = null;
+  }
+
+  function finishPooping(c) {
+    c.potty = 0;
+    c.state = 'idle';
+    c.actionTimer = 0;
+    if (c.poopInBath) {
+      AudioFX.play('moneda');
+      const bath = state.structures.find(s => s.id === c.poopBathId && s.type === 'bath');
+      c.poopInBath = false;
+      c.poopBathId = null;
+      if (bath) {
+        // Ya terminó: sale del baño.
+        const exits = [];
+        for (let x = bath.gx - 1; x <= bath.gx + bath.w; x++) {
+          for (let y = bath.gy - 1; y <= bath.gy + bath.h; y++) {
+            if (!isBathCell(x, y) && isTileWalkable(x, y) && !getShelterIdAtCell(x, y)) {
+              exits.push({ gx: x, gy: y });
+            }
+          }
+        }
+        const cgx = Math.floor(c.x / TILE_SIZE), cgy = Math.floor(c.y / TILE_SIZE);
+        exits.sort((a, b) => Math.hypot(a.gx - cgx, a.gy - cgy) - Math.hypot(b.gx - cgx, b.gy - cgy));
+        for (const ex of exits.slice(0, 5)) {
+          if (assignCreatureGoal(c, ex.gx, ex.gy, 'wander')) break;
+        }
+      }
+    } else {
+      state.poops.push({
+        id: Date.now() + Math.random(),
+        creatureId: c.id,
+        x: c.x,
+        y: c.y + 8,
+        inBath: false
+      });
+      AudioFX.play('popo');
+      autoSaveDevice(false);
+      showToast(`💩 ${c.name} hizo popó en el suelo. Arrástrala al baño 2x2 y lleva a ${c.name} a verla.`);
+    }
+  }
+
+  // Dormirse y despertarse también toma un momento variado cada vez.
+  function startFallingAsleep(c, bedId) {
+    c.state = 'falling_asleep';
+    c.assignedBedId = bedId;
+    c.actionTimer = 2 + Math.random() * 3.4;
+    c.path = [];
+    c.playPath = [];
+    c.targetAction = null;
+  }
+
+  // Herida por mordida: solo se cura con medicamento en cama + caricias
+  // en cama, y luego esperando un día completo de juego en la cama.
+  function injuryTreatmentStatus(c) {
+    if (!c.injured) return '';
+    if (c.injuryRecoveryTimer !== null && c.injuryRecoveryTimer !== undefined) {
+      const pct = Math.max(0, Math.min(100, Math.round((1 - c.injuryRecoveryTimer / DAY_DURATION_SEC) * 100)));
+      return `🩹 Recuperándose en cama: ${pct}% de un día`;
+    }
+    const needs = [];
+    if (!c.injuryMedicineGiven) needs.push('💊 medicamento en cama');
+    if (!c.injuryPettingGiven) needs.push('✋ caricias en cama');
+    return `🩹 Herida: falta ${needs.join(' + ')}`;
+  }
+
+  function maybeStartInjuryRecovery(c) {
+    if (!c.injured || !c.injuryMedicineGiven || !c.injuryPettingGiven) return false;
+    if (c.injuryRecoveryTimer !== null && c.injuryRecoveryTimer !== undefined) return true;
+    if (!isCreatureOnBed(c)) return false;
+    c.injuryRecoveryTimer = DAY_DURATION_SEC;
+    c.injuryRecoveryStartHealth = c.health;
+    showToast(`🩹 ${c.name} recibió medicamento y caricias: tardará un día en curarse en la cama`);
+    autoSaveDevice(false);
+    return true;
+  }
+
+  // Enfermedad: tras el medicamento en cama tarda un rato en curarse,
+  // más tiempo entre mayor sea el nivel. Debe descansar en la cama.
+  function sicknessRecoveryStatus(c) {
+    if (c.sicknessRecoveryTimer === null || c.sicknessRecoveryTimer === undefined) return '';
+    const duration = c.sicknessRecoveryDuration || 1;
+    const pct = Math.max(0, Math.min(100, Math.round((1 - c.sicknessRecoveryTimer / duration) * 100)));
+    return `🤒💊 Curándose en cama: ${pct}%`;
+  }
+
+  function startSicknessRecovery(c) {
+    if (c.sicknessLevel <= 0) return false;
+    if (c.sicknessRecoveryTimer !== null && c.sicknessRecoveryTimer !== undefined) return true;
+    const duration = 35 + c.sicknessLevel * 25 + Math.random() * 20;
+    c.sicknessRecoveryTimer = duration;
+    c.sicknessRecoveryDuration = duration;
+    c.sicknessRecoveryStartHealth = c.health;
+    c.sicknessRecoveryTargetHealth = Math.min(100, c.health + 35);
+    c.sicknessProgress = 0;
+    showToast(`💊 ${c.name} tomó el medicamento: tardará un rato en curarse descansando en la cama`);
+    autoSaveDevice(false);
+    return true;
+  }
+
+  function startWakingUp(c, reason = '') {
+    if (c.state === 'waking_up') return;
+    c.state = 'waking_up';
+    c.actionTimer = 1.6 + Math.random() * 3;
+    c.wakeReason = reason;
+    c.path = [];
+  }
+
   function updateCreatures(dt) {
     const extTemp = getExteriorTemp();
     const cabTemp = getCabinTemp();
@@ -2530,7 +3206,8 @@
 
     const occupiedBedIds = new Set();
     for (const c of state.creatures) {
-      if ((c.state === 'sleeping' || c.state === 'sick_bed') && c.assignedBedId) {
+      if ((c.state === 'sleeping' || c.state === 'sick_bed' ||
+           c.state === 'falling_asleep' || c.state === 'waking_up') && c.assignedBedId) {
         occupiedBedIds.add(c.assignedBedId);
       } else {
         c.assignedBedId = null;
@@ -2570,12 +3247,13 @@
       }
 
       const isSleepingNow = c.state === 'sleeping';
-      const hungerDecayRate = isSleepingNow ? 0.11 : 0.38;
-      const thirstDecayRate = isSleepingNow ? 0.13 : 0.48;
+      const isRestingNow = isSleepingNow || c.state === 'falling_asleep' || c.state === 'waking_up';
+      const hungerDecayRate = isRestingNow ? 0.11 : 0.38;
+      const thirstDecayRate = isRestingNow ? 0.13 : 0.48;
       c.hunger = Math.max(0, c.hunger - dt * hungerDecayRate);
       c.thirst = Math.max(0, c.thirst - dt * thirstDecayRate);
-      c.potty = Math.min(100, c.potty + dt * (isSleepingNow ? 0.18 : 0.45));
-      c.happiness = Math.max(0, c.happiness - dt * (isSleepingNow ? 0.04 : 0.14));
+      c.potty = Math.min(100, c.potty + dt * (isRestingNow ? 0.18 : 0.45));
+      c.happiness = Math.max(0, c.happiness - dt * (isRestingNow ? 0.04 : 0.14));
 
       // Bono por dormir: de noche, al quedarse dormida aparece una moneda (5 🪙) sobre ella
       if (isNight && isSleepingNow) {
@@ -2586,20 +3264,34 @@
         }
       }
 
-      // Criatura mordida (herida): solo se recupera en cama y no se mueve de donde la mordieron
+      // Criatura mordida (herida): no se cura sola ni solo durmiendo.
+      // Necesita medicamento en cama + caricias en cama y esperar un día.
       if (c.injured) {
         const bedUnder = isCreatureOnBed(c);
-        const inBedNow = (c.state === 'sleeping' || c.state === 'sick_bed') && bedUnder;
+        const inBedNow = (c.state === 'sleeping' || c.state === 'sick_bed' ||
+          c.state === 'falling_asleep' || c.state === 'waking_up') && bedUnder;
         if (inBedNow) {
-          if (c.health >= 100) {
-            c.injured = false;
-            showToast(`💚 ${c.name} se recuperó de la mordida`);
-            autoSaveDevice(false);
+          maybeStartInjuryRecovery(c);
+          if (c.injuryRecoveryTimer !== null && c.injuryRecoveryTimer !== undefined) {
+            c.injuryRecoveryTimer = Math.max(0, c.injuryRecoveryTimer - dt);
+            const startHealth = c.injuryRecoveryStartHealth ?? c.health;
+            const progress = 1 - c.injuryRecoveryTimer / DAY_DURATION_SEC;
+            c.health = Math.min(100, startHealth + (100 - startHealth) * progress);
+            if (c.injuryRecoveryTimer <= 0) {
+              c.health = 100;
+              c.injured = false;
+              c.injuryMedicineGiven = false;
+              c.injuryPettingGiven = false;
+              c.injuryRecoveryTimer = null;
+              c.injuryRecoveryStartHealth = null;
+              showToast(`💚 ${c.name} se curó de la mordida tras un día en cama`);
+              autoSaveDevice(false);
+            }
           }
         } else if (bedUnder && c.sicknessLevel === 0 && c.hunger > 10 && c.thirst > 10) {
-          c.state = 'sleeping';
-          c.assignedBedId = bedUnder.id;
-          c.path = [];
+          if (c.state !== 'falling_asleep' && c.state !== 'waking_up') {
+            startFallingAsleep(c, bedUnder.id);
+          }
         } else if (c.state !== 'injured') {
           c.state = 'injured';
           c.path = [];
@@ -2609,24 +3301,64 @@
         }
       }
 
-      // Recuperación de vida muy poco a poco mientras duermen
-      if (c.state === 'sleeping' && c.health < 100) {
+      // Curación de enfermedad tras el medicamento: avanza solo
+      // descansando en la cama; fuera de la cama se pausa.
+      if (c.sicknessLevel > 0 && c.sicknessRecoveryTimer !== null && c.sicknessRecoveryTimer !== undefined) {
+        const bedUnderSick = isCreatureOnBed(c);
+        const restingInBed = bedUnderSick && (c.state === 'sick_bed' || c.state === 'sleeping' ||
+          c.state === 'falling_asleep' || c.state === 'waking_up');
+        if (restingInBed) {
+          c.sicknessRecoveryTimer = Math.max(0, c.sicknessRecoveryTimer - dt);
+          const duration = c.sicknessRecoveryDuration || 1;
+          const progress = 1 - c.sicknessRecoveryTimer / duration;
+          const startHealth = c.sicknessRecoveryStartHealth ?? c.health;
+          const targetHealth = c.sicknessRecoveryTargetHealth ?? Math.min(100, startHealth + 35);
+          if (!c.injured) {
+            c.health = Math.min(100, startHealth + (targetHealth - startHealth) * progress);
+          }
+          if (c.sicknessRecoveryTimer <= 0) {
+            c.sicknessLevel = 0;
+            c.sicknessProgress = 0;
+            c.poopStepsCount = 0;
+            c.thermalExposureSec = 0;
+            c.sickCause = null;
+            c.sicknessRecoveryTimer = null;
+            c.sicknessRecoveryDuration = null;
+            c.sicknessRecoveryStartHealth = null;
+            c.sicknessRecoveryTargetHealth = null;
+            if (!c.injured) {
+              c.health = Math.max(c.health, targetHealth);
+              c.state = 'idle';
+              c.assignedBedId = null;
+            }
+            AudioFX.play('curar');
+            showToast(`💚 ${c.name} se curó de la enfermedad tras descansar en la cama`);
+            autoSaveDevice(false);
+          }
+        }
+      }
+
+      // Recuperación de vida mientras duermen (la herida por mordida no:
+      // esa solo avanza con medicamento + caricias + un día en cama).
+      if (!c.injured && c.state === 'sleeping' && c.health < 100) {
         c.health = Math.min(100, c.health + dt * 0.75);
+      } else if (!c.injured && (c.state === 'falling_asleep' || c.state === 'waking_up') && c.health < 100) {
+        c.health = Math.min(100, c.health + dt * 0.35);
       }
 
       // Si duermen y tienen 10% o menos de sed o hambre, se despiertan
+      // poco a poco, tardando un momento distinto cada vez.
       if (isSleepingNow && (c.hunger <= 10 || c.thirst <= 10)) {
-        c.state = 'idle';
-        c.assignedBedId = null;
-        occupiedBedIds.delete(c.assignedBedId);
         const needTxt = c.thirst <= 10 && c.hunger <= 10 ? 'hambre y sed (10%)' : (c.thirst <= 10 ? 'sed (10%)' : 'hambre (10%)');
-        showToast(`⏰ ${c.name} despertó porque tiene ${needTxt}`);
+        startWakingUp(c, needTxt);
+        showToast(`⏰ ${c.name} se está despertando porque tiene ${needTxt}`);
       }
 
       const gx = Math.floor(c.x / TILE_SIZE);
       const gy = Math.floor(c.y / TILE_SIZE);
       const insideCabin = isCellInsideCabin(gx, gy);
-      const localTemp = insideCabin ? cabTemp : extTemp;
+      const insideZone = isCreatureInsideZone(c);
+      const localTemp = insideZone ? 21 : (insideCabin ? cabTemp : extTemp); // bajo el techo de una zona se resguardan del frío y del calor
 
       if (state.ball && !ballGameOn && !insideCabin && c.state !== 'sleeping' && !c.injured && Math.hypot(state.ball.x - c.x, state.ball.y - c.y) < 24 && c.sicknessLevel === 0) {
         if ((c.playCooldown || 0) <= 0 && c.state !== 'playing' && startBallGame(c)) {
@@ -2648,10 +3380,21 @@
       }
 
       if (c.state === 'playing') {
-        c.playTimer = (c.playTimer || 0) - dt;
+        // Mientras se reúnen en el área amplia, el reloj del juego se
+        // pausa: ya no se les acaba el tiempo a medio camino y se van.
+        const regroupPause = c.playMode === 'ball' && state.ball && state.ball.regrouping;
+        if (!regroupPause) c.playTimer = (c.playTimer || 0) - dt;
         c.happiness = Math.min(100, c.happiness + dt * 3.8);
-        const longGame = c.playMode === 'tag_group' || c.playMode === 'ball';
-        c.energy = Math.max(0, c.energy - dt * (longGame ? 0.26 : 0.45));
+        const zoneModes = ['dance', 'park', 'reading', 'music'];
+        const longGame = c.playMode === 'tag_group' || c.playMode === 'ball' || zoneModes.includes(c.playMode);
+        if (c.playMode === 'reading' && c.zoneArrived) {
+          c.energy = Math.min(100, c.energy + dt * 1.1);
+        } else {
+          const drain = c.playMode === 'dance' || c.playMode === 'park' ? 0.3
+            : c.playMode === 'music' ? 0.18
+            : longGame ? 0.26 : 0.45;
+          c.energy = Math.max(0, c.energy - dt * drain);
+        }
         let endNow = false;
 
         // Movimiento suave respetando paredes de la cabaña
@@ -2735,22 +3478,48 @@
             }
 
             if (c.id === tagger.id) {
-              // Perseguir a la más cercana (no atrapa de vuelta a la anterior
-              // enseguida), creando paseos que esquivan cercas y objetos
-              // para alcanzarla aunque haya algo en medio.
+              // Perseguir a una presa creando paseos que esquivan cercas y
+              // objetos. Si no la alcanza pronto, o se le acerca otra,
+              // cambia de decisión y corretea a la otra.
               if (c.tagGraceTimer <= 0) {
-                const prey = team
-                  .filter(m => m.id !== c.id && m.id !== c.playPrevTaggerId && !isCreatureInsideCabin(m))
-                  .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]
-                  || team.find(m => m.id !== c.id);
+                const candidates = team
+                  .filter(m => m.id !== c.id && !isCreatureSheltered(m))
+                  .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y));
+                let prey = candidates.find(m => m.id === c.playTargetId) || null;
+                const nearest = candidates.find(m => m.id !== c.playPrevTaggerId) || candidates[0] || null;
+                c.playTargetTimer = (c.playTargetTimer || 0) + dt;
+                if (!prey) {
+                  prey = nearest;
+                  c.playTargetId = prey ? prey.id : null;
+                  c.playTargetTimer = 0;
+                  c.playTargetPatience = 4 + Math.random() * 3.5;
+                  c.playTargetStartDist = prey ? Math.hypot(prey.x - c.x, prey.y - c.y) : Infinity;
+                } else if (nearest && nearest.id !== prey.id) {
+                  const dPreyNow = Math.hypot(prey.x - c.x, prey.y - c.y);
+                  const dNearest = Math.hypot(nearest.x - c.x, nearest.y - c.y);
+                  const notClosing = dPreyNow > (c.playTargetStartDist || Infinity) * 0.72;
+                  const patienceOver = c.playTargetTimer >= (c.playTargetPatience || 5) && dPreyNow > TILE_SIZE * 2.6;
+                  const otherMuchCloser = dNearest < TILE_SIZE * 4 && dNearest < dPreyNow * 0.55;
+                  if ((patienceOver && notClosing) || otherMuchCloser) {
+                    prey = nearest;
+                    c.playTargetId = prey.id;
+                    c.playTargetTimer = 0;
+                    c.playTargetPatience = 4 + Math.random() * 3.5;
+                    c.playTargetStartDist = dNearest;
+                    c.playPath = [];
+                    c.playRepathTimer = 0;
+                  }
+                }
                 if (prey) {
                   const dPrey = Math.hypot(prey.x - c.x, prey.y - c.y);
-                  if (dPrey < 22 && !insideCabin) {
+                  if (dPrey < 22 && !isCreatureSheltered(c)) {
                     // ¡Atrapada! Ahora ella la trae y las demás echan a correr
                     for (const m of team) {
                       m.playTaggerId = prey.id;
                       m.playPrevTaggerId = c.id;
                       m.tagGraceTimer = 0;
+                      m.playTargetId = null;
+                      m.playTargetTimer = 0;
                       m.escapeWaypoint = null;
                       m.escapeTimer = 0;
                     }
@@ -2827,6 +3596,28 @@
             endNow = true;
           } else {
             const ball = state.ball;
+            // Si una cerca nueva separó a alguien del lado de la pelota,
+            // sale del juego en vez de jugar del otro lado de la cerca.
+            if (team[0] && team[0].id === c.id) {
+              ball.validateTimer = (ball.validateTimer || 0) - dt;
+              if (ball.validateTimer <= 0) {
+                ball.validateTimer = 1;
+                const ballAreaNow = getOutdoorArea(Math.floor(ball.x / TILE_SIZE), Math.floor(ball.y / TILE_SIZE));
+                const separated = team.filter(m => !isCreatureSheltered(m) &&
+                  !ballAreaNow.has(`${Math.floor(m.x / TILE_SIZE)},${Math.floor(m.y / TILE_SIZE)}`));
+                if (separated.length && separated.length < team.length) {
+                  for (const m of separated) endCreaturePlay(m);
+                  const remaining = getBallGameMembers();
+                  const ids = remaining.map(m => m.id);
+                  for (const m of remaining) m.playGroupIds = ids;
+                  if (!remaining.some(m => m.id === ball.passTo) && remaining.length) {
+                    ball.passTo = remaining[0].id;
+                  }
+                  ball.slots = computeBallSlots(remaining);
+                  ball._slotsTeamKey = ids.join(',');
+                }
+              }
+            }
             refreshBallGameCenter(team, false);
             if (!ball.slots || ball.slots.length !== team.length) {
               ball.slots = computeBallSlots(team);
@@ -2869,8 +3660,15 @@
               if (bd < 18 && !insideCabin && !(draggingEntity && draggingEntity.kind === 'ball')) {
                 // ¡Pase! Solo a compañeras con el camino libre de cercas y
                 // objetos; si no hay pase limpio, la conduce al claro.
-                const mates = team.filter(m => m.id !== c.id && !isCreatureInsideCabin(m) &&
-                  isLineClearForPlay(ball.x, ball.y, m.x, m.y));
+                const mates = ball.regrouping ? [] : team.filter(m => {
+                  if (m.id === c.id || isCreatureSheltered(m)) return false;
+                  const mateSlot = ball.slots[team.findIndex(x => x.id === m.id)] || m;
+                  // Solo recibe quien ya se movió a la misma zona abierta:
+                  // cerca de su lugar, sin cerca entre ella y la pelota.
+                  return Math.hypot(mateSlot.x - m.x, mateSlot.y - m.y) < TILE_SIZE * 2.2 &&
+                    Math.hypot(ball.x - m.x, ball.y - m.y) < TILE_SIZE * 9 &&
+                    isLineClearForPlay(ball.x, ball.y, m.x, m.y);
+                });
                 if (mates.length) {
                   mates.sort((a, b) => {
                     const slotA = ball.slots[team.findIndex(m => m.id === a.id)] || a;
@@ -2893,18 +3691,27 @@
                   c.happiness = Math.min(100, c.happiness + 3);
                   AudioFX.play('pelota');
                 } else if (c.soloKickCooldown <= 0) {
-                  const ang = Math.atan2(ball.gameCenterY - ball.y, ball.gameCenterX - ball.x);
-                  ball.vx = Math.cos(ang) * 120;
-                  ball.vy = Math.sin(ang) * 120;
+                  // Se lleva la pelota hacia el área amplia donde caben todas.
+                  const destX = ball.regrouping ? slot.x : ball.gameCenterX;
+                  const destY = ball.regrouping ? slot.y : ball.gameCenterY;
+                  const ang = Math.atan2(destY - ball.y, destX - ball.x);
+                  const distDest = Math.hypot(destX - ball.x, destY - ball.y);
+                  const v = Math.min(240, Math.max(110, distDest * 1.25));
+                  ball.vx = Math.cos(ang) * v;
+                  ball.vy = Math.sin(ang) * v;
                   c.soloKickCooldown = 0.8;
                   AudioFX.play('pelota');
                 }
-              } else if (ballSpd < 30 || bd < TILE_SIZE * 1.6 || c.ballFetching || insideCabin) {
+              } else if (ballSpd < 30 || bd < TILE_SIZE * 1.6 || c.ballFetching || isCreatureSheltered(c)) {
                 // Va por ella creando un paseo que esquiva todo lo que estorbe.
+                // Al reagruparse, quien la trae se mueve con ella a la zona
+                // del centro donde la cerca no estorba.
                 c.ballFetching = true;
                 const aimX = ball.x + (ball.vx || 0) * 0.22;
                 const aimY = ball.y + (ball.vy || 0) * 0.22;
-                moveCreatureToward(c, insideCabin ? slot.x : aimX, insideCabin ? slot.y : aimY, sp.speed * 1.2, dt);
+                const destX = isCreatureSheltered(c) ? slot.x : (ball.regrouping && bd < TILE_SIZE * 1.2 ? slot.x : aimX);
+                const destY = isCreatureSheltered(c) ? slot.y : (ball.regrouping && bd < TILE_SIZE * 1.2 ? slot.y : aimY);
+                moveCreatureToward(c, destX, destY, sp.speed * 1.2, dt);
               } else if (Math.hypot(slot.x - c.x, slot.y - c.y) > 8) {
                 moveCreatureToward(c, slot.x, slot.y, sp.speed, dt);
               } else {
@@ -2923,12 +3730,16 @@
               }
             }
           }
+        } else if (zoneModes.includes(c.playMode)) {
+          endNow = updateZoneActivity(c, dt, sp);
         } else {
           if (Math.random() < dt * 2.5) c.facing *= -1;
         }
 
         const minEnergy = longGame ? 10 : 22;
-        if (insideCabin && (!state.cabin.doorOpen || (c.playMode !== 'ball' && c.playMode !== 'tag_group'))) endNow = true;
+        if (insideCabin && !state.cabin.doorOpen) endNow = true;
+        if (insideCabin && state.cabin.doorOpen &&
+            !['ball', 'tag_group', ...zoneModes].includes(c.playMode)) endNow = true;
         if (endNow || c.playTimer <= 0 || c.energy < minEnergy || c.sicknessLevel > 0 || c.hunger < 12 || c.thirst < 12) {
           endCreaturePlay(c);
         }
@@ -2945,15 +3756,48 @@
           c.targetObjId = null;
           c.actionTimer = 0;
         }
+      } else if (c.state === 'pooping') {
+        // Se tarda un momento haciendo del baño y luego sale / termina.
+        if (c.poopInBath && !state.structures.some(s => s.id === c.poopBathId && s.type === 'bath')) {
+          c.poopInBath = false;
+          c.poopBathId = null;
+        }
+        c.actionTimer = (c.actionTimer || 0) - dt;
+        c.bobPhase += dt * 2;
+        if (c.actionTimer <= 0) finishPooping(c);
+      } else if (c.state === 'falling_asleep') {
+        const bedHere = isCreatureOnBed(c);
+        if (!bedHere) {
+          c.state = 'idle';
+          c.assignedBedId = null;
+        } else {
+          c.energy = Math.min(100, c.energy + dt * 1.5);
+          c.actionTimer = (c.actionTimer || 0) - dt;
+          if (c.actionTimer <= 0) c.state = 'sleeping';
+        }
       } else if (c.state === 'sleeping') {
         const bedHere = isCreatureOnBed(c);
         if (!bedHere) {
           c.state = 'idle';
+          c.assignedBedId = null;
         } else {
           c.energy = Math.min(100, c.energy + dt * 3.5);
-          if (c.energy >= 98 && !isNight && !isStorm && c.sicknessLevel === 0 && !c.injured) {
+          if (c.energy >= 98 && !isNight && !isStorm && c.sicknessLevel === 0 && !c.injured) { // herida: se queda en cama hasta curarse
+            startWakingUp(c, 'ya descansó');
+          }
+        }
+      } else if (c.state === 'waking_up') {
+        const bedHere = isCreatureOnBed(c);
+        if (!bedHere) {
+          c.state = 'idle';
+          c.assignedBedId = null;
+        } else {
+          c.energy = Math.min(100, c.energy + dt * 0.9);
+          c.actionTimer = (c.actionTimer || 0) - dt;
+          if (c.actionTimer <= 0) {
             c.state = 'idle';
             c.assignedBedId = null;
+            occupiedBedIds.delete(bedHere.id);
           }
         }
       } else {
@@ -3000,7 +3844,8 @@
       const poopTriggerActive = c.poopStepsCount >= SICKNESS_CONFIG.poopStepsRequired;
       const thermalTriggerActive = c.thermalExposureSec >= SICKNESS_CONFIG.thermalSecondsRequired;
 
-      if (poopTriggerActive || thermalTriggerActive) {
+      if ((poopTriggerActive || thermalTriggerActive) &&
+          (c.sicknessRecoveryTimer === null || c.sicknessRecoveryTimer === undefined)) {
         if (thermalTriggerActive) {
           c.sickCause = isExtremeCold ? 'cold' : 'heat';
         } else {
@@ -3022,12 +3867,14 @@
         c.sicknessProgress = Math.max(0, c.sicknessProgress - dt * 0.4);
       }
 
-      if (c.sicknessLevel === 3) {
+      const recoveringInBed = c.sicknessRecoveryTimer !== null && c.sicknessRecoveryTimer !== undefined &&
+        isCreatureOnBed(c);
+      if (c.sicknessLevel === 3 && !recoveringInBed) {
         anyLevel3Sick = true;
         c.health = Math.max(0, c.health - dt * 0.65);
-      } else if (c.sicknessLevel > 0) {
+      } else if (c.sicknessLevel > 0 && !recoveringInBed) {
         c.health = Math.max(0, c.health - dt * 0.18 * c.sicknessLevel);
-      } else if (!isSleepingNow && !c.injured && c.hunger > 25 && c.thirst > 25 && !uncomfortableTemp) {
+      } else if (c.sicknessLevel === 0 && !isSleepingNow && !c.injured && c.hunger > 25 && c.thirst > 25 && !uncomfortableTemp) {
         c.health = Math.min(100, c.health + dt * 0.25);
       }
 
@@ -3095,12 +3942,21 @@
           decided = tryGoToContainer(c, 'food', 'eat');
         }
 
+        // Con frío o calor extremo de día, se resguardan bajo el techo de una zona.
+        if (!decided && uncomfortableTemp && !isNight && !isStorm && c.energy >= 26 &&
+            c.sicknessLevel === 0 && (c.playCooldown || 0) <= 0) {
+          const shelterZones = state.structures.filter(s => isZoneType(s.type))
+            .sort(() => Math.random() - 0.5);
+          for (const zone of shelterZones) {
+            if (startZoneActivity(c, zone.type)) { decided = true; break; }
+          }
+        }
+
         if (!decided && (isNight || isStorm || uncomfortableTemp || c.energy < 26) && c.sicknessLevel === 0 && c.hunger > 10 && c.thirst > 10) {
           const freeBed = state.structures.find(s => s.type === 'bed' && !occupiedBedIds.has(s.id));
           if (freeBed) {
             if (gx === freeBed.gx && gy === freeBed.gy) {
-              c.state = 'sleeping';
-              c.assignedBedId = freeBed.id;
+              startFallingAsleep(c, freeBed.id);
               occupiedBedIds.add(freeBed.id);
               decided = true;
             } else if (state.cabin.doorOpen || insideCabin) {
@@ -3120,18 +3976,16 @@
             decided = assignCreatureGoal(c, bx, by, 'potty_bath', bath.id);
             allowBathEntry = false;
           } else if (c.potty >= 92) {
-            c.potty = 0;
-            state.poops.push({
-              id: Date.now() + Math.random(),
-              creatureId: c.id,
-              x: c.x,
-              y: c.y + 8,
-              inBath: false
-            });
-            AudioFX.play('popo');
-            autoSaveDevice(false);
-            showToast(`💩 ${c.name} hizo popó en el suelo. Arrástrala al baño 2x2 y lleva a ${c.name} a verla.`);
+            // Hace donde sea, tardándose un momento distinto cada vez.
+            startPooping(c, false);
+            decided = true;
           }
+        }
+
+        if (!decided && c.potty >= 97) {
+          // Ya no aguantó aunque el baño exista pero no pueda llegar.
+          startPooping(c, false);
+          decided = true;
         }
 
         // Pelota mucho más seguido: casi siempre que estén contentas y
@@ -3144,6 +3998,16 @@
         if (!decided && c.sicknessLevel === 0 && c.energy > 28 &&
             (c.playCooldown || 0) <= 0 && Math.random() < dt * 0.34) {
           decided = startGroupPlay(c);
+        }
+
+        // Bailar, parque, leer o tocar instrumentos en las zonas con techo.
+        if (!decided && c.sicknessLevel === 0 && (c.playCooldown || 0) <= 0 &&
+            Math.random() < dt * 0.24) {
+          const zones = state.structures.filter(s => isZoneType(s.type))
+            .sort(() => Math.random() - 0.5);
+          for (const zone of zones) {
+            if (startZoneActivity(c, zone.type)) { decided = true; break; }
+          }
         }
 
         if (!decided && Math.random() < 0.055) {
@@ -3253,7 +4117,9 @@
     // Las criaturas pueden traspasarse entre ellas: no se empujan (así nadie sale de la cerca)
 
     // Sonido de enfermedad: solo en Nivel 3 y se repite hasta que se cure o muera
-    if (state.creatures.some(m => m.sicknessLevel === 3)) {
+    const level3Untreated = state.creatures.some(m => m.sicknessLevel === 3 &&
+      (m.sicknessRecoveryTimer === null || m.sicknessRecoveryTimer === undefined || !isCreatureOnBed(m)));
+    if (level3Untreated) {
       AudioFX.startLoop('enfermo');
     } else {
       AudioFX.stopLoop('enfermo');
@@ -3261,7 +4127,8 @@
 
     const alarmEl = document.getElementById('urgent-alarm');
     if (anyLevel3Sick) {
-      const sickOne = state.creatures.find(c => c.sicknessLevel === 3);
+      const sickOne = state.creatures.find(c => c.sicknessLevel === 3 &&
+        (c.sicknessRecoveryTimer === null || c.sicknessRecoveryTimer === undefined || !isCreatureOnBed(c)));
       document.getElementById('urgent-alarm-text').textContent =
         `🚨 URGENCIA NIVEL 3: Arrastra a ${sickOne.name} a una cama y dale 💊 Medicina`;
       alarmEl.classList.add('active');
@@ -3274,8 +4141,7 @@
     if (c.targetAction === 'sleep') {
       const bed = state.structures.find(s => s.id === c.targetObjId);
       if (bed && !occupiedBedIds.has(bed.id) && c.hunger > 10 && c.thirst > 10) {
-        c.state = 'sleeping';
-        c.assignedBedId = bed.id;
+        startFallingAsleep(c, bed.id);
         occupiedBedIds.add(bed.id);
       } else {
         c.state = 'idle';
@@ -3300,25 +4166,8 @@
       }
       return;
     } else if (c.targetAction === 'potty_bath') {
-      c.potty = 0;
-      AudioFX.play('moneda');
-      c.state = 'idle';
-      c.targetAction = null;
-      // Sale del baño en cuanto termina
-      const bath = state.structures.find(s => s.id === c.targetObjId && s.type === 'bath');
-      if (bath) {
-        const exits = [];
-        for (let x = bath.gx - 1; x <= bath.gx + bath.w; x++) {
-          for (let y = bath.gy - 1; y <= bath.gy + bath.h; y++) {
-            if (!isBathCell(x, y) && isTileWalkable(x, y)) exits.push({ gx: x, gy: y });
-          }
-        }
-        const cgx = Math.floor(c.x / TILE_SIZE), cgy = Math.floor(c.y / TILE_SIZE);
-        exits.sort((a, b) => Math.hypot(a.gx - cgx, a.gy - cgy) - Math.hypot(b.gx - cgx, b.gy - cgy));
-        for (const ex of exits.slice(0, 4)) {
-          if (assignCreatureGoal(c, ex.gx, ex.gy, 'wander')) break;
-        }
-      }
+      // Se mete al baño, se tarda un momento haciendo y luego sale.
+      startPooping(c, true, c.targetObjId);
       return;
     } else if (c.targetAction === 'explore') {
       markCreatureZoneVisited(c);
@@ -3444,6 +4293,25 @@
       state.seasonsCompleted++;
       const unlockedBefore = state.unlockedSpecies || INITIAL_UNLOCKED_SPECIES;
       state.unlockedSpecies = getUnlockedSpeciesCount();
+    if (!Array.isArray(state.trees)) state.trees = [];
+    for (const t of state.trees) {
+      if (!t.id) t.id = Date.now() + Math.random();
+      if (t.growth === undefined) t.growth = 1;
+      if (t.planted === undefined) t.planted = false;
+      if (t.fruit === undefined) t.fruit = 0;
+      if (t.regenTimer === undefined) t.regenTimer = 0;
+    }
+    if (!Array.isArray(state.creatures)) state.creatures = [];
+    for (const c of state.creatures) {
+      if (c.zoneId === undefined) c.zoneId = null;
+      if (c.zoneArrived === undefined) c.zoneArrived = false;
+      if (c.playTargetId === undefined) c.playTargetId = null;
+      if (c.injuryMedicineGiven === undefined) c.injuryMedicineGiven = false;
+      if (c.injuryPettingGiven === undefined) c.injuryPettingGiven = false;
+      if (c.injuryRecoveryTimer === undefined) c.injuryRecoveryTimer = null;
+      if (c.sicknessRecoveryTimer === undefined) c.sicknessRecoveryTimer = null;
+      if (c.sicknessRecoveryDuration === undefined) c.sicknessRecoveryDuration = null;
+    }
       const newSpecies = Math.max(0, state.unlockedSpecies - unlockedBefore);
       autoSaveDevice(false);
       showToast(newSpecies > 0
@@ -3473,7 +4341,7 @@
       let targetCreature = null;
       let minD = Infinity;
       for (const c of state.creatures) {
-        const inCab = isCellInsideCabin(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
+        const inCab = isCreatureSheltered(c);
         if (!inCab) {
           const d = Math.hypot(c.x - p.x, c.y - p.y);
           if (d < minD) { minD = d; targetCreature = c; }
@@ -3498,7 +4366,7 @@
 
           const hitsFence = state.structures.some(s => s.type === 'fence' && s.gx === ngx && s.gy === ngy);
           const entersSafeZone = safeZoneGrid.has(`${ngx},${ngy}`);
-          if (!hitsFence && !entersSafeZone && !isCellInsideCabin(ngx, ngy)) {
+          if (!hitsFence && !entersSafeZone && !getShelterIdAtCell(ngx, ngy)) {
             p.x = nx;
             p.y = ny;
           }
@@ -3506,6 +4374,10 @@
           // Cada mordida baja 20% de vida (20 puntos sobre 100) y los lobos no muerden con tanta frecuencia
           targetCreature.health = Math.max(0, targetCreature.health - 20);
           targetCreature.lastAttackedByPredator = true;
+          targetCreature.injuryMedicineGiven = false;
+          targetCreature.injuryPettingGiven = false;
+          targetCreature.injuryRecoveryTimer = null;
+          targetCreature.injuryRecoveryStartHealth = null;
           p.biteCooldown = 3.8;
           AudioFX.play('lobo_mordida');
           const wasInjured = !!targetCreature.injured;
@@ -3572,8 +4444,15 @@
     }
 
     for (const t of state.trees) {
-      if (t.type === 'berry' && t.fruit < 3) {
-        t.regenTimer += dt;
+      if (t.planted && (t.growth ?? 1) < 1) {
+        t.growth = Math.min(1, (t.growth || 0) + dt / 45);
+        if (t.growth >= 1) {
+          t.fruit = Math.max(t.fruit || 0, 1);
+          showToast('🌳 ¡Tu árbol sembrado creció! Ya dará comida para cosechar');
+        }
+      }
+      if (t.type === 'berry' && t.fruit < 3 && (t.growth ?? 1) >= 1) {
+        t.regenTimer = (t.regenTimer || 0) + dt;
         if (t.regenTimer > 24) { t.fruit++; t.regenTimer = 0; }
       }
     }
@@ -3588,6 +4467,65 @@
   // ==========================================
   // CUSTOM DETAILED ARTWORK RENDERER
   // ==========================================
+
+  function isSunnyDaytime() {
+    return state.weather === 'clear' && !isNightTime() &&
+      state.timeOfDay >= 0.25 && state.timeOfDay <= 0.75;
+  }
+
+  // Sombras de nubes avanzando por el suelo y aves volando, solo de
+  // día con sol: sin lluvia, sin tormenta y sin noche.
+  function drawSkyLife() {
+    if (!isSunnyDaytime()) return;
+    const now = performance.now() / 1000;
+    const worldW = GRID_COLS * TILE_SIZE;
+    const worldH = GRID_ROWS * TILE_SIZE;
+
+    // Sombras suaves de nubes que se mueven con el viento.
+    for (let i = 0; i < 6; i++) {
+      const speed = 13 + i * 2.2;
+      const cx = ((i * 397 + now * speed) % (worldW + 520)) - 260;
+      const cy = 120 + i * 245 + Math.sin(now * 0.12 + i * 1.7) * 36;
+      ctx.fillStyle = 'rgba(15,23,42,0.13)';
+      for (const [ox, oy, rx, ry] of [[0,0,118,34],[72,10,88,27],[-76,12,82,25],[28,-18,76,24]]) {
+        ctx.beginPath();
+        ctx.ellipse(cx + ox, cy + oy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Bandadas de aves cruzando el cielo con alas que se mueven.
+    for (let flock = 0; flock < 3; flock++) {
+      const speed = 34 + flock * 9;
+      const baseX = ((flock * 613 + now * speed) % (worldW + 420)) - 210;
+      const baseY = 150 + flock * 430 + Math.sin(now * 0.35 + flock * 2) * 34;
+      const birds = 5 + flock;
+      for (let i = 0; i < birds; i++) {
+        const row = Math.floor(i / 2);
+        const side = i % 2 ? 1 : -1;
+        const bx = baseX - row * 34;
+        const by = baseY + side * row * 20 + Math.sin(now * 2.4 + i * 1.3) * 4;
+        const flap = Math.sin(now * 10 + i * 1.7) * 7;
+        const size = 10 - row * 0.7;
+        ctx.strokeStyle = 'rgba(30,41,59,0.82)';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bx - size, by - flap);
+        ctx.quadraticCurveTo(bx - size * 0.35, by + 2, bx, by);
+        ctx.quadraticCurveTo(bx + size * 0.35, by + 2, bx + size, by - flap);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(30,41,59,0.9)';
+        ctx.beginPath(); ctx.ellipse(bx, by + 1, 3.4, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(bx + 3, by);
+        ctx.lineTo(bx + 7, by + 1);
+        ctx.lineTo(bx + 3, by + 2.4);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+
   function drawWorld() {
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.width / dpr;
@@ -3655,6 +4593,7 @@
       else if (s.type === 'food') drawDetailedContainer(px, py, 'food', s.amount);
       else if (s.type === 'water') drawDetailedContainer(px, py, 'water', s.amount);
       else if (s.type === 'table') drawDetailedTable(px, py);
+      else if (isZoneType(s.type)) drawZoneStructure(s);
     }
 
     for (const b of state.bushes) {
@@ -3678,14 +4617,21 @@
       drawDetailedCreature(c);
     }
 
+    // Techos y bola disco sobre las criaturas, como el techo de la cabaña.
+    for (const s of state.structures) {
+      if (isZoneType(s.type)) drawZoneRoofOverlay(s);
+    }
+
     const sortedPredators = [...state.predators].sort((a, b) => a.y - b.y);
     for (const p of sortedPredators) {
       drawDetailedPredator(p);
     }
 
     for (const t of state.trees) {
-      drawDetailedTree(t.gx * TILE_SIZE, t.gy * TILE_SIZE, t.type, t.fruit);
+      drawDetailedTree(t.gx * TILE_SIZE, t.gy * TILE_SIZE, t.type, t.fruit, t.growth ?? 1, !!t.planted);
     }
+
+    drawSkyLife();
 
     if (activeTool || movingTarget) {
       ctx.strokeStyle = 'rgba(255,255,255,0.42)';
@@ -3703,6 +4649,9 @@
         } else if (movingTarget.kind === 'structure') {
           const st = state.structures.find(s => s.id === movingTarget.id);
           if (st) ctx.strokeRect(st.gx * TILE_SIZE, st.gy * TILE_SIZE, st.w * TILE_SIZE, st.h * TILE_SIZE);
+        } else if (movingTarget.kind === 'tree') {
+          const tree = state.trees.find(t => t.id === movingTarget.id);
+          if (tree) ctx.strokeRect(tree.gx * TILE_SIZE, tree.gy * TILE_SIZE, TILE_SIZE, TILE_SIZE);
         }
       }
     }
@@ -3980,19 +4929,508 @@
 
     const midX = px + Math.floor(c.w / 2) * TILE_SIZE;
     const midY = py + Math.floor(c.h / 2) * TILE_SIZE;
-    ctx.fillStyle = c.doorOpen ? '#fde047' : '#92400e';
-    if (c.doorSide === 'south') {
-      ctx.fillRect(midX + 4, py + ph - 6, TILE_SIZE - 8, 9);
-    } else if (c.doorSide === 'north') {
-      ctx.fillRect(midX + 4, py - 3, TILE_SIZE - 8, 9);
-    } else if (c.doorSide === 'west') {
-      ctx.fillRect(px - 3, midY + 4, 9, TILE_SIZE - 8);
-    } else {
-      ctx.fillRect(px + pw - 6, midY + 4, 9, TILE_SIZE - 8);
+    // Dos puertas: delantera y trasera (lado opuesto).
+    for (const door of getCabinDoorTiles()) {
+      ctx.fillStyle = c.doorOpen ? '#fde047' : '#92400e';
+      if (door.side === 'south') {
+        ctx.fillRect(midX + 4, py + ph - 6, TILE_SIZE - 8, 9);
+      } else if (door.side === 'north') {
+        ctx.fillRect(midX + 4, py - 3, TILE_SIZE - 8, 9);
+      } else if (door.side === 'west') {
+        ctx.fillRect(px - 3, midY + 4, 9, TILE_SIZE - 8);
+      } else {
+        ctx.fillRect(px + pw - 6, midY + 4, 9, TILE_SIZE - 8);
+      }
+      ctx.fillStyle = '#451a03';
+      ctx.beginPath();
+      const knobX = door.side === 'west' ? px + 1 : door.side === 'east' ? px + pw - 1 : midX + TILE_SIZE - 9;
+      const knobY = door.side === 'north' ? py + 1 : door.side === 'south' ? py + ph - 1 : midY + TILE_SIZE - 9;
+      ctx.arc(knobX, knobY, 2.2, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     ctx.fillStyle = 'rgba(153, 27, 27, 0.28)';
     ctx.fillRect(px - 3, py - 3, pw + 6, 11);
+  }
+
+
+  function drawZoneStructure(zone) {
+    const def = ZONE_DEFS[zone.type];
+    const px = zone.gx * TILE_SIZE, py = zone.gy * TILE_SIZE;
+    const pw = zone.w * TILE_SIZE, ph = zone.h * TILE_SIZE;
+    const active = isZoneActive(zone);
+    const now = performance.now() / 1000;
+
+    // Sombra y piso de la zona (sin nombre y sin raya atravesando)
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.beginPath(); ctx.roundRect(px + 6, py + 8, pw, ph, 14); ctx.fill();
+    ctx.fillStyle = def.floor;
+    ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 14); ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 14); ctx.clip();
+
+    if (zone.type === 'zone_dance') {
+      // Pista de cuadros que cambia de color al bailar
+      const cols = ['#4338ca', '#6d28d9', '#db2777', '#0891b2', '#7c3aed', '#2563eb'];
+      for (let ix = 0; ix < zone.w * 2; ix++) {
+        for (let iy = 0; iy < zone.h * 2; iy++) {
+          ctx.fillStyle = cols[(ix + iy * 2 + (active ? Math.floor(now * 2.4) : 0)) % cols.length];
+          ctx.globalAlpha = active ? 0.62 : 0.34;
+          ctx.fillRect(px + ix * 22 + 1, py + iy * 22 + 1, 20, 20);
+        }
+      }
+      ctx.globalAlpha = 1;
+      // Reflejos de luz en la pista
+      if (active) {
+        for (let i = 0; i < 14; i++) {
+          ctx.fillStyle = ['rgba(249,168,212,0.5)', 'rgba(125,211,252,0.5)', 'rgba(253,224,71,0.5)'][i % 3];
+          ctx.beginPath();
+          ctx.ellipse(px + 24 + ((i * 53 + now * 31) % (pw - 48)), py + 34 + ((i * 37) % (ph - 58)), 9, 4, 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // Bocinas grandes con conos y luces
+      for (const sx of [px + 8, px + pw - 38]) {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.roundRect(sx, py + 14, 30, 58, 6); ctx.fill();
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+        for (const [cy, r] of [[30, 10], [52, 7], [66, 4.5]]) {
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.arc(sx + 15, py + cy, r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = active ? '#f472b6' : '#a78bfa';
+          ctx.beginPath(); ctx.arc(sx + 15, py + cy, r * 0.45, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = active && Math.floor(now * 4) % 2 ? '#facc15' : '#475569';
+        ctx.beginPath(); ctx.arc(sx + 15, py + 20, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      // Mesa de DJ con tornamesas y mezcladora
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.roundRect(px + pw / 2 - 46, py + 12, 92, 30, 6); ctx.fill();
+      for (const tx of [px + pw / 2 - 28, px + pw / 2 + 28]) {
+        ctx.fillStyle = '#020617';
+        ctx.beginPath(); ctx.arc(tx, py + 27, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(tx, py + 27, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath(); ctx.arc(tx, py + 27, 3.4, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = ['#22c55e', '#facc15', '#ef4444'][i % 3];
+        ctx.fillRect(px + pw / 2 - 12 + i * 4.5, py + 34 - (active ? Math.abs(Math.sin(now * 6 + i)) * 8 : 3), 3, 8);
+      }
+      // Guirnalda de foquitos solo por el borde
+      for (let i = 0; i < 18; i++) {
+        const t = i / 17;
+        const lx = px + 12 + t * (pw - 24);
+        const ly = py + 8 + Math.sin(t * Math.PI * 4) * 3;
+        ctx.fillStyle = ['#fda4af', '#fde68a', '#93c5fd', '#86efac'][i % 4];
+        ctx.globalAlpha = active ? 0.75 + Math.sin(now * 5 + i) * 0.25 : 0.75;
+        ctx.beginPath(); ctx.arc(lx, ly, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (zone.type === 'zone_park') {
+      // Pasto con textura, caminito de arena y flores
+      for (let i = 0; i < 46; i++) {
+        const gx2 = px + ((i * 47) % pw), gy2 = py + ((i * 31) % ph);
+        ctx.strokeStyle = i % 3 ? 'rgba(187,247,208,0.55)' : 'rgba(21,128,61,0.8)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(gx2, gy2); ctx.lineTo(gx2 - 3, gy2 - 7);
+        ctx.moveTo(gx2 + 4, gy2); ctx.lineTo(gx2 + 7, gy2 - 6);
+        ctx.stroke();
+        if (i % 6 === 0) {
+          ctx.fillStyle = ['#fda4af', '#fde68a', '#ffffff'][i % 3];
+          ctx.beginPath(); ctx.arc(gx2 + 8, gy2 - 4, 2.6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.fillStyle = 'rgba(254,243,199,0.75)';
+      ctx.beginPath(); ctx.ellipse(px + pw / 2, py + ph - 24, pw * 0.46, 20, 0, 0, Math.PI * 2); ctx.fill();
+      // Resbaladilla con plataforma, techo, escalera y barandal
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(px + 28, py + 42, 7, 66);
+      ctx.fillRect(px + 58, py + 42, 7, 66);
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.roundRect(px + 22, py + 38, 50, 12, 4); ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(px + 18, py + 40); ctx.lineTo(px + 47, py + 18); ctx.lineTo(px + 78, py + 40);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px + 30, py + 108); ctx.lineTo(px + 42, py + 50);
+      ctx.moveTo(px + 52, py + 108); ctx.lineTo(px + 60, py + 50);
+      ctx.stroke();
+      ctx.lineWidth = 2.4;
+      for (let r = 0; r < 5; r++) {
+        ctx.beginPath();
+        ctx.moveTo(px + 32 + r * 2, py + 98 - r * 11);
+        ctx.lineTo(px + 53 + r * 1.4, py + 98 - r * 11);
+        ctx.stroke();
+      }
+      const slideGrad = ctx.createLinearGradient(px + 55, py + 45, px + 112, py + 118);
+      slideGrad.addColorStop(0, '#f87171'); slideGrad.addColorStop(1, '#b91c1c');
+      ctx.fillStyle = slideGrad;
+      ctx.beginPath();
+      ctx.moveTo(px + 52, py + 46);
+      ctx.quadraticCurveTo(px + 82, py + 82, px + 108, py + 112);
+      ctx.lineTo(px + 122, py + 102);
+      ctx.quadraticCurveTo(px + 92, py + 70, px + 68, py + 42);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 2; ctx.stroke();
+      // Sube y baja con asientos, agarraderas y base
+      const tilt = Math.sin(now * 2.6) * 9;
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.moveTo(px + 148, py + 62); ctx.lineTo(px + 132, py + 96); ctx.lineTo(px + 164, py + 96);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(px + 108, py + 66 - tilt); ctx.lineTo(px + 188, py + 66 + tilt); ctx.stroke();
+      for (const [seatX, seatTilt, col] of [[112, -tilt, '#38bdf8'], [176, tilt, '#f472b6']]) {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.roundRect(px + seatX, py + 58 + seatTilt, 24, 8, 3); ctx.fill();
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(px + seatX + 18, py + 58 + seatTilt);
+        ctx.lineTo(px + seatX + 18, py + 46 + seatTilt);
+        ctx.lineTo(px + seatX + 8, py + 46 + seatTilt);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(px + 148, py + 64, 5, 0, Math.PI * 2); ctx.fill();
+      // Columpios con marco, cadenas y asientos
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px + 104, py + 112); ctx.lineTo(px + 204, py + 112);
+      ctx.moveTo(px + 112, py + 112); ctx.lineTo(px + 98, py + 166);
+      ctx.moveTo(px + 196, py + 112); ctx.lineTo(px + 210, py + 166);
+      ctx.stroke();
+      ctx.fillStyle = '#16a34a';
+      for (const fx of [112, 154, 196]) {
+        ctx.beginPath(); ctx.arc(px + fx, py + 108, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      for (const [swingX, phase, col] of [[134, 3, '#f97316'], [180, 4, '#0ea5e9']]) {
+        const sway = Math.sin(now * 2.2 + phase) * 13;
+        ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px + swingX - 10, py + 112); ctx.lineTo(px + swingX - 10 + sway, py + 146);
+        ctx.moveTo(px + swingX + 10, py + 112); ctx.lineTo(px + swingX + 10 + sway, py + 146);
+        ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.roundRect(px + swingX - 15 + sway, py + 146, 30, 7, 3); ctx.fill();
+      }
+      // Arenero con cubeta y palita
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.roundRect(px + 12, py + ph - 48, 58, 34, 8); ctx.fill();
+      ctx.strokeStyle = '#b45309'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(px + 30, py + ph - 36); ctx.lineTo(px + 46, py + ph - 36);
+      ctx.lineTo(px + 43, py + ph - 20); ctx.lineTo(px + 33, py + ph - 20);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(px + 52, py + ph - 38); ctx.lineTo(px + 62, py + ph - 26); ctx.stroke();
+    } else if (zone.type === 'zone_reading') {
+      // Piso de madera
+      ctx.strokeStyle = 'rgba(69,26,3,0.45)'; ctx.lineWidth = 2;
+      for (let y = 18; y < ph; y += 18) {
+        ctx.beginPath(); ctx.moveTo(px, py + y); ctx.lineTo(px + pw, py + y); ctx.stroke();
+      }
+      for (let i = 0; i < 12; i++) {
+        ctx.beginPath();
+        ctx.moveTo(px + ((i * 61) % pw), py + (i % 4) * 44);
+        ctx.lineTo(px + ((i * 61) % pw), py + (i % 4) * 44 + 18);
+        ctx.stroke();
+      }
+      // Tres libreros llenos de libros, con letreritos y planta
+      for (let shelf = 0; shelf < 3; shelf++) {
+        const sx = px + 12 + shelf * 70;
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath(); ctx.roundRect(sx, py + 8, 62, 58, 5); ctx.fill();
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(sx + 3, py + 34, 56, 4);
+        ctx.fillRect(sx + 3, py + 60, 56, 4);
+        const bookCols = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#14b8a6'];
+        for (let row = 0; row < 2; row++) {
+          let bx = sx + 6;
+          for (let b = 0; b < 8; b++) {
+            const bw = 4.5 + ((b + shelf + row) % 3);
+            const bh = 17 + ((b * 7 + row) % 5);
+            ctx.fillStyle = bookCols[(b + row * 3 + shelf * 2) % bookCols.length];
+            ctx.fillRect(bx, py + 34 + row * 26 - bh, bw, bh);
+            ctx.fillStyle = 'rgba(255,255,255,0.55)';
+            ctx.fillRect(bx + 1, py + 38 + row * 26 - bh, bw - 2, 2);
+            bx += bw + 1.6;
+          }
+        }
+      }
+      ctx.fillStyle = '#166534';
+      ctx.beginPath(); ctx.ellipse(px + pw - 18, py + 72, 11, 7, 0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath();
+      ctx.moveTo(px + pw - 27, py + 76); ctx.lineTo(px + pw - 9, py + 76);
+      ctx.lineTo(px + pw - 12, py + 90); ctx.lineTo(px + pw - 24, py + 90);
+      ctx.closePath(); ctx.fill();
+      // Alfombra con borde y dibujos
+      ctx.fillStyle = '#7c2d12';
+      ctx.beginPath(); ctx.ellipse(px + pw / 2, py + ph - 44, 88, 38, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = 'rgba(251,191,36,0.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(px + pw / 2, py + ph - 44, 68, 27, 0, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const ang = i * Math.PI / 4;
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(px + pw / 2 + Math.cos(ang) * 76, py + ph - 44 + Math.sin(ang) * 31, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Cojines y libros abiertos sobre la alfombra
+      for (const [cx, cy, col] of [[52,128,'#0ea5e9'],[104,144,'#ec4899'],[150,128,'#22c55e'],[188,144,'#f59e0b']]) {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.ellipse(px + cx, py + cy, 19, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = '#fffbeb';
+        ctx.beginPath();
+        ctx.moveTo(px + cx - 11, py + cy - 4);
+        ctx.quadraticCurveTo(px + cx, py + cy - 9, px + cx + 11, py + cy - 4);
+        ctx.lineTo(px + cx + 11, py + cy + 5);
+        ctx.quadraticCurveTo(px + cx, py + cy, px + cx - 11, py + cy + 5);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#d6d3d1'; ctx.stroke();
+      }
+      // Lámpara cálida y reloj
+      const lampGlow = ctx.createRadialGradient(px + 24, py + 92, 2, px + 24, py + 92, 42);
+      lampGlow.addColorStop(0, 'rgba(253,224,71,0.55)');
+      lampGlow.addColorStop(1, 'rgba(253,224,71,0)');
+      ctx.fillStyle = lampGlow;
+      ctx.beginPath(); ctx.arc(px + 24, py + 92, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(px + 24, py + 92); ctx.lineTo(px + 24, py + 122); ctx.stroke();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(px + 12, py + 94); ctx.lineTo(px + 20, py + 78); ctx.lineTo(px + 28, py + 78); ctx.lineTo(px + 36, py + 94);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fffbeb';
+      ctx.beginPath(); ctx.arc(px + pw - 24, py + 104, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px + pw - 24, py + 104); ctx.lineTo(px + pw - 24, py + 96);
+      ctx.moveTo(px + pw - 24, py + 104); ctx.lineTo(px + pw - 17, py + 108);
+      ctx.stroke();
+    } else if (zone.type === 'zone_music') {
+      // Escenario de madera con cortinas laterales
+      for (let x = 0; x < pw; x += 22) {
+        ctx.fillStyle = (x / 22) % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.12)';
+        ctx.fillRect(px + x, py, 22, ph);
+      }
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2;
+      for (let y = 22; y < ph; y += 22) {
+        ctx.beginPath(); ctx.moveTo(px, py + y); ctx.lineTo(px + pw, py + y); ctx.stroke();
+      }
+      for (const side of [0, 1]) {
+        const cx0 = side ? px + pw - 26 : px;
+        ctx.fillStyle = '#7e22ce';
+        ctx.beginPath();
+        ctx.moveTo(cx0, py);
+        for (let i = 0; i <= 6; i++) {
+          ctx.quadraticCurveTo(cx0 + (side ? -8 : 8), py + i * 30 + 15, cx0 + (side ? 24 : 2), py + (i + 1) * 30);
+        }
+        ctx.lineTo(cx0 + (side ? 26 : 0), py + ph);
+        ctx.lineTo(cx0, py + ph);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#facc15';
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath(); ctx.arc(cx0 + (side ? 18 : 8), py + 18 + i * 30, 2.4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.13)';
+      ctx.beginPath(); ctx.roundRect(px + 30, py + ph - 34, pw - 60, 24, 8); ctx.fill();
+      // Batería completa: bombo, tarola, toms, platillos y banquito
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(px + 18, py + 52); ctx.lineTo(px + 14, py + 92);
+      ctx.moveTo(px + 76, py + 52); ctx.lineTo(px + 82, py + 92);
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.ellipse(px + 18, py + 48, 17, 5.5, -0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(px + 78, py + 48, 17, 5.5, 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath(); ctx.ellipse(px + 34, py + 64, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(px + 62, py + 64, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.ellipse(px + 34, py + 60, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(px + 62, py + 60, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.ellipse(px + 48, py + 92, 27, 22, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff7ed';
+      ctx.beginPath(); ctx.ellipse(px + 48, py + 88, 23, 17, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#7c3aed';
+      ctx.beginPath(); ctx.arc(px + 48, py + 88, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.ellipse(px + 48, py + 122, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
+      // Guitarra en su soporte con cuerdas y clavijas
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px + 82, py + 142); ctx.lineTo(px + 96, py + 118); ctx.lineTo(px + 110, py + 142);
+      ctx.stroke();
+      ctx.save(); ctx.translate(px + 96, py + 112); ctx.rotate(-0.55);
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath(); ctx.ellipse(0, 12, 18, 23, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.ellipse(-4, 6, 11, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#451a03'; ctx.fillRect(-3.5, -38, 7, 38);
+      ctx.beginPath(); ctx.arc(0, 10, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.8;
+      for (let str = -2; str <= 2; str++) {
+        ctx.beginPath(); ctx.moveTo(str * 1.6, -36); ctx.lineTo(str * 1.6, 24); ctx.stroke();
+      }
+      ctx.fillStyle = '#111827'; ctx.fillRect(-7, -44, 14, 9);
+      ctx.restore();
+      // Bajo eléctrico en su soporte
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px + 128, py + 142); ctx.lineTo(px + 142, py + 118); ctx.lineTo(px + 156, py + 142);
+      ctx.stroke();
+      ctx.save(); ctx.translate(px + 142, py + 112); ctx.rotate(0.5);
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath(); ctx.ellipse(0, 13, 16, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#60a5fa';
+      ctx.beginPath(); ctx.ellipse(-4, 6, 9, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#111827'; ctx.fillRect(-3.5, -46, 7, 46);
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 0.9;
+      for (let str = -1.5; str <= 1.5; str++) {
+        ctx.beginPath(); ctx.moveTo(str * 2, -44); ctx.lineTo(str * 2, 26); ctx.stroke();
+      }
+      ctx.fillStyle = '#111827'; ctx.fillRect(-6, -53, 12, 10);
+      ctx.restore();
+      // Teclado con soporte, teclas y botones
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(px + 172, py + 82); ctx.lineTo(px + 164, py + 116);
+      ctx.moveTo(px + 204, py + 82); ctx.lineTo(px + 212, py + 116);
+      ctx.moveTo(px + 168, py + 102); ctx.lineTo(px + 208, py + 102);
+      ctx.stroke();
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.roundRect(px + 160, py + 50, 56, 30, 5); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      for (let k = 0; k < 10; k++) ctx.fillRect(px + 164 + k * 5, py + 62, 4.2, 15);
+      ctx.fillStyle = '#000000';
+      for (let k = 0; k < 9; k++) {
+        if (k % 7 === 2 || k % 7 === 6) continue;
+        ctx.fillRect(px + 167.5 + k * 5, py + 62, 2.8, 9);
+      }
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = ['#ef4444', '#facc15', '#22c55e', '#38bdf8', '#e879f9'][i];
+        ctx.beginPath(); ctx.arc(px + 168 + i * 9, py + 56, 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+      // Amplificador, micrófono y cables
+      ctx.fillStyle = '#1f2937';
+      ctx.beginPath(); ctx.roundRect(px + pw - 52, py + ph - 52, 36, 34, 5); ctx.fill();
+      ctx.fillStyle = '#374151';
+      ctx.beginPath(); ctx.arc(px + pw - 34, py + ph - 34, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(px + pw - 34, py + ph - 34, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(px + pw / 2, py + 118); ctx.lineTo(px + pw / 2, py + 82);
+      ctx.lineTo(px + pw / 2 + 14, py + 68);
+      ctx.stroke();
+      ctx.fillStyle = '#4b5563';
+      ctx.beginPath(); ctx.ellipse(px + pw / 2 + 17, py + 65, 6, 9, 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(17,24,39,0.65)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px + 96, py + 136);
+      ctx.quadraticCurveTo(px + 124, py + 154, px + pw - 48, py + ph - 24);
+      ctx.stroke();
+      if (active) {
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 17px sans-serif';
+        ctx.textAlign = 'center';
+        const notes = ['♪', '♫', '♪', '♬', '♫'];
+        notes.forEach((note, i) => {
+          const ny = py + 44 - ((now * 24 + i * 15) % 36);
+          ctx.fillText(note, px + 42 + i * 38, ny);
+        });
+      }
+    }
+    ctx.restore();
+
+    // Borde bajo de piedras/postes en las esquinas: abierto por todos
+    // los lados, sin puerta y sin pared que atraviese la zona.
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    for (let x = px + 12; x < px + pw - 6; x += 22) {
+      ctx.beginPath(); ctx.ellipse(x, py + 5, 6, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, py + ph - 5, 6, 3, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let y = py + 16; y < py + ph - 8; y += 22) {
+      ctx.beginPath(); ctx.ellipse(px + 5, y, 3, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(px + pw - 5, y, 3, 6, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const [cx, cy] of [[px + 7, py + 7], [px + pw - 7, py + 7], [px + 7, py + ph - 7], [px + pw - 7, py + ph - 7]]) {
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath(); ctx.roundRect(cx - 5, cy - 12, 10, 24, 4); ctx.fill();
+      ctx.fillStyle = def.roof;
+      ctx.beginPath(); ctx.arc(cx, cy - 14, 7, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawZoneRoofOverlay(zone) {
+    const def = ZONE_DEFS[zone.type];
+    const px = zone.gx * TILE_SIZE, py = zone.gy * TILE_SIZE;
+    const pw = zone.w * TILE_SIZE, ph = zone.h * TILE_SIZE;
+    const active = isZoneActive(zone);
+    const now = performance.now() / 1000;
+
+    // Solo aleros en las esquinas: sin nombre y sin raya atravesando.
+    ctx.fillStyle = def.roof;
+    ctx.globalAlpha = 0.9;
+    for (const [cx, cy, sx, sy] of [
+      [px, py, 1, 1], [px + pw, py, -1, 1],
+      [px, py + ph, 1, -1], [px + pw, py + ph, -1, -1]
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + sx * 34, cy);
+      ctx.quadraticCurveTo(cx + sx * 10, cy + sy * 10, cx, cy + sy * 34);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (zone.type === 'zone_dance') {
+      // Bola disco colgando: se enciende y gira cuando alguien baila.
+      const bx = px + pw / 2, by = py + 58;
+      ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx, py + 4); ctx.lineTo(bx, by - 18); ctx.stroke();
+      if (active) {
+        const beamCols = ['rgba(244,114,182,0.32)', 'rgba(56,189,248,0.32)', 'rgba(250,204,21,0.32)', 'rgba(74,222,128,0.32)'];
+        beamCols.forEach((col, i) => {
+          const ang = now * 1.6 + i * Math.PI / 2;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + Math.cos(ang) * 92, by + 62 + Math.sin(ang) * 42);
+          ctx.lineTo(bx + Math.cos(ang + 0.35) * 92, by + 62 + Math.sin(ang + 0.35) * 42);
+          ctx.closePath(); ctx.fill();
+        });
+      }
+      ctx.fillStyle = active ? '#f9a8d4' : '#94a3b8';
+      ctx.beginPath(); ctx.arc(bx, by, 19, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = active ? '#ffffff' : '#64748b';
+      ctx.lineWidth = 1.2;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath(); ctx.arc(bx, by, Math.abs(i) * 5 + 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx + i * 8, by - 17); ctx.lineTo(bx + i * 8, by + 17); ctx.stroke();
+      }
+      if (active) {
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 12; i++) {
+          const sx = bx + Math.sin(now * 3 + i * 2.4) * 80;
+          const sy = by + 24 + ((now * 36 + i * 17) % 96);
+          ctx.fillRect(sx, sy, 3, 3);
+        }
+      }
+    }
   }
 
   function drawConnectedFence(gx, gy, px, py) {
@@ -4149,7 +5587,25 @@
     }
   }
 
-  function drawDetailedTree(px, py, type, fruitCount) {
+  function drawDetailedTree(px, py, type, fruitCount, growth = 1, planted = false) {
+    if (planted && growth < 1) {
+      const h = 8 + growth * 22;
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.beginPath(); ctx.ellipse(px + 22, py + 39, 10 + growth * 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(px + 20, py + 39 - h * 0.55, 4, h * 0.55);
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.ellipse(px + 15, py + 34 - h * 0.62, 6 + growth * 6, 4 + growth * 4, -0.5, 0, Math.PI * 2);
+      ctx.ellipse(px + 29, py + 34 - h * 0.62, 6 + growth * 6, 4 + growth * 4, 0.5, 0, Math.PI * 2);
+      ctx.ellipse(px + 22, py + 28 - h * 0.72, 7 + growth * 7, 6 + growth * 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(15,23,42,0.65)';
+      ctx.fillRect(px + 8, py + 41, 28, 4);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(px + 8, py + 41, 28 * growth, 4);
+      return;
+    }
     ctx.fillStyle = 'rgba(0,0,0,0.24)';
     ctx.beginPath();
     ctx.ellipse(px + 22, py + 39, 17, 6.5, 0, 0, Math.PI * 2);
@@ -5039,6 +6495,135 @@
 
   const bonusCoinPositions = new Map();
 
+
+  // Libro, instrumento o juego en uso, dibujado junto a la criatura.
+  function drawHeldActivityItem(c) {
+    if (c.state !== 'playing' || !c.zoneArrived) return;
+    const now = performance.now() / 1000;
+    const dir = c.facing >= 0 ? 1 : -1;
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.scale(dir, 1);
+    if (c.playMode === 'reading') {
+      // Libro abierto agarrado enfrente, con páginas que se mueven.
+      const pageFlip = Math.sin(now * 2.2 + c.bobPhase) * 2;
+      ctx.fillStyle = '#7c2d12';
+      ctx.beginPath();
+      ctx.moveTo(2, 2); ctx.quadraticCurveTo(12, -3, 23, 1);
+      ctx.lineTo(23, 13); ctx.quadraticCurveTo(12, 9, 2, 14);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fffbeb';
+      ctx.beginPath();
+      ctx.moveTo(4, 2); ctx.quadraticCurveTo(12, -1 + pageFlip * 0.3, 12, 11);
+      ctx.quadraticCurveTo(8, 8, 4, 12);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(21, 2); ctx.quadraticCurveTo(14, -1 - pageFlip * 0.3, 12, 11);
+      ctx.quadraticCurveTo(16, 8, 21, 12);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 1;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.moveTo(6, 4 + i * 3); ctx.lineTo(10.5, 3.4 + i * 3); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(14.5, 3.4 + i * 3); ctx.lineTo(19, 4 + i * 3); ctx.stroke();
+      }
+    } else if (c.playMode === 'music' && c.instrument) {
+      const key = c.instrument.key;
+      if (key === 'guitarra' || key === 'bajo_electrico') {
+        // Guitarra o bajo agarrado en diagonal, con cuerdas vibrando.
+        ctx.save();
+        ctx.translate(10, 4);
+        ctx.rotate(-0.62 + Math.sin(now * 7 + c.bobPhase) * 0.045);
+        ctx.fillStyle = key === 'guitarra' ? '#d97706' : '#2563eb';
+        ctx.beginPath(); ctx.ellipse(0, 8, 11, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = key === 'guitarra' ? '#f59e0b' : '#60a5fa';
+        ctx.beginPath(); ctx.ellipse(-3, 3, 7, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(-2.4, key === 'guitarra' ? -24 : -30, 4.8, key === 'guitarra' ? 26 : 32);
+        ctx.fillRect(-5, key === 'guitarra' ? -30 : -37, 10, 7);
+        ctx.beginPath(); ctx.arc(0, 7, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 0.8;
+        for (let str = -1.5; str <= 1.5; str++) {
+          ctx.beginPath();
+          ctx.moveTo(str * 1.5, key === 'guitarra' ? -22 : -28);
+          ctx.quadraticCurveTo(str * 1.5 + Math.sin(now * 18 + str) * 1.2, 0, str * 1.5, 17);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (key === 'teclado') {
+        // Teclado enfrente con teclas que se presionan.
+        ctx.fillStyle = '#111827';
+        ctx.beginPath(); ctx.roundRect(-4, 3, 34, 13, 3); ctx.fill();
+        for (let k = 0; k < 8; k++) {
+          const pressed = Math.floor(now * 5 + k) % 8 === k;
+          ctx.fillStyle = pressed ? '#fde68a' : '#ffffff';
+          ctx.fillRect(-1 + k * 4, pressed ? 8 : 7, 3.4, pressed ? 6 : 7);
+        }
+        ctx.fillStyle = '#000000';
+        for (let k = 0; k < 7; k++) ctx.fillRect(1.4 + k * 4, 7, 2, 4.5);
+      } else if (key === 'bateria') {
+        // Baquetas golpeando un tambor enfrente.
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.ellipse(13, 11, 13, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.ellipse(13, 8, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        const hitL = Math.abs(Math.sin(now * 9 + c.bobPhase)) * 7;
+        const hitR = Math.abs(Math.cos(now * 9 + c.bobPhase)) * 7;
+        ctx.beginPath();
+        ctx.moveTo(0, -4); ctx.lineTo(8, 7 - hitL);
+        ctx.moveTo(8, -6); ctx.lineTo(18, 7 - hitR);
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.ellipse(24, 0, 8, 3, -0.2, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (c.playMode === 'park') {
+      if (c.zoneSpotIndex === 1 || c.zoneSpotIndex === 2) {
+        // Sentada en el sube y baja, con asiento y agarradera.
+        ctx.fillStyle = c.zoneSpotIndex === 1 ? '#38bdf8' : '#f472b6';
+        ctx.beginPath(); ctx.roundRect(-13, 10, 26, 6, 3); ctx.fill();
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(10, 10); ctx.lineTo(10, -2); ctx.lineTo(1, -2);
+        ctx.stroke();
+      } else if (c.zoneSpotIndex === 3 || c.zoneSpotIndex === 4) {
+        // Sentada en el columpio, con cadenas hasta el asiento.
+        ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-11, -24); ctx.lineTo(-11, 11);
+        ctx.moveTo(11, -24); ctx.lineTo(11, 11);
+        ctx.stroke();
+        ctx.fillStyle = c.zoneSpotIndex === 3 ? '#f97316' : '#0ea5e9';
+        ctx.beginPath(); ctx.roundRect(-15, 11, 30, 6, 3); ctx.fill();
+      } else if (c.zoneSpotIndex === 0) {
+        // Subida en la resbaladilla: brazos arriba al deslizarse.
+        const sliding = (c.parkPhase || 0) < 1.5;
+        if (sliding) {
+          ctx.strokeStyle = 'rgba(15,23,42,0.75)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(2, -8); ctx.lineTo(10, -20);
+          ctx.moveTo(-2, -8); ctx.lineTo(-9, -19);
+          ctx.stroke();
+          ctx.fillStyle = '#fde68a';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('♪', 14, -18 + Math.sin(now * 8) * 2);
+        }
+      }
+    } else if (c.playMode === 'dance') {
+      // Maracas en alto al bailar.
+      for (const [mx, phase] of [[13, 0], [-11, Math.PI]]) {
+        const my = -14 + Math.sin(now * 8 + phase + c.bobPhase) * 4;
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(mx * 0.45, -4); ctx.lineTo(mx, my + 5); ctx.stroke();
+        ctx.fillStyle = phase ? '#38bdf8' : '#f472b6';
+        ctx.beginPath(); ctx.ellipse(mx, my, 5, 7, mx > 0 ? 0.4 : -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.arc(mx, my - 2, 2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawDetailedCreature(c) {
     const sp = SPECIES[c.speciesId] || SPECIES[0];
     const scale = sp.scale || 1.0;
@@ -5069,19 +6654,25 @@
 
     const shapeTop = drawAnimalShape(form, sp, {
       moving: isMovingOrPlaying,
-      sleeping: c.state === 'sleeping',
+      sleeping: c.state === 'sleeping' || c.state === 'falling_asleep',
       phase: c.bobPhase,
       time: performance.now() / 1000
     });
 
     ctx.restore();
+    drawHeldActivityItem(c);
 
     const topOffset = (shapeTop + bob) * scale + 5;
-    if (c.state === 'sleeping') {
+    if (c.state === 'sleeping' || c.state === 'falling_asleep' || c.state === 'waking_up') {
       ctx.fillStyle = '#38bdf8';
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('zZ', c.x + 10, c.y - topOffset - 4);
+      ctx.fillText(c.state === 'waking_up' ? '🌅' : 'zZ', c.x + 10, c.y - topOffset - 4);
+    }
+    if (c.state === 'pooping') {
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🚽', c.x, c.y - topOffset - 8);
     }
     if (c.state === 'playing') {
       ctx.textAlign = 'center';
@@ -5092,6 +6683,10 @@
       } else {
         const icon = c.playMode === 'tag_group' ? '💨'
           : (c.playMode === 'ball' ? '⚽'
+          : c.playMode === 'dance' ? '🪩'
+          : c.playMode === 'park' ? '🛝'
+          : c.playMode === 'reading' ? '📚'
+          : c.playMode === 'music' ? (c.instrument ? c.instrument.icon : '🎵')
           : ((c.playMode === 'spin_group' || c.playMode === 'spin_duo') ? '💫' : '🎉'));
         ctx.fillStyle = '#f472b6';
         ctx.font = 'bold 10px sans-serif';
@@ -5102,7 +6697,7 @@
       ctx.fillStyle = c.sicknessLevel === 3 ? '#ef4444' : '#f59e0b';
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`🤒 Nv.${c.sicknessLevel}`, c.x, c.y - topOffset - 9);
+      ctx.fillText(sicknessRecoveryStatus(c) || `🤒 Nv.${c.sicknessLevel}`, c.x, c.y - topOffset - 9);
     }
     if (c.injured) {
       const blink = 0.55 + 0.45 * Math.abs(Math.sin(performance.now() / 260));
@@ -5263,6 +6858,19 @@
       showToast('⛲ El pozo de piedra no se puede mover');
       return false;
     }
+    const tree = state.trees.find(t => t.gx === gx && t.gy === gy);
+    if (tree) {
+      if (!tree.id) tree.id = Date.now() + Math.random();
+      movingTarget = { kind: 'tree', id: tree.id };
+      activeTool = null;
+      document.getElementById('creature-card').classList.remove('visible');
+      document.getElementById('dead-body-card').classList.remove('visible');
+      document.getElementById('tool-banner-text').textContent = 'Da clic donde vas a mover el árbol';
+      document.getElementById('tool-banner').classList.add('visible');
+      AudioFX.play('toque');
+      showToast('🌳 Árbol listo para mover: da clic en su nueva ubicación');
+      return true;
+    }
     const st = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
     if (st) {
       startMovingStructure(st);
@@ -5409,6 +7017,9 @@
           openDeadBodyCard(b);
         }
       } else if (draggingEntity.kind === 'ball') {
+        if (state.ball && ejectBallFromShelter(state.ball)) {
+          showToast('⚽ La pelota no entra a las zonas: quedó afuera');
+        }
         autoSaveDevice(false);
       } else if (draggingEntity.kind === 'poop') {
         const p = state.poops.find(x => x.id === draggingEntity.id);
@@ -5428,14 +7039,19 @@
           if (bed) {
             c.x = (bed.gx + 0.5) * TILE_SIZE;
             c.y = (bed.gy + 0.5) * TILE_SIZE;
-            c.state = c.sicknessLevel > 0 ? 'sick_bed' : 'sleeping';
-            c.assignedBedId = bed.id;
+            if (c.sicknessLevel > 0) { c.state = 'sick_bed'; c.assignedBedId = bed.id; }
+            else startFallingAsleep(c, bed.id);
             AudioFX.play('toque');
             showToast(c.sicknessLevel > 0
               ? `🛏️ ${c.name} está en cama. Presiona 💊 Medicina para curarla.`
               : (c.injured
                 ? `🩹 ${c.name} fue rescatada y se recupera de la mordida en la cama.`
                 : `💤 ${c.name} se acostó en la cama.`));
+          }
+
+          const droppedZone = !bed ? getZoneAtCell(gx, gy) : null;
+          if (droppedZone && movedDist >= 10) {
+            dropCreatureInZone(c, droppedZone);
           }
 
           const bath = state.structures.find(s => s.type === 'bath' && gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
@@ -5566,6 +7182,10 @@
             }
           }
         }
+        if (state.trees.some(t => t.planted && t.gx >= gx && t.gx < gx + w && t.gy >= gy && t.gy < gy + h)) {
+          showToast('⚠️ Hay un árbol sembrado ahí: muévelo antes de mover la cabaña');
+          return;
+        }
         state.trees = state.trees.filter(t => !(t.gx >= gx && t.gx < gx + w && t.gy >= gy && t.gy < gy + h));
         state.bushes = state.bushes.filter(b => !(b.gx >= gx && b.gx < gx + w && b.gy >= gy && b.gy < gy + h));
         const dx = gx - state.cabin.gx;
@@ -5584,9 +7204,26 @@
             if (b) { c.x = (b.gx + 0.5) * TILE_SIZE; c.y = (b.gy + 0.5) * TILE_SIZE; }
           }
         }
+      } else if (movingTarget.kind === 'tree') {
+        const tree = state.trees.find(t => t.id === movingTarget.id);
+        if (tree) {
+          if (gx < 0 || gy < 0 || gx >= GRID_COLS || gy >= GRID_ROWS) return;
+          if ((gx === state.well.gx && gy === state.well.gy) || isCellInsideCabin(gx, gy) ||
+              isCellInsideZone(gx, gy) || isBathCell(gx, gy) ||
+              state.structures.some(s2 => gx >= s2.gx && gx < s2.gx + s2.w && gy >= s2.gy && gy < s2.gy + s2.h) ||
+              state.trees.some(t => t.id !== tree.id && t.gx === gx && t.gy === gy) ||
+              state.bushes.some(b => b.gx === gx && b.gy === gy)) {
+            showToast('⚠️ Ahí no se puede poner el árbol');
+            return;
+          }
+          tree.gx = gx;
+          tree.gy = gy;
+        }
       } else if (movingTarget.kind === 'structure') {
         const st = state.structures.find(s => s.id === movingTarget.id);
         if (st) {
+          st._prevGx = st.gx;
+          st._prevGy = st.gy;
           if (gx < 0 || gy < 0 || gx + st.w > GRID_COLS || gy + st.h > GRID_ROWS) return;
           for (let ix = gx; ix < gx + st.w; ix++) {
             for (let iy = gy; iy < gy + st.h; iy++) {
@@ -5607,10 +7244,24 @@
                 showToast('⚠️ Hay un árbol ahí');
                 return;
               }
+              if (isZoneType(st.type) && state.bushes.some(b => b.gx === ix && b.gy === iy)) {
+                showToast('⚠️ Hay un arbusto ahí');
+                return;
+              }
             }
           }
           st.gx = gx;
           st.gy = gy;
+          if (isZoneType(st.type)) {
+            // Quien estaba en la zona se traslada con ella.
+            for (const c of state.creatures) {
+              if (c.zoneId === st.id) {
+                c.x += (gx - (st._prevGx ?? gx)) * TILE_SIZE;
+                c.y += (gy - (st._prevGy ?? gy)) * TILE_SIZE;
+                c.playPath = [];
+              }
+            }
+          }
           if (st.type === 'bed') {
             for (const c of state.creatures) {
               if (c.assignedBedId === st.id) {
@@ -5653,6 +7304,11 @@
       return;
     }
 
+    const tappedTree = state.trees.find(t => t.gx === gx && t.gy === gy);
+    if (tappedTree && tappedTree.planted && (tappedTree.growth ?? 1) < 1) {
+      showToast(`🌱 Tu árbol está creciendo (${Math.round((tappedTree.growth || 0) * 100)}%): pronto dará comida`);
+      return;
+    }
     const tree = state.trees.find(t => t.gx === gx && t.gy === gy && t.type === 'berry' && t.fruit > 0);
     if (tree) {
       if (state.bagFood + state.bagWater < 10) {
@@ -5697,6 +7353,19 @@
 
     const tappedStruct = state.structures.find(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
     if (tappedStruct) {
+      if (isZoneType(tappedStruct.type)) {
+        const def = ZONE_DEFS[tappedStruct.type];
+        const candidate = state.creatures
+          .filter(c => c.sicknessLevel === 0 && !c.injured && !c.playMode &&
+            c.state !== 'sleeping' && c.state !== 'eating' && c.state !== 'drinking' &&
+            c.state !== 'pooping' && c.state !== 'falling_asleep' && c.state !== 'waking_up')
+          .sort((a, b) => Math.hypot(a.x - wx, a.y - wy) - Math.hypot(b.x - wx, b.y - wy))[0];
+        if (candidate && startZoneActivity(candidate, tappedStruct.type)) {
+          return;
+        }
+        showToast(`${def.icon} ${def.name}: mantén presionado para moverla`);
+        return;
+      }
       // Un clic/toque en la mesa abre los juegos de mesa; mantener presionado la mueve
       if (tappedStruct.type === 'table') {
         openBoardGamePage();
@@ -5749,10 +7418,34 @@
         showToast('🪓 Pelota retirada (+5 🪙)');
         return;
       }
+      const treeIdx = state.trees.findIndex(t => t.gx === gx && t.gy === gy);
+      if (treeIdx !== -1) {
+        const remTree = state.trees.splice(treeIdx, 1)[0];
+        const refund = remTree.planted ? 2 : 0;
+        state.coins += refund;
+        AudioFX.play('construir');
+        autoSaveDevice(false);
+        showToast(refund > 0 ? `🪓 Árbol retirado (+${refund} 🪙)` : '🪓 Árbol retirado');
+        return;
+      }
       const idx = state.structures.findIndex(s => gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
       if (idx !== -1) {
         const rem = state.structures.splice(idx, 1)[0];
-        const refunds = { fence: 2, bed: 7, food: 10, water: 10, bath: 12, table: 10 };
+        if (isZoneType(rem.type)) {
+          const door = getZoneDoorTiles(rem);
+          for (const c of state.creatures) {
+            if (c.zoneId === rem.id || (c.x >= rem.gx * TILE_SIZE && c.x < (rem.gx + rem.w) * TILE_SIZE &&
+                c.y >= rem.gy * TILE_SIZE && c.y < (rem.gy + rem.h) * TILE_SIZE)) {
+              if (c.playMode) endCreaturePlay(c);
+              c.x = (door.out.gx + 0.5) * TILE_SIZE;
+              c.y = (door.out.gy + 0.5) * TILE_SIZE;
+              c.path = [];
+              c.state = 'idle';
+            }
+          }
+        }
+        const refunds = { fence: 2, bed: 7, food: 10, water: 10, bath: 12, table: 10,
+          zone_dance: 50, zone_park: 50, zone_reading: 50, zone_music: 50 };
         state.coins += refunds[rem.type] || 2;
         recomputeFenceSafeZones();
         syncUniqueButtonsVisibility();
@@ -5762,6 +7455,7 @@
           for (const cr of state.creatures) {
             cr.pottyLessons = 0;
             if (cr.targetAction === 'potty_bath') { cr.targetAction = null; cr.path = []; cr.state = 'idle'; }
+            if (cr.state === 'pooping' && cr.poopInBath) { cr.poopInBath = false; cr.poopBathId = null; }
           }
           for (const pp of state.poops) pp.inBath = false;
           autoSaveDevice(false);
@@ -5781,7 +7475,12 @@
       build_water: 20,
       build_bath: 25,
       build_ball: 10,
-      build_table: 20
+      build_table: 20,
+      build_tree: TREE_PLANT_COST,
+      build_zone_dance: ZONE_COST,
+      build_zone_park: ZONE_COST,
+      build_zone_reading: ZONE_COST,
+      build_zone_music: ZONE_COST
     };
     const cost = costs[activeTool];
     if (state.coins < cost) {
@@ -5789,12 +7488,20 @@
       return;
     }
 
-    if (activeTool === 'build_food' && state.structures.filter(s => s.type === 'food').length >= 3) {
-      showToast('⚠️ Máximo 3 comederos');
+    if (activeTool === 'build_food' && state.structures.filter(s => s.type === 'food').length >= MAX_FOOD_CONTAINERS) {
+      showToast(`⚠️ Ya tienes los ${MAX_FOOD_CONTAINERS} comederos`);
       return;
     }
-    if (activeTool === 'build_water' && state.structures.filter(s => s.type === 'water').length >= 3) {
-      showToast('⚠️ Máximo 3 bebederos');
+    if (activeTool === 'build_water' && state.structures.filter(s => s.type === 'water').length >= MAX_WATER_CONTAINERS) {
+      showToast(`⚠️ Ya tienes los ${MAX_WATER_CONTAINERS} bebederos`);
+      return;
+    }
+    const zoneTypeByTool = {
+      build_zone_dance: 'zone_dance', build_zone_park: 'zone_park',
+      build_zone_reading: 'zone_reading', build_zone_music: 'zone_music'
+    };
+    if (zoneTypeByTool[activeTool] && state.structures.some(s => s.type === zoneTypeByTool[activeTool])) {
+      showToast(`⚠️ Solo puede existir 1 ${ZONE_DEFS[zoneTypeByTool[activeTool]].name}`);
       return;
     }
     if (activeTool === 'build_bath' && state.structures.some(s => s.type === 'bath')) {
@@ -5816,12 +7523,13 @@
       build_food: 'food',
       build_water: 'water',
       build_bath: 'bath',
-      build_table: 'table'
+      build_table: 'table',
+      ...zoneTypeByTool
     };
     const structType = typeMap[activeTool];
 
-    const w = activeTool === 'build_bath' ? 2 : 1;
-    const h = activeTool === 'build_bath' ? 2 : 1;
+    const w = activeTool === 'build_bath' ? 2 : (isZoneType(structType) ? ZONE_W : 1);
+    const h = activeTool === 'build_bath' ? 2 : (isZoneType(structType) ? ZONE_H : 1);
     if (gx + w > GRID_COLS || gy + h > GRID_ROWS) return;
 
     for (let ix = gx; ix < gx + w; ix++) {
@@ -5849,7 +7557,28 @@
           showToast('⚠️ Hay un árbol ahí');
           return;
         }
+        if ((isZoneType(structType) || activeTool === 'build_tree') &&
+            state.bushes.some(b => b.gx === ix && b.gy === iy)) {
+          showToast('⚠️ Hay un arbusto ahí');
+          return;
+        }
+        if (activeTool === 'build_tree' && isBathCell(ix, iy)) {
+          showToast('⚠️ Ahí está el baño');
+          return;
+        }
       }
+    }
+
+    if (activeTool === 'build_tree') {
+      state.coins -= cost;
+      state.trees.push({
+        id: Date.now() + Math.random(), gx, gy, type: 'berry',
+        fruit: 0, regenTimer: 0, planted: true, growth: 0
+      });
+      AudioFX.play('construir');
+      autoSaveDevice(false);
+      showToast('🌱 ¡Árbol sembrado! Crecerá y dará comida para cosechar');
+      return;
     }
 
     if (activeTool === 'build_ball') {
@@ -5878,14 +7607,24 @@
       amount: 0
     });
     recomputeFenceSafeZones();
-    if (structType === 'bath' || structType === 'table') {
+    const reachedContainerLimit =
+      (structType === 'food' && state.structures.filter(s => s.type === 'food').length >= MAX_FOOD_CONTAINERS) ||
+      (structType === 'water' && state.structures.filter(s => s.type === 'water').length >= MAX_WATER_CONTAINERS);
+    if (structType === 'bath' || structType === 'table' || isZoneType(structType) || reachedContainerLimit) {
       activeTool = null;
       document.getElementById('tool-banner').classList.remove('visible');
     }
     syncUniqueButtonsVisibility();
     AudioFX.play('construir');
     autoSaveDevice(false);
-    if (structType === 'fence' && safeZoneGrid.size > 0) {
+    if (isZoneType(structType)) {
+      const def = ZONE_DEFS[structType];
+      showToast(`${def.icon} ¡${def.name} construida con techo! Tócala para invitar a una criatura; mantén presionado para moverla`);
+    } else if (reachedContainerLimit) {
+      showToast(structType === 'food'
+        ? `🥣 ¡Ya tienes los ${MAX_FOOD_CONTAINERS} comederos!`
+        : `🪣 ¡Ya tienes los ${MAX_WATER_CONTAINERS} bebederos!`);
+    } else if (structType === 'fence' && safeZoneGrid.size > 0) {
       showToast(`🛡️ ¡Zona segura cercada activa! (${safeZoneGrid.size} celdas protegidas)`);
     } else if (structType === 'table') {
       showToast('🎲 ¡Mesa 1x1 colocada! Un clic abre los juegos; mantén presionado para moverla');
@@ -6398,12 +8137,12 @@
       if (tool === 'toggle_door') {
         state.cabin.doorOpen = !state.cabin.doorOpen;
         recomputeFenceSafeZones();
-        document.getElementById('drawer-door-state').textContent = state.cabin.doorOpen ? 'Abierta' : 'Cerrada';
+        document.getElementById('drawer-door-state').textContent = state.cabin.doorOpen ? 'Abiertas' : 'Cerradas';
         AudioFX.play('construir');
         autoSaveDevice(false);
         showToast(state.cabin.doorOpen
-          ? '🚪 Puerta abierta'
-          : '🔒 Puerta cerrada: Temperatura de cabaña cómoda (21°C)');
+          ? '🚪 Puertas delantera y trasera abiertas'
+          : '🔒 Puertas cerradas: Temperatura de cabaña cómoda (21°C)');
         return;
       }
       if (tool === 'door_cycle') {
@@ -6411,7 +8150,7 @@
         state.cabin.doorSide = order[(order.indexOf(state.cabin.doorSide) + 1) % 4];
         AudioFX.play('construir');
         autoSaveDevice(false);
-        showToast('🔄 Puerta rotada de pared');
+        showToast('🔄 Puertas rotadas: la delantera cambió de pared y la trasera quedó enfrente');
         return;
       }
       activeTool = tool;
@@ -6425,7 +8164,12 @@
         build_bath: 'Toca para colocar el baño 2x2 único (25 🪙)',
         build_ball: 'Toca el mapa para colocar la pelota única (10 🪙)',
         build_table: 'Toca dentro o fuera para colocar la mesa 1x1 única (20 🪙)',
-        bulldoze: 'Toca estructura u objeto a retirar'
+        build_tree: 'Toca el suelo para sembrar un árbol (5 🪙): crecerá y dará comida',
+        build_zone_dance: 'Toca el mapa para colocar la Zona de Baile 5x4 con techo (100 🪙)',
+        build_zone_park: 'Toca el mapa para colocar la Zona de Parque 5x4 con techo (100 🪙)',
+        build_zone_reading: 'Toca el mapa para colocar la Zona de Lectura 5x4 con techo (100 🪙)',
+        build_zone_music: 'Toca el mapa para colocar la Zona de Instrumentos 5x4 con techo (100 🪙)',
+        bulldoze: 'Toca estructura, zona o árbol a retirar'
       };
       document.getElementById('tool-banner-text').textContent = hints[tool];
       document.getElementById('tool-banner').classList.add('visible');
@@ -6568,16 +8312,30 @@
   document.getElementById('cc-pet').addEventListener('click', () => {
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
-    if (!c.injured || isCreatureOnBed(c)) c.health = Math.min(100, c.health + 5);
     c.happiness = Math.min(100, (c.happiness ?? 80) + 10);
     AudioFX.play('moneda');
+    if (c.injured) {
+      if (!isCreatureOnBed(c)) {
+        autoSaveDevice(false);
+        showToast(`🩹 ${c.name} está herida: llévala a una cama, dale 💊 medicamento y acaríciala ahí`);
+        return;
+      }
+      c.injuryPettingGiven = true;
+      autoSaveDevice(false);
+      if (!maybeStartInjuryRecovery(c)) {
+        showToast(`✋ Caricias en cama listas. A ${c.name} aún le falta 💊 medicamento en cama`);
+      }
+      updateCreatureCard();
+      return;
+    }
+    c.health = Math.min(100, c.health + 5);
     autoSaveDevice(false);
     showToast(`❤️ Acariciaste a ${c.name} (+Felicidad)`);
   });
   document.getElementById('cc-feed-hand').addEventListener('click', () => {
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
-    if (c.state === 'sleeping') {
+    if (c.state === 'sleeping' || c.state === 'falling_asleep' || c.state === 'waking_up') {
       showToast(`💤 ${c.name} está dormida, no puedes darle comida mientras duerme`);
       return;
     }
@@ -6592,7 +8350,7 @@
   document.getElementById('cc-water-hand').addEventListener('click', () => {
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
-    if (c.state === 'sleeping') {
+    if (c.state === 'sleeping' || c.state === 'falling_asleep' || c.state === 'waking_up') {
       showToast(`💤 ${c.name} está dormida, no puedes darle agua mientras duerme`);
       return;
     }
@@ -6607,7 +8365,7 @@
   document.getElementById('cc-meds').addEventListener('click', () => {
     const c = state.creatures.find(x => x.id === selectedCreatureId);
     if (!c) return;
-    if (c.sicknessLevel === 0) {
+    if (c.sicknessLevel === 0 && !c.injured) {
       showToast(`${c.name} está completamente sana`);
       return;
     }
@@ -6616,21 +8374,44 @@
       showToast(`🛏️ Primero arrastra a ${c.name} hasta una cama para darle medicina`);
       return;
     }
+    if (c.injured && c.injuryMedicineGiven && c.sicknessLevel === 0) {
+      showToast(`💊 ${c.name} ya recibió medicamento: ${injuryTreatmentStatus(c)}`);
+      return;
+    }
+    if (c.sicknessLevel > 0 && c.sicknessRecoveryTimer !== null && c.sicknessRecoveryTimer !== undefined &&
+        (!c.injured || c.injuryMedicineGiven)) {
+      showToast(`💊 ${c.name} ya tomó el medicamento: ${sicknessRecoveryStatus(c)}`);
+      return;
+    }
     if (state.coins < 2) {
       showToast('🪙 La medicina cuesta 2 monedas');
       return;
     }
     state.coins -= 2;
-    c.sicknessLevel = 0;
-    c.sicknessProgress = 0;
-    c.poopStepsCount = 0;
-    c.thermalExposureSec = 0;
-    c.sickCause = null;
-    c.health = Math.min(100, c.health + 35);
-    c.state = 'idle';
+    const wasSick = c.sicknessLevel > 0;
     AudioFX.play('curar');
+    if (wasSick) {
+      // No se cura al instante: tarda un rato descansando en la cama.
+      c.state = 'sick_bed';
+      c.assignedBedId = onBed.id;
+      startSicknessRecovery(c);
+    }
+    if (c.injured) {
+      // El medicamento no cura la mordida al instante: falta caricias
+      // en cama y esperar un día completo en la cama.
+      c.injuryMedicineGiven = true;
+      if (c.state === 'sick_bed' || c.state === 'idle' || c.state === 'injured') {
+        startFallingAsleep(c, onBed.id);
+      }
+      autoSaveDevice(false);
+      if (!maybeStartInjuryRecovery(c)) {
+        showToast(`💊 Medicamento en cama listo (-2 🪙). A ${c.name} aún le faltan ✋ caricias en cama`);
+      }
+      updateCreatureCard();
+      return;
+    }
     autoSaveDevice(false);
-    showToast(`💊 ¡${c.name} fue curada en la cama! (-2 🪙)`);
+    updateCreatureCard();
   });
 
   function getCreatureStateLabel(c) {
@@ -6642,16 +8423,28 @@
       playLabel = `Girando en equipo (${n}) 💫`;
     } else if (c.playMode === 'ball') {
       playLabel = state.ball && state.ball.passTo === c.id ? 'Pelota: ¡le toca! ⚽' : 'Pasándose la pelota ⚽';
+    } else if (c.playMode === 'dance') {
+      playLabel = c.zoneArrived ? 'Bailando bajo la bola disco 🪩' : 'Yendo a la Zona de Baile 🪩';
+    } else if (c.playMode === 'park') {
+      playLabel = c.zoneArrived ? 'Jugando en el parque 🛝' : 'Yendo a la Zona de Parque 🛝';
+    } else if (c.playMode === 'reading') {
+      playLabel = c.zoneArrived ? 'Leyendo tranquila 📚' : 'Yendo a la Zona de Lectura 📚';
+    } else if (c.playMode === 'music') {
+      const inst = c.instrument ? `${c.instrument.icon} ${c.instrument.name}` : '🎵 Instrumento';
+      playLabel = c.zoneArrived ? `Tocando: ${inst}` : 'Yendo a la Zona de Instrumentos 🎸';
     }
     const labels = {
       idle: 'Libre',
       moving: 'Corriendo',
       sleeping: 'Durmiendo 💤',
+      falling_asleep: 'Quedándose dormida 🌙',
+      waking_up: 'Despertándose 🌅',
+      pooping: c.poopInBath ? 'Haciendo del baño 🚽' : 'Haciendo popó 💩',
       eating: 'Comiendo 🍎',
       drinking: 'Bebiendo 💧',
       playing: playLabel,
-      sick_bed: 'En cama 🤒',
-      injured: 'Herida 🩹 (llévala a una cama)'
+      sick_bed: sicknessRecoveryStatus(c) || 'En cama 🤒 (dale 💊 medicamento)',
+      injured: injuryTreatmentStatus(c) || 'Herida 🩹 (llévala a una cama)'
     };
     return labels[c.state] || c.state;
   }
@@ -6676,9 +8469,11 @@
     document.getElementById('cc-potty-txt').textContent = `${Math.round(c.potty)}%`;
     document.getElementById('cc-potty-bar').style.width = `${c.potty}%`;
 
-    const sickTxt = c.sicknessLevel === 0 ? 'Sana' : `Enferma Nv.${c.sicknessLevel}/3`;
+    const sickTxt = c.sicknessLevel === 0 ? 'Sana'
+      : (sicknessRecoveryStatus(c) || `Enferma Nv.${c.sicknessLevel}/3`);
     const yr = Math.floor(c.ageDays / 16);
-    document.getElementById('cc-meta').textContent = `Edad: ${yr}a (${Math.floor(c.ageDays)}d) | Baño: ${c.pottyLessons}/2 | ${sickTxt}`;
+    const injuryTxt = c.injured ? ` | ${injuryTreatmentStatus(c)}` : '';
+    document.getElementById('cc-meta').textContent = `Edad: ${yr}a (${Math.floor(c.ageDays)}d) | Baño: ${c.pottyLessons}/2 | ${sickTxt}${injuryTxt}`;
   }
 
   // ==========================================
@@ -6828,8 +8623,9 @@
 
     wrap.innerHTML = summary + monitored.map(({ c, status }) => {
       const sp = SPECIES[c.speciesId] || SPECIES[0];
-      const zone = isCreatureInsideCabin(c) ? '🏠 En la cabaña' : '🌳 Afuera';
-      const sick = c.sicknessLevel > 0 ? ` • <span style="color:${c.sicknessLevel === 3 ? '#ef4444' : '#f59e0b'};">🤒 Nv.${c.sicknessLevel}</span>` : '';
+      const zoneStruct = getZoneAtCell(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
+      const zone = isCreatureInsideCabin(c) ? '🏠 En la cabaña' : (zoneStruct ? `${ZONE_DEFS[zoneStruct.type].icon} ${ZONE_DEFS[zoneStruct.type].name}` : '🌳 Afuera');
+      const sick = c.sicknessLevel > 0 ? ` • <span style="color:${c.sicknessLevel === 3 ? '#ef4444' : '#f59e0b'};">${sicknessRecoveryStatus(c) || `🤒 Nv.${c.sicknessLevel}`}</span>` : '';
       const injured = c.injured ? ' • <span style="color:#ef4444;">🩹 Herida</span>' : '';
       const yr = Math.floor(c.ageDays / 16);
       return `
@@ -6951,7 +8747,7 @@
     document.getElementById('hud-bag').textContent = `${state.bagFood + state.bagWater}/10`;
     document.getElementById('hud-food').textContent = state.bagFood;
     document.getElementById('hud-water').textContent = state.bagWater;
-    document.getElementById('hud-door-pill').textContent = state.cabin.doorOpen ? '🚪 Abierta' : '🔒 Cerrada (21°C)';
+    document.getElementById('hud-door-pill').textContent = state.cabin.doorOpen ? '🚪 Puertas abiertas' : '🔒 Puertas cerradas (21°C)';
 
     if (selectedCreatureId) updateCreatureCard();
   }
