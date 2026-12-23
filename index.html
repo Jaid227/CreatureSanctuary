@@ -510,6 +510,12 @@
   .cl-bar { display:flex; align-items:center; gap:3px; }
   .cl-bar .bar-track { flex:1; }
   .cl-go { width:auto !important; padding:5px 9px !important; font-size:10.5px !important; flex-shrink:0; }
+  .cl-summary { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:8px 10px; font-size:11px; line-height:1.45; }
+  .cl-summary strong { font-size:12px; }
+  .cl-health { display:flex; align-items:center; gap:7px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:6px 8px; font-size:11px; }
+  .cl-health .bar-track { flex:1; height:8px; margin-top:0; }
+  .cl-health-badge { font-weight:900; white-space:nowrap; }
+  .cl-health-detail { color:var(--text-muted); font-size:9.5px; font-weight:700; }
   .list-item {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -860,7 +866,7 @@
       </div>
     </div>
     <div style="font-size:10px;font-weight:700;color:var(--text-muted);" id="adopt-rules-hint">
-      Al inicio adoptas 1 criatura. Al cuidarla 1 día podrás adoptar 2 más, y +2 cada estación. (Las que mueren no vuelven a adoptarse).
+      Al inicio adoptas 1 criatura y hay 12 especies disponibles. Al cuidarla 1 día podrás adoptar 2 más. Cada estación se desbloquean 5 especies nuevas para adoptar y +5 cupos de adopción. (Las que mueren no vuelven a adoptarse).
     </div>
     <div class="species-grid" id="species-grid"></div>
     <input type="text" id="creature-name-input" class="input-field" placeholder="Nombre de tu criatura..." maxlength="16">
@@ -894,7 +900,7 @@
       <span>📋 Lista de Criaturas</span>
       <button id="close-creature-list-btn" style="background:none;border:none;color:var(--text-main);font-size:18px;cursor:pointer;">✕</button>
     </div>
-    <div style="font-size:10px;font-weight:700;color:var(--text-muted);">Toca 🎯 Ver para ir con la criatura y abrir su tarjeta.</div>
+    <div style="font-size:10px;font-weight:700;color:var(--text-muted);">Monitoreo de salud en vivo: las que necesitan atención aparecen primero. Toca 🎯 Ver para ir con la criatura y abrir su tarjeta.</div>
     <div id="creature-list-wrap" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;"></div>
   </div>
 </div>
@@ -1245,6 +1251,9 @@
   const IDB_NAME = 'SantuarioSilvestreDB';
   const IDB_STORE = 'saves';
   const CABIN_UPGRADE_COST = 500;
+  const INITIAL_UNLOCKED_SPECIES = 12;
+  const SPECIES_UNLOCKED_PER_SEASON = 5;
+  const ADOPTION_SLOTS_PER_SEASON = 5;
   const CONTAINER_CAPACITY = 10; // capacidad de cada comedero y bebedero
 
   function createFreshState() {
@@ -1428,8 +1437,19 @@
   function getMaxAdoptionSlots() {
     let slots = 1;
     if (state.day1BonusUnlocked) slots += 2;
-    slots += state.seasonsCompleted * 2;
+    // Cada estación desbloquea 5 cupos más para adoptar.
+    slots += (state.seasonsCompleted || 0) * ADOPTION_SLOTS_PER_SEASON;
     return Math.min(30, slots);
+  }
+
+  // Cada estación desbloquea 5 especies nuevas para poder adoptar.
+  // Se respeta cualquier avance mayor que ya tuviera una partida guardada.
+  function getUnlockedSpeciesCount() {
+    const bySeasons = Math.min(
+      SPECIES.length,
+      INITIAL_UNLOCKED_SPECIES + (state.seasonsCompleted || 0) * SPECIES_UNLOCKED_PER_SEASON
+    );
+    return Math.max(state.unlockedSpecies || INITIAL_UNLOCKED_SPECIES, bySeasons);
   }
 
   function isSpeciesUnavailable(speciesId) {
@@ -1628,51 +1648,105 @@
            (ax === inDoor.gx && ay === inDoor.gy && bx === outDoor.gx && by === outDoor.gy);
   }
 
-  function findPath(startGx, startGy, goalGx, goalGy, maxNodes = 700) {
+  // Penaliza caminar pegado a cercas y objetos: las rutas forman "paseos"
+  // que rodean los obstáculos en vez de rozarlos y quedarse atoradas.
+  function tileClearancePenalty(gx, gy) {
+    let penalty = 0;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nx = gx + dx, ny = gy + dy;
+      if (isFenceCell(nx, ny)) penalty += 0.5;
+      else if (!isTileWalkable(nx, ny)) penalty += 0.18;
+    }
+    return penalty;
+  }
+
+  function findPath(startGx, startGy, goalGx, goalGy, maxNodes = 2600) {
     startGx = Math.max(0, Math.min(GRID_COLS - 1, Math.round(startGx)));
     startGy = Math.max(0, Math.min(GRID_ROWS - 1, Math.round(startGy)));
     goalGx = Math.max(0, Math.min(GRID_COLS - 1, Math.round(goalGx)));
     goalGy = Math.max(0, Math.min(GRID_ROWS - 1, Math.round(goalGy)));
 
-    if (!isTileWalkable(goalGx, goalGy)) {
-      const dirs = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]];
-      let best = null, bestDist = Infinity;
-      for (const [dx, dy] of dirs) {
-        const nx = goalGx + dx, ny = goalGy + dy;
-        if (isTileWalkable(nx, ny)) {
-          const d = Math.hypot(nx - startGx, ny - startGy);
-          if (d < bestDist) { bestDist = d; best = { gx: nx, gy: ny }; }
+    if (!isTileWalkable(goalGx, goalGy) || (!allowBathEntry && isBathCell(goalGx, goalGy))) {
+      // Si la meta cae sobre un objeto/cerca, busca la casilla libre más cercana
+      // en un radio amplio (antes solo miraba las 8 casillas vecinas).
+      const candidates = [];
+      for (let r = 1; r <= 3; r++) {
+        for (let dx = -r; dx <= r; dx++) {
+          for (let dy = -r; dy <= r; dy++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+            const nx = goalGx + dx, ny = goalGy + dy;
+            if (isTileWalkable(nx, ny) && (allowBathEntry || !isBathCell(nx, ny))) {
+              candidates.push({ gx: nx, gy: ny, d: Math.hypot(nx - startGx, ny - startGy) + r * 0.7 });
+            }
+          }
         }
+        if (candidates.length) break;
       }
-      if (!best) return [];
-      goalGx = best.gx; goalGy = best.gy;
+      if (!candidates.length) return [];
+      candidates.sort((a, b) => a.d - b.d);
+      goalGx = candidates[0].gx;
+      goalGy = candidates[0].gy;
     }
 
     if (startGx === goalGx && startGy === goalGy) return [];
 
-    const open = [{ gx: startGx, gy: startGy, g: 0, f: Math.hypot(goalGx - startGx, goalGy - startGy), parent: null }];
-    const closed = new Set();
-    const gScore = new Map();
-    gScore.set(`${startGx},${startGy}`, 0);
+    // A* con montículo binario: alcanza para cruzar todo el mapa (40x40)
+    // sin que las rutas largas a otras zonas se queden a medias.
+    const heap = [];
+    const heapPush = (node) => {
+      heap.push(node);
+      let i = heap.length - 1;
+      while (i > 0) {
+        const parent = (i - 1) >> 1;
+        if (heap[parent].f <= heap[i].f) break;
+        [heap[parent], heap[i]] = [heap[i], heap[parent]];
+        i = parent;
+      }
+    };
+    const heapPop = () => {
+      const top = heap[0];
+      const last = heap.pop();
+      if (heap.length && last !== top) {
+        heap[0] = last;
+        let i = 0;
+        for (;;) {
+          const l = i * 2 + 1, r = l + 1;
+          let smallest = i;
+          if (l < heap.length && heap[l].f < heap[smallest].f) smallest = l;
+          if (r < heap.length && heap[r].f < heap[smallest].f) smallest = r;
+          if (smallest === i) break;
+          [heap[smallest], heap[i]] = [heap[i], heap[smallest]];
+          i = smallest;
+        }
+      }
+      return top;
+    };
 
+    const startKey = `${startGx},${startGy}`;
+    const cameFrom = new Map([[startKey, null]]);
+    const gScore = new Map([[startKey, 0]]);
+    const closed = new Set();
+    heapPush({ gx: startGx, gy: startGy, g: 0, f: Math.hypot(goalGx - startGx, goalGy - startGy) });
     const neighbors = [[1,0],[-1,0],[0,1],[0,-1]];
     let visited = 0;
 
-    while (open.length > 0 && visited < maxNodes) {
-      visited++;
-      open.sort((a, b) => a.f - b.f);
-      const current = open.shift();
+    while (heap.length > 0 && visited < maxNodes) {
+      const current = heapPop();
       const key = `${current.gx},${current.gy}`;
+      if (closed.has(key)) continue;
+      closed.add(key);
+      visited++;
+
       if (current.gx === goalGx && current.gy === goalGy) {
         const path = [];
-        let curr = current;
-        while (curr && curr.parent) {
-          path.unshift({ gx: curr.gx, gy: curr.gy });
-          curr = curr.parent;
+        let k = key;
+        while (k && k !== startKey) {
+          const [gx, gy] = k.split(',').map(Number);
+          path.unshift({ gx, gy });
+          k = cameFrom.get(k);
         }
         return path;
       }
-      closed.add(key);
 
       for (const [dx, dy] of neighbors) {
         const nx = current.gx + dx;
@@ -1680,16 +1754,367 @@
         const nKey = `${nx},${ny}`;
         if (closed.has(nKey)) continue;
         if (!canStepBetween(current.gx, current.gy, nx, ny)) continue;
-
-        const tentativeG = current.g + 1;
+        const tentativeG = current.g + 1 + tileClearancePenalty(nx, ny);
         if (tentativeG < (gScore.get(nKey) ?? Infinity)) {
           gScore.set(nKey, tentativeG);
+          cameFrom.set(nKey, key);
           const h = Math.abs(goalGx - nx) + Math.abs(goalGy - ny);
-          open.push({ gx: nx, gy: ny, g: tentativeG, f: tentativeG + h, parent: current });
+          heapPush({ gx: nx, gy: ny, g: tentativeG, f: tentativeG + h });
         }
       }
     }
     return [];
+  }
+
+  // ==========================================
+  // NAVEGACIÓN DE JUEGO, CERCAS Y EXPLORACIÓN
+  // ==========================================
+  function isFenceCell(gx, gy) {
+    return state.structures.some(s => s.type === 'fence' &&
+      gx >= s.gx && gx < s.gx + s.w && gy >= s.gy && gy < s.gy + s.h);
+  }
+
+  function hasFenceNear(gx, gy, radius = 1) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      for (let dy = -radius; dy <= radius; dy++) {
+        if (isFenceCell(gx + dx, gy + dy)) return true;
+      }
+    }
+    return false;
+  }
+
+  // Casilla abierta para jugar: sin cerca de madera pegada, fuera de la
+  // cabaña y del baño. Así el juego no queda "atrás de las cercas".
+  function isOpenPlayCell(gx, gy) {
+    return isTileWalkable(gx, gy) && !isCellInsideCabin(gx, gy) &&
+      !isBathCell(gx, gy) && !hasFenceNear(gx, gy, 1);
+  }
+
+  // Zona exterior conectada (sin cruzar cercas cerradas ni la cabaña).
+  // Sirve para que todas las que juegan estén del MISMO lado de la cerca.
+  function getOutdoorArea(startGx, startGy) {
+    const area = new Set();
+    if (!isTileWalkable(startGx, startGy) || isCellInsideCabin(startGx, startGy) || isBathCell(startGx, startGy)) {
+      return area;
+    }
+    const queue = [[startGx, startGy]];
+    area.add(`${startGx},${startGy}`);
+    for (let head = 0; head < queue.length; head++) {
+      const [cx, cy] = queue[head];
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        const key = `${nx},${ny}`;
+        if (area.has(key)) continue;
+        if (!isTileWalkable(nx, ny) || isCellInsideCabin(nx, ny) || isBathCell(nx, ny)) continue;
+        area.add(key);
+        queue.push([nx, ny]);
+      }
+    }
+    return area;
+  }
+
+  function isSameOutdoorArea(ax, ay, bx, by) {
+    const area = getOutdoorArea(Math.floor(ax / TILE_SIZE), Math.floor(ay / TILE_SIZE));
+    return area.has(`${Math.floor(bx / TILE_SIZE)},${Math.floor(by / TILE_SIZE)}`);
+  }
+
+  // ¿La línea recta cruza una cerca, árbol, estructura, baño o la cabaña?
+  function isLineClearForPlay(x1, y1, x2, y2) {
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(1, Math.ceil(dist / 8));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const gx = Math.floor((x1 + (x2 - x1) * t) / TILE_SIZE);
+      const gy = Math.floor((y1 + (y2 - y1) * t) / TILE_SIZE);
+      if (!isTileWalkable(gx, gy) || isCellInsideCabin(gx, gy) || isBathCell(gx, gy)) return false;
+    }
+    return true;
+  }
+
+  // Busca un claro abierto cerca de un punto, del mismo lado de las cercas
+  // que la referencia (la pelota o la criatura que invita a jugar).
+  function findOpenPlaySpotNear(x, y, reference = null, maxRadiusTiles = 10, areaOverride = null) {
+    const refGx = Math.floor((reference ? reference.x : x) / TILE_SIZE);
+    const refGy = Math.floor((reference ? reference.y : y) / TILE_SIZE);
+    const area = areaOverride || getOutdoorArea(refGx, refGy);
+    const centerGx = Math.floor(x / TILE_SIZE);
+    const centerGy = Math.floor(y / TILE_SIZE);
+    const candidates = [];
+    for (let dx = -maxRadiusTiles; dx <= maxRadiusTiles; dx++) {
+      for (let dy = -maxRadiusTiles; dy <= maxRadiusTiles; dy++) {
+        const gx = centerGx + dx, gy = centerGy + dy;
+        if (!isOpenPlayCell(gx, gy)) continue;
+        if (area.size > 0 && !area.has(`${gx},${gy}`)) continue;
+        const distTiles = Math.hypot(gx - centerGx, gy - centerGy);
+        const score = distTiles + (hasFenceNear(gx, gy, 2) ? 1.6 : 0) + Math.random() * 0.2;
+        candidates.push({ gx, gy, score });
+      }
+    }
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => a.score - b.score);
+    const best = candidates[0];
+    return { gx: best.gx, gy: best.gy, x: (best.gx + 0.5) * TILE_SIZE, y: (best.gy + 0.5) * TILE_SIZE };
+  }
+
+  // El mapa se divide en 16 zonas (4x4). Cada criatura recuerda cuándo
+  // visitó cada una y prefiere viajar a las que menos conoce.
+  function getZoneKey(gx, gy) {
+    return `${Math.min(3, Math.floor(gx / 10))},${Math.min(3, Math.floor(gy / 10))}`;
+  }
+
+  function markCreatureZoneVisited(c) {
+    if (!c.exploreVisits || typeof c.exploreVisits !== 'object') c.exploreVisits = {};
+    const key = getZoneKey(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
+    c.currentZoneKey = key;
+    c.exploreVisits[key] = state.day + state.timeOfDay;
+  }
+
+  function findExplorationSpot(c, options = {}) {
+    const forPlay = !!options.forPlay;
+    const reference = options.reference || null;
+    let area = null;
+    if (reference) {
+      area = getOutdoorArea(Math.floor(reference.x / TILE_SIZE), Math.floor(reference.y / TILE_SIZE));
+      if (area.size === 0) area = null;
+    }
+    if (!c.exploreVisits || typeof c.exploreVisits !== 'object') c.exploreVisits = {};
+    const zones = [];
+    for (let zx = 0; zx < 4; zx++) {
+      for (let zy = 0; zy < 4; zy++) {
+        const key = `${zx},${zy}`;
+        const lastVisit = c.exploreVisits[key] ?? -999;
+        const zoneCenterDist = Math.hypot((zx * 10 + 5) * TILE_SIZE - c.x, (zy * 10 + 5) * TILE_SIZE - c.y) / TILE_SIZE;
+        zones.push({ zx, zy, key, score: lastVisit + Math.random() * 0.4 + zoneCenterDist * 0.004 });
+      }
+    }
+    zones.sort((a, b) => a.score - b.score);
+
+    const startGx = Math.floor(c.x / TILE_SIZE);
+    const startGy = Math.floor(c.y / TILE_SIZE);
+    for (const zone of zones.slice(0, 10)) {
+      const samples = [];
+      for (let i = 0; i < 22; i++) {
+        const gx = Math.max(1, Math.min(GRID_COLS - 2, zone.zx * 10 + Math.floor(Math.random() * 10)));
+        const gy = Math.max(1, Math.min(GRID_ROWS - 2, zone.zy * 10 + Math.floor(Math.random() * 10)));
+        if (isCellInsideCabin(gx, gy) || isBathCell(gx, gy)) continue;
+        if (forPlay ? !isOpenPlayCell(gx, gy) : !isTileWalkable(gx, gy)) continue;
+        if (area && !area.has(`${gx},${gy}`)) continue;
+        samples.push({ gx, gy, clear: hasFenceNear(gx, gy, 2) ? 1 : 0 });
+      }
+      samples.sort((a, b) => a.clear - b.clear);
+      for (const sample of samples.slice(0, 5)) {
+        const path = findPath(startGx, startGy, sample.gx, sample.gy, 2600);
+        if (path.length > 2) {
+          return {
+            gx: sample.gx, gy: sample.gy,
+            x: (sample.gx + 0.5) * TILE_SIZE, y: (sample.gy + 0.5) * TILE_SIZE,
+            path, zoneKey: zone.key
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  function assignExplorationGoal(c) {
+    const spot = findExplorationSpot(c);
+    if (!spot) return false;
+    c.path = spot.path;
+    c.targetAction = 'explore';
+    c.targetObjId = null;
+    c.goalGx = spot.gx;
+    c.goalGy = spot.gy;
+    c.exploreZoneKey = spot.zoneKey;
+    c.state = 'moving';
+    c.stuckTimer = 0;
+    c.lastNodeDist = Infinity;
+    return true;
+  }
+
+  // Movimiento de juego con ruta: va directo solo si el camino está libre;
+  // si algo estorba (cerca, árbol, estructura, cabaña) crea un paseo con
+  // A* para rodearlo. Si aun así se atora, se aparta a un claro cercano
+  // y vuelve a trazar la ruta. Así nadie se queda pegada a una cerca.
+  function moveCreatureToward(c, tx, ty, spd, dt) {
+    const tryStep = (nx, ny) => {
+      const cgx = Math.floor(c.x / TILE_SIZE), cgy = Math.floor(c.y / TILE_SIZE);
+      const ngx = Math.floor(nx / TILE_SIZE), ngy = Math.floor(ny / TILE_SIZE);
+      if (isBathCell(ngx, ngy) && !isBathCell(cgx, cgy)) return false;
+      const escaping = !isTileWalkable(cgx, cgy) && ngx === cgx && ngy === cgy;
+      if (escaping || canStepBetween(cgx, cgy, ngx, ngy)) {
+        if (Math.abs(nx - c.x) > 0.6) c.facing = nx >= c.x ? 1 : -1;
+        c.x = nx;
+        c.y = ny;
+        return true;
+      }
+      return false;
+    };
+    const stepDirect = (destX, destY, speed) => {
+      const ddx = destX - c.x, ddy = destY - c.y;
+      const dd = Math.hypot(ddx, ddy);
+      if (dd < 0.5) return true;
+      const stepLen = Math.min(dd, speed * dt);
+      return tryStep(c.x + (ddx / dd) * stepLen, c.y + (ddy / dd) * stepLen);
+    };
+    const noteProgress = (beforeX, beforeY) => {
+      if (Math.hypot(c.x - beforeX, c.y - beforeY) > 0.4) {
+        c.playStuckTimer = 0;
+        return;
+      }
+      c.playStuckTimer = (c.playStuckTimer || 0) + dt;
+      if (c.playStuckTimer > 0.75 && !(c.detourTimer > 0)) {
+        c.playStuckTimer = 0;
+        c.playPath = [];
+        c.playRepathTimer = 0;
+        // Desvío: busca un claro cercano alcanzable y apártate hacia él.
+        for (let i = 0; i < 14; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const radius = TILE_SIZE * (1.6 + Math.random() * 1.8);
+          const dxp = c.x + Math.cos(ang) * radius;
+          const dyp = c.y + Math.sin(ang) * radius;
+          const dgx = Math.floor(dxp / TILE_SIZE), dgy = Math.floor(dyp / TILE_SIZE);
+          if (!isTileWalkable(dgx, dgy) || isCellInsideCabin(dgx, dgy) || isBathCell(dgx, dgy)) continue;
+          if (!isLineClearForPlay(c.x, c.y, dxp, dyp) &&
+              findPath(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE), dgx, dgy, 900).length === 0) continue;
+          c.detourX = dxp;
+          c.detourY = dyp;
+          c.detourTimer = 1.1;
+          break;
+        }
+      }
+    };
+
+    const dist = Math.hypot(tx - c.x, ty - c.y);
+    if (dist < 4) return true;
+    const beforeX = c.x, beforeY = c.y;
+
+    if (c.detourTimer > 0 && c.detourX !== undefined) {
+      c.detourTimer -= dt;
+      if (Math.hypot(c.detourX - c.x, c.detourY - c.y) > 6) {
+        if (!stepDirect(c.detourX, c.detourY, spd)) c.detourTimer = 0;
+        noteProgress(beforeX, beforeY);
+        return false;
+      }
+      c.detourTimer = 0;
+    }
+
+    // Camino libre: directo, sin rodeos.
+    if (isLineClearForPlay(c.x, c.y, tx, ty) && stepDirect(tx, ty, spd)) {
+      c.playPath = [];
+      noteProgress(beforeX, beforeY);
+      return Math.hypot(tx - c.x, ty - c.y) < 5;
+    }
+
+    // Hay algo en medio: traza un paseo que lo esquive.
+    let goalGx = Math.floor(tx / TILE_SIZE);
+    let goalGy = Math.floor(ty / TILE_SIZE);
+    if (!isTileWalkable(goalGx, goalGy) || isBathCell(goalGx, goalGy) ||
+        (!isCellInsideCabin(goalGx, goalGy) && hasFenceNear(goalGx, goalGy, 1) && !isOpenPlayCell(goalGx, goalGy))) {
+      const spot = findOpenPlaySpotNear(tx, ty, c, 5);
+      if (spot) { goalGx = spot.gx; goalGy = spot.gy; }
+    }
+    const key = `${goalGx},${goalGy}`;
+    c.playRepathTimer = (c.playRepathTimer || 0) - dt;
+    if (c.playRepathTimer <= 0 && (!c.playPath || c.playPath.length === 0 || c.playPathKey !== key)) {
+      c.playPath = findPath(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE), goalGx, goalGy, 2600);
+      c.playPathKey = key;
+      c.playRepathTimer = 0.5;
+    }
+    if (c.playPath && c.playPath.length > 0) {
+      const node = c.playPath[0];
+      const nodeX = (node.gx + 0.5) * TILE_SIZE;
+      const nodeY = (node.gy + 0.5) * TILE_SIZE;
+      if (Math.hypot(nodeX - c.x, nodeY - c.y) < 4) {
+        c.playPath.shift();
+      } else if (!stepDirect(nodeX, nodeY, spd)) {
+        c.playPath = [];
+        c.playRepathTimer = 0;
+      }
+      noteProgress(beforeX, beforeY);
+      return false;
+    }
+
+    // Último recurso: probar ángulos laterales para despegarse del obstáculo.
+    const baseAng = Math.atan2(ty - c.y, tx - c.x);
+    for (const off of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]) {
+      const a = baseAng + off;
+      if (stepDirect(c.x + Math.cos(a) * 20, c.y + Math.sin(a) * 20, spd)) break;
+    }
+    noteProgress(beforeX, beforeY);
+    return false;
+  }
+
+  // Lugares del círculo de pelota, todos en claros abiertos y del mismo
+  // lado de las cercas que la pelota.
+  function computeBallSlots(team) {
+    if (!state.ball || !team.length) return [];
+    const centerX = state.ball.gameCenterX ?? state.ball.x;
+    const centerY = state.ball.gameCenterY ?? state.ball.y;
+    const radius = TILE_SIZE * (team.length === 1 ? 1.6 : 2.5 + team.length * 0.35);
+    const area = getOutdoorArea(Math.floor(state.ball.x / TILE_SIZE), Math.floor(state.ball.y / TILE_SIZE));
+    return team.map((m, idx) => {
+      const angle = (Math.PI * 2 * idx) / team.length - Math.PI / 2;
+      const desiredX = centerX + Math.cos(angle) * radius;
+      const desiredY = centerY + Math.sin(angle) * radius;
+      const spot = findOpenPlaySpotNear(desiredX, desiredY, state.ball, 5, area);
+      return spot ? { x: spot.x, y: spot.y } : { x: desiredX, y: desiredY };
+    });
+  }
+
+  function refreshBallGameCenter(team, force = false) {
+    if (!state.ball || !team.length) return;
+    const ball = state.ball;
+    const teamKey = team.map(m => m.id).join(',');
+    const centerGx = Math.floor((ball.gameCenterX ?? ball.x) / TILE_SIZE);
+    const centerGy = Math.floor((ball.gameCenterY ?? ball.y) / TILE_SIZE);
+    let centerValid = ball.gameCenterX !== undefined && isOpenPlayCell(centerGx, centerGy);
+    if (centerValid && !force) {
+      // Solo se revalida el lado de la cerca cuando la pelota cambia de casilla.
+      const ballTileKey = `${Math.floor(ball.x / TILE_SIZE)},${Math.floor(ball.y / TILE_SIZE)}`;
+      if (ball._lastAreaTileKey !== ballTileKey) {
+        ball._lastAreaTileKey = ballTileKey;
+        centerValid = isSameOutdoorArea(ball.x, ball.y, ball.gameCenterX, ball.gameCenterY);
+      }
+    }
+    if (force || !centerValid) {
+      const spot = findOpenPlaySpotNear(ball.x, ball.y, ball, 9);
+      if (spot) {
+        ball.gameCenterX = spot.x;
+        ball.gameCenterY = spot.y;
+      } else {
+        ball.gameCenterX = ball.x;
+        ball.gameCenterY = ball.y;
+      }
+      ball.slots = computeBallSlots(team);
+      ball._slotsTeamKey = teamKey;
+      ball._lastAreaTileKey = `${Math.floor(ball.x / TILE_SIZE)},${Math.floor(ball.y / TILE_SIZE)}`;
+      return;
+    }
+    if (!ball.slots || ball.slots.length !== team.length || ball._slotsTeamKey !== teamKey) {
+      ball.slots = computeBallSlots(team);
+      ball._slotsTeamKey = teamKey;
+    }
+  }
+
+  // Estado de salud legible para la lista de criaturas.
+  function getCreatureHealthStatus(c) {
+    const health = Math.max(0, Math.min(100, c.health ?? 100));
+    const reasons = [];
+    if (c.sicknessLevel > 0) reasons.push(`enferma Nv.${c.sicknessLevel}/3`);
+    if (c.injured) reasons.push('herida por mordida');
+    if (c.hunger < 25) reasons.push('hambre baja');
+    if (c.thirst < 25) reasons.push('sed baja');
+    if (c.energy < 20) reasons.push('muy cansada');
+    if (c.sicknessLevel >= 3 || health < 30) {
+      return { health, label: 'Crítica', icon: '🚨', color: '#ef4444', healthy: false, detail: reasons.join(' • ') || 'salud muy baja' };
+    }
+    if (c.injured || c.sicknessLevel > 0 || health < 55) {
+      return { health, label: 'Necesita atención', icon: '⚠️', color: '#f59e0b', healthy: false, detail: reasons.join(' • ') || 'salud baja' };
+    }
+    if (health < 75 || reasons.length) {
+      return { health, label: 'Regular', icon: '🩹', color: '#eab308', healthy: false, detail: reasons.join(' • ') || 'recuperándose' };
+    }
+    return { health, label: 'Saludable', icon: '💚', color: '#10b981', healthy: true, detail: 'sin enfermedad ni heridas' };
   }
 
   // ==========================================
@@ -1739,6 +2164,17 @@
       stuckTimer: 0,
       lastX: 0,
       lastY: 0,
+      goalGx: null,
+      goalGy: null,
+      exploreVisits: {},
+      exploreZoneKey: null,
+      currentZoneKey: null,
+      playCooldown: 0,
+      playPath: [],
+      playPathKey: null,
+      playRepathTimer: 0,
+      playStuckTimer: 0,
+      detourTimer: 0,
       bobPhase: Math.random() * Math.PI * 2,
       facing: 1
     };
@@ -1752,8 +2188,11 @@
       c.path = path;
       c.targetAction = action;
       c.targetObjId = objId;
+      c.goalGx = goalGx;
+      c.goalGy = goalGy;
       c.state = 'moving';
       c.stuckTimer = 0;
+      c.lastNodeDist = Infinity;
       return true;
     }
     return false;
@@ -1833,9 +2272,11 @@
   }
 
   function canJoinBallGame(o) {
-    return o.sicknessLevel === 0 && o.energy > 30 && o.hunger > 30 && o.thirst > 30 &&
+    // Umbrales más bajos que antes para que jueguen con la pelota más seguido.
+    // Las de adentro de la cabaña pueden salir a jugar si la puerta está abierta.
+    return o.sicknessLevel === 0 && o.energy > 22 && o.hunger > 22 && o.thirst > 22 &&
       o.state !== 'sleeping' && o.state !== 'eating' && o.state !== 'drinking' && o.state !== 'sick_bed' &&
-      !o.injured && !o.playMode && !isCreatureInsideCabin(o);
+      !o.injured && !o.playMode && (!isCreatureInsideCabin(o) || state.cabin.doorOpen);
   }
 
   function getBallGameMembers() {
@@ -1848,36 +2289,52 @@
     m.playGroupIds = ids;
     m.playTimer = timer;
     m.path = [];
+    m.playPath = [];
     m.ballRepath = 0;
+    m.ballFetching = false;
     m.targetAction = null;
   }
 
-  // Juego de pasarse la pelota: de 2 a 6 criaturas, de 30 a 40 segundos
+  // Juego de pelota de 1 a 6 criaturas: sola se la pasa a sí misma
+  // pateándola y corriendo por ella; entre 2 y 6 se la pasan en círculo.
+  // Nadie juega del otro lado de una cerca de madera: solo se unen las
+  // que están en la misma zona exterior conectada que la pelota.
   function startBallGame(initiator) {
     if (!state.ball || !canJoinBallGame(initiator)) return false;
+    const ball = state.ball;
+    const initiatorOutside = !isCreatureInsideCabin(initiator);
+    if (initiatorOutside && !isSameOutdoorArea(initiator.x, initiator.y, ball.x, ball.y)) {
+      return false; // la pelota quedó atrás de una cerca cerrada para ella
+    }
     const current = getBallGameMembers();
     if (current.length > 0) {
       if (current.length >= 6) return false;
       const ids = [...current.map(m => m.id), initiator.id];
       for (const m of current) m.playGroupIds = ids;
-      setBallPlayer(initiator, ids, Math.max(8, current[0].playTimer));
+      setBallPlayer(initiator, ids, Math.max(12, current[0].playTimer));
+      refreshBallGameCenter(getBallGameMembers(), false);
+      showToast(`⚽ ${initiator.name} se unió al juego de pelota (${ids.length}/6)`);
       return true;
     }
+    const ballArea = getOutdoorArea(Math.floor(ball.x / TILE_SIZE), Math.floor(ball.y / TILE_SIZE));
     const others = state.creatures
-      .filter(o => o.id !== initiator.id && canJoinBallGame(o))
-      .sort((a, b) => Math.hypot(a.x - state.ball.x, a.y - state.ball.y) - Math.hypot(b.x - state.ball.x, b.y - state.ball.y));
-    if (others.length < 1) return false;
-    const wanted = 2 + Math.floor(Math.random() * 5);
+      .filter(o => o.id !== initiator.id && canJoinBallGame(o) &&
+        (isCreatureInsideCabin(o) || ballArea.has(`${Math.floor(o.x / TILE_SIZE)},${Math.floor(o.y / TILE_SIZE)}`)))
+      .sort((a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y));
+    // De 1 (sola) a 6 al mismo tiempo, según cuántas puedan unirse.
+    const wanted = others.length === 0 ? 1 : Math.min(others.length + 1, 2 + Math.floor(Math.random() * 5));
     const team = [initiator, ...others.slice(0, wanted - 1)];
     const ids = team.map(m => m.id);
-    const timer = 30 + Math.random() * 10;
+    const timer = 35 + Math.random() * 15;
     team.forEach(m => setBallPlayer(m, ids, timer));
     const closest = team.slice().sort((a, b) =>
-      Math.hypot(a.x - state.ball.x, a.y - state.ball.y) - Math.hypot(b.x - state.ball.x, b.y - state.ball.y))[0];
-    state.ball.passTo = closest.id;
-    state.ball.gameCenterX = state.ball.x;
-    state.ball.gameCenterY = state.ball.y;
-    showToast(`⚽ ¡${team.length} criaturas juegan a pasarse la pelota!`);
+      Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y))[0];
+    ball.passTo = closest.id;
+    ball.gameCenterTimer = 8 + Math.random() * 6;
+    refreshBallGameCenter(team, true);
+    showToast(team.length === 1
+      ? `⚽ ${initiator.name} juega sola con la pelota`
+      : `⚽ ¡${team.length} criaturas juegan a pasarse la pelota!`);
     return true;
   }
 
@@ -1890,12 +2347,19 @@
     c.playPrevTaggerId = null;
     c.tagGraceTimer = 0;
     c.path = [];
+    c.playPath = [];
+    c.detourTimer = 0;
+    c.escapeWaypoint = null;
+    // Descanso breve y a jugar otra vez: así juegan mucho más seguido.
+    c.playCooldown = 5 + Math.random() * 7;
   }
 
   function getPlayGroupMembers(c, mode) {
+    // Incluye a quienes vienen saliendo de la cabaña para unirse al juego;
+    // el juego en sí sigue siendo afuera y nadie recibe pases adentro.
     return (c.playGroupIds || [])
       .map(id => state.creatures.find(m => m.id === id))
-      .filter(m => m && m.state === 'playing' && m.playMode === mode && areInSameZone(m, c));
+      .filter(m => m && m.state === 'playing' && m.playMode === mode);
   }
 
   function startGroupPlay(initiator) {
@@ -1915,53 +2379,63 @@
       }
       return false;
     }
+    // Compañeras de TODO el mapa (ya no solo las cercanas): las que estén
+    // lejos viajan hasta el juego esquivando obstáculos con su ruta.
+    // Solo se excluye a quien quedó del otro lado de una cerca cerrada.
+    const initiatorArea = getOutdoorArea(Math.floor(initiator.x / TILE_SIZE), Math.floor(initiator.y / TILE_SIZE));
     const available = state.creatures.filter(other =>
       other.sicknessLevel === 0 &&
-      other.energy > 32 &&
-      other.hunger > 30 &&
-      other.thirst > 30 &&
+      other.energy > 24 &&
+      other.hunger > 24 &&
+      other.thirst > 24 &&
       other.state !== 'sleeping' &&
       other.state !== 'eating' &&
       other.state !== 'drinking' &&
       !other.injured &&
       !other.playMode &&
       other.id !== initiator.id &&
-      !isCreatureInsideCabin(other) &&
-      Math.hypot(other.x - initiator.x, other.y - initiator.y) < TILE_SIZE * 12
+      (isCreatureInsideCabin(other)
+        ? state.cabin.doorOpen
+        : initiatorArea.has(`${Math.floor(other.x / TILE_SIZE)},${Math.floor(other.y / TILE_SIZE)}`))
     ).sort((a, b) =>
       Math.hypot(a.x - initiator.x, a.y - initiator.y) - Math.hypot(b.x - initiator.x, b.y - initiator.y)
     );
 
-    if (available.length >= 1 && Math.random() < 0.72) {
+    if (available.length >= 1 && Math.random() < 0.85) {
       const roll = Math.random();
-      if (roll < 0.45) {
+      if (roll < 0.35) {
         // Girar en equipo: de 2 hasta 4 criaturas al mismo tiempo
         const wanted = 2 + Math.floor(Math.random() * 3);
         const team = [initiator, ...available.slice(0, Math.min(wanted, available.length + 1) - 1)];
         const cx = team.reduce((acc, m) => acc + m.x, 0) / team.length;
         const cy = team.reduce((acc, m) => acc + m.y, 0) / team.length;
+        const spot = findOpenPlaySpotNear(cx, cy, initiator, 8);
         const ids = team.map(m => m.id);
-        const spinTime = 6 + Math.random() * 3;
+        const spinTime = 7 + Math.random() * 4;
         team.forEach((m, idx) => {
           m.state = 'playing';
           m.playMode = 'spin_group';
           m.playGroupIds = ids;
           m.playPartnerId = null;
-          m.playCenterX = cx;
-          m.playCenterY = cy;
+          m.playCenterX = spot ? spot.x : cx;
+          m.playCenterY = spot ? spot.y : cy;
           m.playAngle = (Math.PI * 2 * idx) / team.length;
           m.playTimer = spinTime;
           m.path = [];
+          m.playPath = [];
         });
         return true;
       } else {
-        // Correteadas: una criatura "la trae" y todas las demás huyen (30 a 40 s)
-        const team = [initiator, ...available.slice(0, 4)];
+        // Correteadas: de 2 a 6 criaturas, una "la trae" y las demás huyen.
+        // El centro del juego se mueve a otras zonas para que recorran el mapa.
+        const wanted = Math.min(available.length + 1, 2 + Math.floor(Math.random() * 5));
+        const team = [initiator, ...available.slice(0, wanted - 1)];
         const ids = team.map(m => m.id);
         const tagger = team[Math.floor(Math.random() * team.length)];
-        const tagTime = 30 + Math.random() * 10;
+        const tagTime = 35 + Math.random() * 15;
         const cx = team.reduce((acc, m) => acc + m.x, 0) / team.length;
         const cy = team.reduce((acc, m) => acc + m.y, 0) / team.length;
+        const spot = findOpenPlaySpotNear(cx, cy, initiator, 8);
         for (const m of team) {
           m.state = 'playing';
           m.playMode = 'tag_group';
@@ -1969,10 +2443,14 @@
           m.playTaggerId = tagger.id;
           m.playPrevTaggerId = null;
           m.tagGraceTimer = m.id === tagger.id ? 1.5 : 0;
-          m.playCenterX = cx;
-          m.playCenterY = cy;
+          m.playCenterX = spot ? spot.x : cx;
+          m.playCenterY = spot ? spot.y : cy;
+          m.playMigrationTimer = 10 + Math.random() * 6;
+          m.escapeWaypoint = null;
+          m.escapeTimer = 0;
           m.playTimer = tagTime;
           m.path = [];
+          m.playPath = [];
         }
         showToast(`🏃 ¡Correteadas! ${tagger.name} la trae y las demás huyen`);
         return true;
@@ -1990,24 +2468,55 @@
   function updateBall(dt) {
     if (!state.ball) return;
     if (draggingEntity && draggingEntity.kind === 'ball') return;
-    if (Math.abs(state.ball.vx) > 0.5 || Math.abs(state.ball.vy) > 0.5) {
-      const nx = state.ball.x + state.ball.vx * dt;
-      const ny = state.ball.y + state.ball.vy * dt;
-      const gx = Math.floor(nx / TILE_SIZE);
-      const gy = Math.floor(ny / TILE_SIZE);
-      if (isTileWalkable(gx, gy) && !isCellInsideCabin(gx, gy) && !isBathCell(gx, gy)) {
-        state.ball.x = nx;
-        state.ball.y = ny;
-      } else {
-        state.ball.vx *= -0.6;
-        state.ball.vy *= -0.6;
+    const ball = state.ball;
+
+    // El juego de pelota viaja a otras zonas del mapa cada cierto tiempo:
+    // el círculo se mueve a un claro de una zona poco visitada (del mismo
+    // lado de las cercas) y el equipo se traslada pasándose la pelota.
+    const ballTeam = getBallGameMembers();
+    if (ballTeam.length > 0) {
+      ball.gameCenterTimer = (ball.gameCenterTimer ?? 10) - dt;
+      if (ball.gameCenterTimer <= 0) {
+        ball.gameCenterTimer = 10 + Math.random() * 6;
+        const spot = findExplorationSpot(ballTeam[0], { forPlay: true, reference: ball });
+        if (spot && Math.hypot(spot.x - (ball.gameCenterX ?? ball.x), spot.y - (ball.gameCenterY ?? ball.y)) > TILE_SIZE * 4) {
+          ball.gameCenterX = spot.x;
+          ball.gameCenterY = spot.y;
+          ball.slots = computeBallSlots(ballTeam);
+        }
       }
-      state.ball.vx *= Math.pow(0.18, dt);
-      state.ball.vy *= Math.pow(0.18, dt);
-      state.ball.spin = (state.ball.spin || 0) + Math.hypot(state.ball.vx, state.ball.vy) * dt * 0.08;
+    }
+
+    if (Math.abs(ball.vx) > 0.5 || Math.abs(ball.vy) > 0.5) {
+      // Subpasos cortos y rebote por eje: la pelota nunca se cuela entre
+      // las cercas de madera ni atraviesa árboles o estructuras.
+      const speed = Math.hypot(ball.vx, ball.vy);
+      const subSteps = Math.max(1, Math.ceil((speed * dt) / 4));
+      const subDt = dt / subSteps;
+      for (let i = 0; i < subSteps; i++) {
+        const nx = ball.x + ball.vx * subDt;
+        const gx = Math.floor(nx / TILE_SIZE);
+        const gy = Math.floor(ball.y / TILE_SIZE);
+        if (isTileWalkable(gx, gy) && !isCellInsideCabin(gx, gy) && !isBathCell(gx, gy)) {
+          ball.x = nx;
+        } else {
+          ball.vx *= -0.6;
+        }
+        const ny = ball.y + ball.vy * subDt;
+        const gy2 = Math.floor(ny / TILE_SIZE);
+        const gx2 = Math.floor(ball.x / TILE_SIZE);
+        if (isTileWalkable(gx2, gy2) && !isCellInsideCabin(gx2, gy2) && !isBathCell(gx2, gy2)) {
+          ball.y = ny;
+        } else {
+          ball.vy *= -0.6;
+        }
+      }
+      ball.vx *= Math.pow(0.18, dt);
+      ball.vy *= Math.pow(0.18, dt);
+      ball.spin = (ball.spin || 0) + Math.hypot(ball.vx, ball.vy) * dt * 0.08;
     } else {
-      state.ball.vx = 0;
-      state.ball.vy = 0;
+      ball.vx = 0;
+      ball.vy = 0;
     }
   }
 
@@ -2043,6 +2552,10 @@
       if (c.stepAsideVx === undefined) c.stepAsideVx = 0;
       if (c.stepAsideVy === undefined) c.stepAsideVy = 0;
       if (c.requestingPassTimer > 0) c.requestingPassTimer = Math.max(0, c.requestingPassTimer - dt);
+      if (c.playCooldown === undefined) c.playCooldown = 0;
+      if (c.playCooldown > 0) c.playCooldown = Math.max(0, c.playCooldown - dt);
+      if (!c.exploreVisits || typeof c.exploreVisits !== 'object') c.exploreVisits = {};
+      markCreatureZoneVisited(c);
 
       const sp = SPECIES[c.speciesId] || SPECIES[0];
       c.bobPhase += dt * (sp.speed / 11);
@@ -2116,11 +2629,22 @@
       const localTemp = insideCabin ? cabTemp : extTemp;
 
       if (state.ball && !ballGameOn && !insideCabin && c.state !== 'sleeping' && !c.injured && Math.hypot(state.ball.x - c.x, state.ball.y - c.y) < 24 && c.sicknessLevel === 0) {
-        const ang = Math.atan2(state.ball.y - c.y, state.ball.x - c.x) + (Math.random() - 0.5) * 0.7;
-        state.ball.vx = Math.cos(ang) * 145;
-        state.ball.vy = Math.sin(ang) * 145;
-        c.happiness = Math.min(100, c.happiness + 4.5);
-        AudioFX.play('toque');
+        if ((c.playCooldown || 0) <= 0 && c.state !== 'playing' && startBallGame(c)) {
+          c.happiness = Math.min(100, c.happiness + 4.5);
+        } else if (c.state !== 'playing') {
+          // Pateada suelta solo hacia un claro, nunca contra una cerca.
+          let ang = Math.atan2(state.ball.y - c.y, state.ball.x - c.x) + (Math.random() - 0.5) * 0.7;
+          for (let tries = 0; tries < 8; tries++) {
+            const destX = state.ball.x + Math.cos(ang) * TILE_SIZE * 2;
+            const destY = state.ball.y + Math.sin(ang) * TILE_SIZE * 2;
+            if (isLineClearForPlay(state.ball.x, state.ball.y, destX, destY)) break;
+            ang += Math.PI / 4;
+          }
+          state.ball.vx = Math.cos(ang) * 145;
+          state.ball.vy = Math.sin(ang) * 145;
+          c.happiness = Math.min(100, c.happiness + 4.5);
+          AudioFX.play('toque');
+        }
       }
 
       if (c.state === 'playing') {
@@ -2169,19 +2693,19 @@
           if (team.length < 2) {
             endNow = true;
           } else {
+            // Si el centro quedó junto a una cerca u objeto, se mueve a un claro.
+            const centerGx = Math.floor(c.playCenterX / TILE_SIZE);
+            const centerGy = Math.floor(c.playCenterY / TILE_SIZE);
+            if (!isOpenPlayCell(centerGx, centerGy)) {
+              const spot = findOpenPlaySpotNear(c.playCenterX, c.playCenterY, c, 8);
+              if (spot) for (const m of team) { m.playCenterX = spot.x; m.playCenterY = spot.y; }
+            }
             c.playAngle = (c.playAngle || 0) + dt * 3.4;
             const radius = 13 + team.length * 3.5;
             const tx = c.playCenterX + Math.cos(c.playAngle) * radius;
             const ty = c.playCenterY + Math.sin(c.playAngle) * radius;
             const far = Math.hypot(tx - c.x, ty - c.y);
-            if (far > 3) {
-              stepTo(tx, ty, Math.max(sp.speed * 1.6, far * 4));
-            } else {
-              const cgx = Math.floor(c.x / TILE_SIZE), cgy = Math.floor(c.y / TILE_SIZE);
-              if (canStepBetween(cgx, cgy, Math.floor(tx / TILE_SIZE), Math.floor(ty / TILE_SIZE))) {
-                c.x = tx; c.y = ty;
-              }
-            }
+            moveCreatureToward(c, tx, ty, Math.max(sp.speed * 1.6, far * 4), dt);
             c.facing = Math.cos(c.playAngle + Math.PI / 2) >= 0 ? 1 : -1;
           }
         } else if (c.playMode === 'tag_group') {
@@ -2197,137 +2721,203 @@
             }
             if (c.tagGraceTimer > 0) c.tagGraceTimer = Math.max(0, c.tagGraceTimer - dt);
 
+            // El juego viaja: cada cierto tiempo el centro se muda a una
+            // zona poco visitada y todas se trasladan correteando.
             if (c.id === tagger.id) {
-              // Perseguir a la criatura más cercana (no puede atrapar de vuelta a la anterior enseguida)
+              c.playMigrationTimer = (c.playMigrationTimer ?? 12) - dt;
+              if (c.playMigrationTimer <= 0) {
+                c.playMigrationTimer = 12 + Math.random() * 6;
+                const spot = findExplorationSpot(c, { forPlay: true, reference: c });
+                if (spot && Math.hypot(spot.x - c.playCenterX, spot.y - c.playCenterY) > TILE_SIZE * 4) {
+                  for (const m of team) { m.playCenterX = spot.x; m.playCenterY = spot.y; }
+                }
+              }
+            }
+
+            if (c.id === tagger.id) {
+              // Perseguir a la más cercana (no atrapa de vuelta a la anterior
+              // enseguida), creando paseos que esquivan cercas y objetos
+              // para alcanzarla aunque haya algo en medio.
               if (c.tagGraceTimer <= 0) {
                 const prey = team
-                  .filter(m => m.id !== c.id && m.id !== c.playPrevTaggerId)
+                  .filter(m => m.id !== c.id && m.id !== c.playPrevTaggerId && !isCreatureInsideCabin(m))
                   .sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0]
                   || team.find(m => m.id !== c.id);
                 if (prey) {
                   const dPrey = Math.hypot(prey.x - c.x, prey.y - c.y);
-                  if (dPrey < 20) {
-                    // ¡Atrapada! Ahora ella la trae y todas las demás se echan a correr
+                  if (dPrey < 22 && !insideCabin) {
+                    // ¡Atrapada! Ahora ella la trae y las demás echan a correr
                     for (const m of team) {
                       m.playTaggerId = prey.id;
                       m.playPrevTaggerId = c.id;
                       m.tagGraceTimer = 0;
+                      m.escapeWaypoint = null;
+                      m.escapeTimer = 0;
                     }
                     prey.tagGraceTimer = 1.3;
                     c.happiness = Math.min(100, c.happiness + 3);
                     AudioFX.play('toque');
                   } else {
-                    stepToward(prey.x, prey.y, sp.speed * 1.3);
+                    // Apunta un poco hacia donde huye la presa para interceptarla.
+                    let aimX = prey.x, aimY = prey.y;
+                    if (prey.escapeWaypoint) {
+                      aimX += (prey.escapeWaypoint.x - prey.x) * 0.18;
+                      aimY += (prey.escapeWaypoint.y - prey.y) * 0.18;
+                    }
+                    const catchUp = dPrey > TILE_SIZE * 7 ? 1.45 : 1.32;
+                    moveCreatureToward(c, aimX, aimY, sp.speed * catchUp, dt);
                   }
                 }
               } else if (Math.random() < dt * 3) {
                 c.facing *= -1;
               }
             } else {
-              // Huir de la que la trae, sin alejarse demasiado del área de juego
-              const fx = c.x - tagger.x, fy = c.y - tagger.y;
-              const fd = Math.hypot(fx, fy) || 1;
-              const toCx = c.playCenterX - c.x, toCy = c.playCenterY - c.y;
-              const cd = Math.hypot(toCx, toCy) || 1;
-              const pull = Math.max(0, (cd - TILE_SIZE * 4) / (TILE_SIZE * 3));
-              if (c.fleeJitter === undefined || Math.random() < dt * 0.8) c.fleeJitter = (Math.random() - 0.5) * 1.6;
-              const urgency = fd < TILE_SIZE * 5 ? 1 : 0.15;
-              let dirX = (fx / fd) * urgency + (toCx / cd) * pull;
-              let dirY = (fy / fd) * urgency + (toCy / cd) * pull;
-              // Lejos de la que la trae: trotan dando vueltas; cerca: huyen en serio
-              let baseAng = Math.atan2(dirY, dirX) + c.fleeJitter * (fd < TILE_SIZE * 5 ? 0.5 : 1.6);
-              let runSpd = sp.speed * (fd < TILE_SIZE * 5 ? 1.12 : 0.6);
-              // Esquivar: cuando la que la trae está muy cerca, hacen fintas en zig-zag hacia un lado
-              c.dodgeTimer = (c.dodgeTimer || 0) - dt;
-              if (fd < TILE_SIZE * 2.4 && c.tagGraceTimer <= 0) {
-                if (c.dodgeTimer <= 0) {
-                  c.dodgeSign = c.dodgeSign === 1 ? -1 : 1;
-                  if (Math.random() < 0.35) c.dodgeSign *= -1;
-                  c.dodgeTimer = 0.35 + Math.random() * 0.35;
+              // Huir eligiendo un punto de escape en un claro abierto:
+              // lejos de la que la trae, sin meterse atrás de cercas y
+              // prefiriendo zonas nuevas para recorrer todo el mapa.
+              const fd = Math.hypot(c.x - tagger.x, c.y - tagger.y);
+              c.escapeTimer = (c.escapeTimer || 0) - dt;
+              const reachedEscape = !c.escapeWaypoint ||
+                Math.hypot(c.escapeWaypoint.x - c.x, c.escapeWaypoint.y - c.y) < TILE_SIZE * 0.8;
+              if (reachedEscape || c.escapeTimer <= 0) {
+                c.escapeTimer = 0.9 + Math.random() * 0.7;
+                const awayAng = Math.atan2(c.y - tagger.y, c.x - tagger.x);
+                const toCenterAng = Math.atan2(c.playCenterY - c.y, c.playCenterX - c.x);
+                const centerDist = Math.hypot(c.playCenterX - c.x, c.playCenterY - c.y);
+                let best = null, bestScore = -Infinity;
+                const escapeArea = getOutdoorArea(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE));
+                for (let i = 0; i < 16; i++) {
+                  // Mezcla huida, rumbo al centro del juego (que viaja de
+                  // zona en zona) y fintas laterales en zig-zag.
+                  const useCenter = centerDist > TILE_SIZE * 5 && i % 3 === 0;
+                  const baseAng = useCenter ? toCenterAng : awayAng;
+                  const ang = baseAng + (Math.random() - 0.5) * 2.1 +
+                    (fd < TILE_SIZE * 2.4 ? (c.dodgeSign = c.dodgeSign === 1 ? -1 : 1) * 0.55 : 0);
+                  const radius = TILE_SIZE * (3.5 + Math.random() * 5.5);
+                  const wx = c.x + Math.cos(ang) * radius;
+                  const wy = c.y + Math.sin(ang) * radius;
+                  const wgx = Math.floor(wx / TILE_SIZE), wgy = Math.floor(wy / TILE_SIZE);
+                  if (!isOpenPlayCell(wgx, wgy)) continue;
+                  if (!escapeArea.has(`${wgx},${wgy}`)) continue;
+                  const zoneKey = getZoneKey(wgx, wgy);
+                  const novelty = (c.exploreVisits[zoneKey] === undefined) ? 2.2 : 0;
+                  const score = Math.hypot(wx - tagger.x, wy - tagger.y) / TILE_SIZE +
+                    novelty + Math.random() * 1.4 -
+                    Math.max(0, centerDist / TILE_SIZE - 9) * 0.12;
+                  if (score > bestScore) {
+                    bestScore = score;
+                    best = { x: (wgx + 0.5) * TILE_SIZE, y: (wgy + 0.5) * TILE_SIZE };
+                  }
                 }
-                baseAng = Math.atan2(fy, fx) + c.dodgeSign * (0.9 + Math.random() * 0.25);
-                runSpd = sp.speed * 1.28;
+                if (best) c.escapeWaypoint = best;
+                else if (!c.escapeWaypoint) {
+                  const spot = findOpenPlaySpotNear(c.x, c.y, c, 7);
+                  if (spot) c.escapeWaypoint = { x: spot.x, y: spot.y };
+                }
               }
-              const tries = [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9];
-              for (const off of tries) {
-                const a = baseAng + off;
-                if (stepTo(c.x + Math.cos(a) * 20, c.y + Math.sin(a) * 20, runSpd)) break;
+              if (c.escapeWaypoint) {
+                const runSpd = sp.speed * (fd < TILE_SIZE * 5 ? 1.24 : 0.92);
+                moveCreatureToward(c, c.escapeWaypoint.x, c.escapeWaypoint.y, runSpd, dt);
               }
             }
           }
         } else if (c.playMode === 'ball') {
           const team = getPlayGroupMembers(c, 'ball');
-          if (!state.ball || insideCabin || team.length < 2) {
+          if (!state.ball || team.length < 1) {
             endNow = true;
           } else {
             const ball = state.ball;
-            if (ball.gameCenterX === undefined) { ball.gameCenterX = ball.x; ball.gameCenterY = ball.y; }
+            refreshBallGameCenter(team, false);
+            if (!ball.slots || ball.slots.length !== team.length) {
+              ball.slots = computeBallSlots(team);
+            }
             if (!team.some(m => m.id === ball.passTo)) {
               const near = team.slice().sort((a, b) => Math.hypot(a.x - ball.x, a.y - ball.y) - Math.hypot(b.x - ball.x, b.y - ball.y))[0];
               ball.passTo = near.id;
             }
-            // Caminar (con ruta si está lejos) hacia un punto
-            const chaseTo = (tx, ty, spd) => {
-              const dd = Math.hypot(tx - c.x, ty - c.y);
-              c.ballRepath = (c.ballRepath || 0) - dt;
-              if (dd < TILE_SIZE * 1.6) {
-                c.path = [];
-                if (!stepToward(tx, ty, spd)) c.ballRepath = 0;
-                return;
-              }
-              if (c.ballRepath <= 0 || !c.path || c.path.length === 0) {
-                c.ballRepath = 0.7;
-                c.path = findPath(gx, gy, Math.floor(tx / TILE_SIZE), Math.floor(ty / TILE_SIZE), 500);
-              }
-              if (c.path && c.path.length > 0) {
-                const node = c.path[0];
-                const nx = (node.gx + 0.5) * TILE_SIZE, ny = (node.gy + 0.5) * TILE_SIZE;
-                if (Math.hypot(nx - c.x, ny - c.y) < 3) c.path.shift();
-                else if (!stepTo(nx, ny, spd)) c.path = [];
-              } else {
-                stepToward(tx, ty, spd);
-              }
-            };
-
             const idx = team.findIndex(m => m.id === c.id);
-            const R = TILE_SIZE * (3.2 + team.length * 0.25);
-            const slotA = (Math.PI * 2 * idx) / team.length;
-            const slotX = ball.gameCenterX + Math.cos(slotA) * R;
-            const slotY = ball.gameCenterY + Math.sin(slotA) * R;
+            const slot = ball.slots[idx] || { x: ball.gameCenterX, y: ball.gameCenterY };
             const ballSpd = Math.hypot(ball.vx || 0, ball.vy || 0);
-            if (ball.passTo === c.id) {
-              const bd = Math.hypot(ball.x - c.x, ball.y - c.y);
-              if (bd < 17 && !(draggingEntity && draggingEntity.kind === 'ball')) {
-                // ¡Pase! Elige a otra criatura del equipo y le manda la pelota
-                const mates = team.filter(m => m.id !== c.id);
-                const target = mates[Math.floor(Math.random() * mates.length)];
-                const pdx = target.x - ball.x, pdy = target.y - ball.y;
-                const pd = Math.hypot(pdx, pdy) || 1;
-                const ang = Math.atan2(pdy, pdx) + (Math.random() - 0.5) * 0.12;
-                // A veces el pase queda corto o largo: entonces la otra criatura va por ella
-                const v = Math.min(360, Math.max(70, pd * 1.715 * (0.8 + Math.random() * 0.32)));
+            const bd = Math.hypot(ball.x - c.x, ball.y - c.y);
+            c.soloKickCooldown = Math.max(0, (c.soloKickCooldown || 0) - dt);
+
+            if (team.length === 1) {
+              // Juego en solitario: la patea hacia un claro, corre por ella
+              // esquivando lo que estorbe y la vuelve a patear.
+              if (bd < 19 && ballSpd < 90 && c.soloKickCooldown <= 0 && !insideCabin &&
+                  !(draggingEntity && draggingEntity.kind === 'ball')) {
+                const spot = findOpenPlaySpotNear(
+                  ball.gameCenterX + (Math.random() - 0.5) * TILE_SIZE * 7,
+                  ball.gameCenterY + (Math.random() - 0.5) * TILE_SIZE * 7,
+                  ball, 6) || { x: ball.gameCenterX, y: ball.gameCenterY };
+                const ang = Math.atan2(spot.y - ball.y, spot.x - ball.x) + (Math.random() - 0.5) * 0.25;
+                const v = Math.min(300, Math.max(110, Math.hypot(spot.x - ball.x, spot.y - ball.y) * 1.5));
                 ball.vx = Math.cos(ang) * v;
                 ball.vy = Math.sin(ang) * v;
-                ball.passTo = target.id;
-                c.ballFetching = false;
-                target.ballFetching = false;
-                c.facing = pdx >= 0 ? 1 : -1;
+                ball.passTo = c.id;
+                c.soloKickCooldown = 0.9;
+                c.facing = Math.cos(ang) >= 0 ? 1 : -1;
                 c.happiness = Math.min(100, c.happiness + 3);
                 AudioFX.play('pelota');
-              } else if (ballSpd < 25 || bd < TILE_SIZE * 1.2 || c.ballFetching) {
-                // La pelota se detuvo sin llegarle (o ya está cerca): va por ella
+              } else {
+                // Corre a interceptarla donde va a parar.
+                const aimX = ball.x + (ball.vx || 0) * 0.28;
+                const aimY = ball.y + (ball.vy || 0) * 0.28;
+                moveCreatureToward(c, aimX, aimY, sp.speed * 1.22, dt);
+              }
+            } else if (ball.passTo === c.id) {
+              if (bd < 18 && !insideCabin && !(draggingEntity && draggingEntity.kind === 'ball')) {
+                // ¡Pase! Solo a compañeras con el camino libre de cercas y
+                // objetos; si no hay pase limpio, la conduce al claro.
+                const mates = team.filter(m => m.id !== c.id && !isCreatureInsideCabin(m) &&
+                  isLineClearForPlay(ball.x, ball.y, m.x, m.y));
+                if (mates.length) {
+                  mates.sort((a, b) => {
+                    const slotA = ball.slots[team.findIndex(m => m.id === a.id)] || a;
+                    const slotB = ball.slots[team.findIndex(m => m.id === b.id)] || b;
+                    const readyA = Math.hypot(slotA.x - a.x, slotA.y - a.y);
+                    const readyB = Math.hypot(slotB.x - b.x, slotB.y - b.y);
+                    return (readyA + Math.random() * TILE_SIZE * 2) - (readyB + Math.random() * TILE_SIZE * 2);
+                  });
+                  const target = mates[0];
+                  const pdx = target.x - ball.x, pdy = target.y - ball.y;
+                  const pd = Math.hypot(pdx, pdy) || 1;
+                  const ang = Math.atan2(pdy, pdx) + (Math.random() - 0.5) * 0.1;
+                  const v = Math.min(360, Math.max(80, pd * 1.65 * (0.88 + Math.random() * 0.2)));
+                  ball.vx = Math.cos(ang) * v;
+                  ball.vy = Math.sin(ang) * v;
+                  ball.passTo = target.id;
+                  c.ballFetching = false;
+                  target.ballFetching = false;
+                  c.facing = pdx >= 0 ? 1 : -1;
+                  c.happiness = Math.min(100, c.happiness + 3);
+                  AudioFX.play('pelota');
+                } else if (c.soloKickCooldown <= 0) {
+                  const ang = Math.atan2(ball.gameCenterY - ball.y, ball.gameCenterX - ball.x);
+                  ball.vx = Math.cos(ang) * 120;
+                  ball.vy = Math.sin(ang) * 120;
+                  c.soloKickCooldown = 0.8;
+                  AudioFX.play('pelota');
+                }
+              } else if (ballSpd < 30 || bd < TILE_SIZE * 1.6 || c.ballFetching || insideCabin) {
+                // Va por ella creando un paseo que esquiva todo lo que estorbe.
                 c.ballFetching = true;
-                chaseTo(ball.x, ball.y, sp.speed * 1.15);
-              } else if (Math.hypot(slotX - c.x, slotY - c.y) > 8) {
-                chaseTo(slotX, slotY, sp.speed);
+                const aimX = ball.x + (ball.vx || 0) * 0.22;
+                const aimY = ball.y + (ball.vy || 0) * 0.22;
+                moveCreatureToward(c, insideCabin ? slot.x : aimX, insideCabin ? slot.y : aimY, sp.speed * 1.2, dt);
+              } else if (Math.hypot(slot.x - c.x, slot.y - c.y) > 8) {
+                moveCreatureToward(c, slot.x, slot.y, sp.speed, dt);
               } else {
                 c.facing = ball.x >= c.x ? 1 : -1;
               }
             } else {
-              // Esperar su turno lejos, en su lugar del círculo, mirando la pelota
               c.ballFetching = false;
-              if (Math.hypot(slotX - c.x, slotY - c.y) > 8) {
-                chaseTo(slotX, slotY, sp.speed * 0.95);
+              // Si la pelota le llega y se detiene junto a ella, la toma
+              // para que el juego nunca se quede esperando a otra.
+              if (bd < 17 && ballSpd < 35 && !insideCabin) {
+                ball.passTo = c.id;
+              } else if (Math.hypot(slot.x - c.x, slot.y - c.y) > 8) {
+                moveCreatureToward(c, slot.x, slot.y, sp.speed * 1.02, dt);
               } else {
                 c.facing = ball.x >= c.x ? 1 : -1;
               }
@@ -2337,8 +2927,8 @@
           if (Math.random() < dt * 2.5) c.facing *= -1;
         }
 
-        const minEnergy = longGame ? 12 : 25;
-        if (insideCabin) endNow = true;
+        const minEnergy = longGame ? 10 : 22;
+        if (insideCabin && (!state.cabin.doorOpen || (c.playMode !== 'ball' && c.playMode !== 'tag_group'))) endNow = true;
         if (endNow || c.playTimer <= 0 || c.energy < minEnergy || c.sicknessLevel > 0 || c.hunger < 12 || c.thirst < 12) {
           endCreaturePlay(c);
         }
@@ -2544,19 +3134,63 @@
           }
         }
 
-        if (!decided && state.ball && c.happiness < 85 && c.sicknessLevel === 0 && Math.random() < 0.04) {
+        // Pelota mucho más seguido: casi siempre que estén contentas y
+        // descansadas, y también se unen a un juego ya empezado (hasta 6).
+        if (!decided && state.ball && c.happiness < 99 && c.sicknessLevel === 0 &&
+            (c.playCooldown || 0) <= 0 && Math.random() < dt * 0.5) {
           decided = startBallGame(c);
         }
 
-        if (!decided && c.sicknessLevel === 0 && c.energy > 35 && Math.random() < 0.032) {
+        if (!decided && c.sicknessLevel === 0 && c.energy > 28 &&
+            (c.playCooldown || 0) <= 0 && Math.random() < dt * 0.34) {
           decided = startGroupPlay(c);
         }
 
-        if (!decided && Math.random() < 0.045) {
-          const rx = gx + Math.floor(Math.random() * 11) - 5;
-          const ry = gy + Math.floor(Math.random() * 11) - 5;
-          if (isTileWalkable(rx, ry)) {
-            assignCreatureGoal(c, rx, ry, 'wander');
+        if (!decided && Math.random() < 0.055) {
+          // Les encanta viajar: la mayoría de los paseos van a una zona
+          // poco visitada de cualquier parte del mapa; el resto es local.
+          if (Math.random() < 0.74) {
+            decided = assignExplorationGoal(c);
+          }
+          if (!decided) {
+            const rx = gx + Math.floor(Math.random() * 11) - 5;
+            const ry = gy + Math.floor(Math.random() * 11) - 5;
+            if (isTileWalkable(rx, ry)) {
+              assignCreatureGoal(c, rx, ry, 'wander');
+            }
+          }
+        }
+      }
+
+      // Un paseo largo de exploración se interrumpe si surge una necesidad.
+      if (c.state === 'moving' && (c.targetAction === 'explore' || c.targetAction === 'wander') &&
+          (c.hunger < 34 || c.thirst < 34 || c.energy < 20 || c.potty >= 88 || isNight || isStorm)) {
+        c.path = [];
+        c.state = 'idle';
+        c.targetAction = null;
+      }
+
+      if (c.state === 'moving' && c.path.length > 0) {
+        // Si construyeron una cerca/objeto sobre la ruta, se traza un paseo
+        // nuevo que lo esquive en vez de atravesarlo o quedarse atorada.
+        const firstNode = c.path[0];
+        const curGx = Math.floor(c.x / TILE_SIZE), curGy = Math.floor(c.y / TILE_SIZE);
+        if (!canStepBetween(curGx, curGy, firstNode.gx, firstNode.gy) &&
+            !(firstNode.gx === curGx && firstNode.gy === curGy)) {
+          if (c.goalGx !== null && c.goalGx !== undefined) {
+            const newPath = findPath(curGx, curGy, c.goalGx, c.goalGy, 2600);
+            if (newPath.length > 0) {
+              c.path = newPath;
+              c.lastNodeDist = Infinity;
+            } else {
+              c.path = [];
+              c.state = 'idle';
+              c.targetAction = null;
+            }
+          } else {
+            c.path = [];
+            c.state = 'idle';
+            c.targetAction = null;
           }
         }
       }
@@ -2577,6 +3211,7 @@
           c.y = targetPy;
           c.path.shift();
           c.stuckTimer = 0;
+          c.lastNodeDist = Infinity;
           if (c.path.length === 0) {
             completeCreatureAction(c, occupiedBedIds);
           }
@@ -2584,16 +3219,31 @@
           c.x += (dx / dist) * moveSpeed * dt;
           c.y += (dy / dist) * moveSpeed * dt;
 
-          if (Math.hypot(c.x - c.lastX, c.y - c.lastY) < 0.3) {
-            c.stuckTimer += dt;
-            if (c.stuckTimer > 1.2) {
-              c.path = [];
-              c.state = 'idle';
-              c.stuckTimer = 0;
-            }
-          } else {
+          // Anti-atoro real: si no se acerca al siguiente punto de la ruta,
+          // vuelve a trazar el paseo; si ni así puede, descansa y reintenta.
+          if (dist < (c.lastNodeDist ?? Infinity) - 0.15) {
             c.stuckTimer = 0;
+          } else {
+            c.stuckTimer += dt;
+            if (c.stuckTimer > 1.1) {
+              c.stuckTimer = 0;
+              c.lastNodeDist = Infinity;
+              let retried = false;
+              if (c.goalGx !== null && c.goalGx !== undefined) {
+                const newPath = findPath(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE), c.goalGx, c.goalGy, 2600);
+                if (newPath.length > 0) {
+                  c.path = newPath;
+                  retried = true;
+                }
+              }
+              if (!retried) {
+                c.path = [];
+                c.state = 'idle';
+                c.targetAction = null;
+              }
+            }
           }
+          c.lastNodeDist = dist;
           c.lastX = c.x;
           c.lastY = c.y;
         }
@@ -2670,6 +3320,12 @@
         }
       }
       return;
+    } else if (c.targetAction === 'explore') {
+      markCreatureZoneVisited(c);
+      c.happiness = Math.min(100, c.happiness + 2.5);
+      c.state = 'idle';
+      c.targetAction = null;
+      return;
     } else if (c.targetAction === 'ball_play') {
       if (state.ball && !isCreatureInsideCabin(c)) {
         const ang = Math.random() * Math.PI * 2;
@@ -2677,12 +3333,16 @@
         state.ball.vy = Math.sin(ang) * 145;
         c.happiness = Math.min(100, c.happiness + 8);
         AudioFX.play('toque');
-        // Jugar con la pelota de 20 a 40 segundos
+        // Jugar con la pelota de 20 a 40 segundos (también en solitario)
         c.state = 'playing';
         c.playMode = 'ball';
+        c.playGroupIds = [c.id];
         c.playTimer = 20 + Math.random() * 20;
         c.ballRepath = 0;
         c.path = [];
+        state.ball.passTo = c.id;
+        state.ball.gameCenterTimer = 8 + Math.random() * 6;
+        refreshBallGameCenter([c], true);
       } else {
         c.state = 'idle';
       }
@@ -2757,10 +3417,7 @@
     if (state.timeOfDay >= 1) {
       state.timeOfDay -= 1;
       state.day++;
-      if (state.day % 3 === 0 && state.unlockedSpecies < 30) {
-        state.unlockedSpecies = Math.min(30, state.unlockedSpecies + 4);
-        showToast('🎉 ¡Nuevas especies desbloqueadas!');
-      }
+      // Las especies se desbloquean por estación (5 por estación), abajo.
       autoSaveDevice(false);
     }
 
@@ -2785,8 +3442,13 @@
       state.midSeasonSpawned = false;
       state.seasonIndex = (state.seasonIndex + 1) % 4;
       state.seasonsCompleted++;
+      const unlockedBefore = state.unlockedSpecies || INITIAL_UNLOCKED_SPECIES;
+      state.unlockedSpecies = getUnlockedSpeciesCount();
+      const newSpecies = Math.max(0, state.unlockedSpecies - unlockedBefore);
       autoSaveDevice(false);
-      showToast(`🌎 ¡Nueva estación! Se desbloquean +2 espacios de adopción`);
+      showToast(newSpecies > 0
+        ? `🌎 ¡Nueva estación! Se desbloquean ${newSpecies} criaturas nuevas para adoptar y +${ADOPTION_SLOTS_PER_SEASON} cupos`
+        : `🌎 ¡Nueva estación! +${ADOPTION_SLOTS_PER_SEASON} cupos de adopción`);
     }
 
     for (let i = state.predators.length - 1; i >= 0; i--) {
@@ -6025,18 +6687,19 @@
   function renderSpeciesGrid() {
     const grid = document.getElementById('species-grid');
     grid.innerHTML = '';
-    if (isSpeciesUnavailable(selectedStartSpecies) || selectedStartSpecies >= state.unlockedSpecies) {
-      const firstAvail = SPECIES.findIndex((_, idx) => idx < state.unlockedSpecies && !isSpeciesUnavailable(idx));
+    if (isSpeciesUnavailable(selectedStartSpecies) || selectedStartSpecies >= getUnlockedSpeciesCount()) {
+      const firstAvail = SPECIES.findIndex((_, idx) => idx < getUnlockedSpeciesCount() && !isSpeciesUnavailable(idx));
       if (firstAvail !== -1) selectedStartSpecies = firstAvail;
     }
     const buildLabels = { slim: 'Delgado', chubby: 'Medio', muscular: 'Atlético', plump: 'Robusto', tall: 'Esbelto' };
     SPECIES.forEach((sp, idx) => {
-      const unlocked = idx < state.unlockedSpecies;
+      const unlocked = idx < getUnlockedSpeciesCount();
       const alreadyAdopted = state.creatures.some(c => c.speciesId === idx);
       const diedBefore = Array.isArray(state.deceasedSpeciesIds) && state.deceasedSpeciesIds.includes(idx);
       const selectable = unlocked && !alreadyAdopted && !diedBefore;
       const statusLabel = diedBefore ? '💀 Fallecida' : (alreadyAdopted ? '✅ Adoptada' : (unlocked ? sp.name : '🔒 Bloqueado'));
-      const traitLabel = diedBefore ? 'No readoptable' : (unlocked ? `${buildLabels[sp.build] || ''} • ${sp.quirk}` : 'Día ' + (Math.ceil((idx - 11)/4)*3));
+      const seasonsNeeded = Math.max(1, Math.ceil((idx - (INITIAL_UNLOCKED_SPECIES - 1)) / SPECIES_UNLOCKED_PER_SEASON));
+      const traitLabel = diedBefore ? 'No readoptable' : (unlocked ? `${buildLabels[sp.build] || ''} • ${sp.quirk}` : `Se desbloquea tras ${seasonsNeeded} estación${seasonsNeeded === 1 ? '' : 'es'} (+5 por estación)`);
       const card = document.createElement('div');
       card.className = `species-card ${idx === selectedStartSpecies && selectable ? 'selected' : ''} ${!selectable ? 'locked' : ''}`;
       card.innerHTML = `
@@ -6075,7 +6738,7 @@
     document.getElementById('season-selector-wrap').classList.add('hidden');
     document.getElementById('main-menu-footer-link').classList.add('hidden');
     document.getElementById('close-adopt-btn').classList.remove('hidden');
-    const hasAvailable = SPECIES.some((_, idx) => idx < state.unlockedSpecies && !isSpeciesUnavailable(idx));
+    const hasAvailable = SPECIES.some((_, idx) => idx < getUnlockedSpeciesCount() && !isSpeciesUnavailable(idx));
     if (!hasAvailable) {
       showToast('⚠️ No hay más especies disponibles para adoptar');
       return;
@@ -6145,21 +6808,45 @@
     }
     const bar = (icon, val, color) => `
       <div class="cl-bar">${icon}<div class="bar-track"><div class="bar-fill" style="width:${Math.round(val)}%;background:${color};"></div></div>${Math.round(val)}%</div>`;
-    wrap.innerHTML = state.creatures.map(c => {
+
+    // Monitoreo de salud de TODAS: resumen general y las que necesitan
+    // atención primero, para checar de un vistazo si están saludables.
+    const monitored = state.creatures
+      .map(c => ({ c, status: getCreatureHealthStatus(c) }))
+      .sort((a, b) => (a.status.health - b.status.health) || a.c.name.localeCompare(b.c.name));
+    const healthyCount = monitored.filter(x => x.status.healthy).length;
+    const attention = monitored.filter(x => !x.status.healthy);
+    const avgHealth = Math.round(monitored.reduce((acc, x) => acc + x.status.health, 0) / monitored.length);
+    const summary = `
+      <div class="cl-summary">
+        <strong>🩺 Salud del santuario: ${avgHealth}% promedio</strong><br>
+        💚 Saludables: <strong>${healthyCount}/${monitored.length}</strong>
+        ${attention.length
+          ? `<br>⚠️ Necesitan atención: <strong>${attention.map(x => `${x.c.name} (${Math.round(x.status.health)}% • ${x.status.label})`).join(', ')}</strong>`
+          : '<br>✅ Todas están saludables.'}
+      </div>`;
+
+    wrap.innerHTML = summary + monitored.map(({ c, status }) => {
       const sp = SPECIES[c.speciesId] || SPECIES[0];
       const zone = isCreatureInsideCabin(c) ? '🏠 En la cabaña' : '🌳 Afuera';
       const sick = c.sicknessLevel > 0 ? ` • <span style="color:${c.sicknessLevel === 3 ? '#ef4444' : '#f59e0b'};">🤒 Nv.${c.sicknessLevel}</span>` : '';
+      const injured = c.injured ? ' • <span style="color:#ef4444;">🩹 Herida</span>' : '';
       const yr = Math.floor(c.ageDays / 16);
       return `
         <div class="cl-item">
           <div class="cl-head">
             <div class="cl-dot" style="background:${sp.body};border-color:${sp.ear};"></div>
             <div class="cl-name"><strong>${c.name}</strong> <small>(${sp.name})</small><br>
-              <small>${getCreatureStateLabel(c)} • ${zone} • ${yr}a (${Math.floor(c.ageDays)}d)${sick}</small></div>
+              <small>${getCreatureStateLabel(c)} • ${zone} • ${yr}a (${Math.floor(c.ageDays)}d)${sick}${injured}</small></div>
             <button class="primary-btn cl-go" data-cl-id="${c.id}">🎯 Ver</button>
           </div>
+          <div class="cl-health">
+            <span>❤️ <strong>Salud: ${Math.round(status.health)}%</strong></span>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.round(status.health)}%;background:${status.color};"></div></div>
+            <span class="cl-health-badge" style="color:${status.color};">${status.icon} ${status.label}</span>
+          </div>
+          <div class="cl-health-detail">${status.detail}</div>
           <div class="cl-bars">
-            ${bar('❤️', c.health, '#ef4444')}
             ${bar('🍖', c.hunger, '#f59e0b')}
             ${bar('💧', c.thirst, '#38bdf8')}
             ${bar('⚡', c.energy, '#a855f7')}
@@ -6291,6 +6978,7 @@
     state = { ...createFreshState(), ...parsed };
     state.cabin = { ...createFreshState().cabin, ...(parsed.cabin || {}) };
     state.structures = (state.structures || []).filter(s => s.type !== 'tv');
+    state.unlockedSpecies = getUnlockedSpeciesCount();
     if (!Array.isArray(state.deadBodies)) state.deadBodies = [];
     if (!Array.isArray(state.deceasedSpeciesIds)) state.deceasedSpeciesIds = [];
     for (const b of state.deadBodies) {
