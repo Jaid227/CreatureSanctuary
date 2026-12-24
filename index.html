@@ -719,7 +719,7 @@
     <button class="btn-tool" id="btn-tool-bed" data-tool="build_bed">🛏️ Cama (Dormir/Curar)<small>15 🪙 • <span id="bed-count-txt">0/30</span></small></button>
     <button class="btn-tool" id="btn-tool-food" data-tool="build_food">🥣 Comedero (10) <span id="food-count-txt">0/5</span><small>20 🪙 (Cabaña/Fuera)</small></button>
     <button class="btn-tool" id="btn-tool-water" data-tool="build_water">🪣 Bebedero (10) <span id="water-count-txt">0/5</span><small>20 🪙 (Cabaña/Fuera)</small></button>
-    <button class="btn-tool" id="btn-tool-bath" data-tool="build_bath">🚽 Baño 2x2 (1 máx)<small>25 🪙</small></button>
+    <button class="btn-tool" id="btn-tool-bath" data-tool="build_bath">🚽 Baño 2x2 (2 máx)<small>25 🪙 • <span id="bath-count-txt">0/2</span></small></button>
     <button class="btn-tool" id="btn-tool-ball" data-tool="build_ball">⚽ Pelota (1 máx)<small>10 🪙 (+Felicidad)</small></button>
     <button class="btn-tool" id="btn-tool-table" data-tool="build_table" style="grid-column: span 2;">🎲 Mesa 1x1 (1 máx)<small>20 🪙 (Clic: Juegos • Mantén: Mover)</small></button>
     <button class="btn-tool" data-tool="build_tree">🌳 Sembrar Árbol<small>5 🪙 (Da comida • Mantén: Mover)</small></button>
@@ -867,7 +867,7 @@
       <button id="close-adopt-btn" class="hidden" style="background:none;border:none;color:var(--text-main);font-size:18px;cursor:pointer;">✕</button>
     </div>
     <div id="season-selector-wrap">
-      <div style="font-size:10.5px;font-weight:700;margin-bottom:3px;color:var(--text-muted);">Estación inicial (2 horas reales c/u):</div>
+      <div style="font-size:10.5px;font-weight:700;margin-bottom:3px;color:var(--text-muted);">Estación del juego (se elige solo al inicio y ya no cambia):</div>
       <div class="season-grid">
         <button class="season-btn selected" data-season="0">🌸 Primavera (22°C)</button>
         <button class="season-btn" data-season="1">☀️ Verano (31°C)</button>
@@ -876,7 +876,7 @@
       </div>
     </div>
     <div style="font-size:10px;font-weight:700;color:var(--text-muted);" id="adopt-rules-hint">
-      Al inicio adoptas 1 criatura y hay 12 especies disponibles. Al cuidarla 1 día podrás adoptar 2 más. Cada estación se desbloquean 5 especies nuevas para adoptar y +5 cupos de adopción. (Las que mueren no vuelven a adoptarse).
+      Al inicio adoptas 1 criatura y hay 12 especies disponibles. Al cuidarla 1 día podrás adoptar 2 más. La estación que elijas se queda fija todo el juego. Cada periodo de cuidado se desbloquean 5 especies nuevas para adoptar y +5 cupos de adopción. (Las que mueren no vuelven a adoptarse).
     </div>
     <div class="species-grid" id="species-grid"></div>
     <input type="text" id="creature-name-input" class="input-field" placeholder="Nombre de tu criatura..." maxlength="16">
@@ -1287,6 +1287,7 @@
   const MAX_FOOD_CONTAINERS = 5;
   const MAX_WATER_CONTAINERS = 5;
   const MAX_BEDS = 30;
+  const MAX_BATHS = 2;
   const BAG_CAPACITY = 20;
   const ZONE_COST = 100;
   const TREE_PLANT_COST = 5;
@@ -1310,6 +1311,9 @@
       seasonElapsed: 0,
       midSeasonSpawned: false,
       weather: 'clear',
+      weatherIntensity: 0,
+      weatherTargetIntensity: 0,
+      weatherTimer: 50,
       lightningAlpha: 0,
       bagFood: 0,
       bagWater: 0,
@@ -1481,12 +1485,12 @@
   function getMaxAdoptionSlots() {
     let slots = 1;
     if (state.day1BonusUnlocked) slots += 2;
-    // Cada estación desbloquea 5 cupos más para adoptar.
+    // Cada periodo de cuidado desbloquea 5 cupos más para adoptar.
     slots += (state.seasonsCompleted || 0) * ADOPTION_SLOTS_PER_SEASON;
     return Math.min(30, slots);
   }
 
-  // Cada estación desbloquea 5 especies nuevas para poder adoptar.
+  // Cada periodo de cuidado desbloquea 5 especies nuevas para poder adoptar.
   // Se respeta cualquier avance mayor que ya tuviera una partida guardada.
   function getUnlockedSpeciesCount() {
     const bySeasons = Math.min(
@@ -1503,14 +1507,16 @@
   }
 
   function syncUniqueButtonsVisibility() {
-    const hasBath = state.structures.some(s => s.type === 'bath');
+    const bathCount = state.structures.filter(s => s.type === 'bath').length;
     const hasTable = state.structures.some(s => s.type === 'table');
     const hasBall = state.ball !== null;
     const foodCount = state.structures.filter(s => s.type === 'food').length;
     const waterCount = state.structures.filter(s => s.type === 'water').length;
     const bedCount = state.structures.filter(s => s.type === 'bed').length;
 
-    document.getElementById('btn-tool-bath').classList.toggle('hidden', hasBath);
+    // Al comprar los 2 baños, su botón ya no sale.
+    document.getElementById('btn-tool-bath').classList.toggle('hidden', bathCount >= MAX_BATHS);
+    document.getElementById('bath-count-txt').textContent = `${bathCount}/${MAX_BATHS}`;
     document.getElementById('btn-tool-table').classList.toggle('hidden', hasTable);
     document.getElementById('btn-tool-ball').classList.toggle('hidden', hasBall);
     // Al comprar los 5 contenedores de comida/agua, su botón ya no sale.
@@ -1674,22 +1680,10 @@
     return type === 'bed' || type === 'table' || type === 'food' || type === 'water';
   }
 
-  // Transición gradual de estación: en los últimos 10 minutos de la
-  // estación, colores y temperatura cambian poco a poco a la siguiente.
-  const SEASON_TRANSITION_SEC = 600;
+  // La estación se elige solo al inicio de la partida y ya no cambia:
+  // colores y temperatura se quedan en la estación elegida.
   function getSeasonTransition() {
-    const elapsed = state.seasonElapsed || 0;
-    const remaining = SEASON_DURATION_SEC - elapsed;
-    if (remaining > SEASON_TRANSITION_SEC) {
-      return { from: state.seasonIndex, to: state.seasonIndex, progress: 0 };
-    }
-    const raw = Math.max(0, Math.min(1, 1 - remaining / SEASON_TRANSITION_SEC));
-    const progress = raw * raw * (3 - 2 * raw);
-    return {
-      from: state.seasonIndex,
-      to: (state.seasonIndex + 1) % 4,
-      progress
-    };
+    return { from: state.seasonIndex, to: state.seasonIndex, progress: 0 };
   }
 
   function blendHexColors(a, b, t) {
@@ -1708,14 +1702,94 @@
     return blendHexColors(colors[tr.from], colors[tr.to], tr.progress);
   }
 
+  // Clima según la estación fija: en primavera no llueve; en verano
+  // llueve fuerte con tormentas; en otoño llueve suave; en invierno
+  // no llueve, nieva. La lluvia/nieve empieza poco a poco y luego
+  // se hace fuerte según el tipo de clima.
+  function getWeatherProfile() {
+    const profiles = [
+      { options: [['clear', 1]], targets: { clear: 0 }, rampUpSec: 20, rampDownSec: 12 },
+      { options: [['clear', 0.45], ['rain', 0.35], ['storm', 0.20]],
+        targets: { clear: 0, rain: 0.75, storm: 1 }, rampUpSec: 18, rampDownSec: 12 },
+      { options: [['clear', 0.50], ['rain', 0.42], ['storm', 0.08]],
+        targets: { clear: 0, rain: 0.45, storm: 0.7 }, rampUpSec: 28, rampDownSec: 16 },
+      { options: [['clear', 0.45], ['snow', 0.55]],
+        targets: { clear: 0, snow: 0.85 }, rampUpSec: 24, rampDownSec: 16 }
+    ];
+    return profiles[state.seasonIndex] || profiles[0];
+  }
+
+  function chooseNextWeather() {
+    const profile = getWeatherProfile();
+    let roll = Math.random();
+    for (const [type, weight] of profile.options) {
+      if (roll < weight) return type;
+      roll -= weight;
+    }
+    return 'clear';
+  }
+
+  function setWeather(type) {
+    const profile = getWeatherProfile();
+    if (!(type in profile.targets)) type = 'clear';
+    if (type === 'clear' && state.weather !== 'clear' && (state.weatherIntensity || 0) > 0.02) {
+      // Termina poco a poco antes de despejarse.
+      state.weatherTargetIntensity = 0;
+      return;
+    }
+    state.weather = type;
+    state.weatherTargetIntensity = profile.targets[type] || 0;
+    if (type === 'clear') state.weatherIntensity = 0;
+  }
+
+  function updateWeather(dt) {
+    if (state.weatherIntensity === undefined) state.weatherIntensity = 0;
+    if (state.weatherTargetIntensity === undefined) state.weatherTargetIntensity = 0;
+    if (state.weatherTimer === undefined) state.weatherTimer = 50;
+    const profile = getWeatherProfile();
+    // Corregir climas que no corresponden a la estación fija.
+    if (!(state.weather in profile.targets)) {
+      if (state.seasonIndex === 3 && (state.weather === 'rain' || state.weather === 'storm')) {
+        state.weather = 'snow';
+        state.weatherTargetIntensity = profile.targets.snow;
+      } else {
+        state.weatherTargetIntensity = 0;
+      }
+    }
+    state.weatherTimer -= dt;
+    if (state.weatherTimer <= 0) {
+      state.weatherTimer = 45 + Math.random() * 65;
+      setWeather(chooseNextWeather());
+    }
+    const target = state.weatherTargetIntensity || 0;
+    const rate = target > state.weatherIntensity
+      ? dt / profile.rampUpSec
+      : dt / profile.rampDownSec;
+    state.weatherIntensity = target > state.weatherIntensity
+      ? Math.min(target, state.weatherIntensity + rate)
+      : Math.max(target, state.weatherIntensity - rate);
+    if (target === 0 && state.weatherIntensity <= 0.02 && state.weather !== 'clear') {
+      state.weather = 'clear';
+      state.weatherIntensity = 0;
+    }
+    return state.weatherIntensity;
+  }
+
+  function isStormWeather() {
+    return state.weather === 'storm' ||
+      (state.weather === 'snow' && (state.weatherIntensity || 0) > 0.75);
+  }
+
   function getExteriorTemp() {
     const baseTemps = [22, 31, 16, 4];
     const tr = getSeasonTransition();
     let t = baseTemps[tr.from] + (baseTemps[tr.to] - baseTemps[tr.from]) * tr.progress;
     t = Math.round(t);
     if (isNightTime()) t -= 5;
-    if (state.weather === 'rain') t -= 3;
-    if (state.weather === 'storm') t -= 5;
+    const wIntensity = state.weatherIntensity || 0;
+    if (state.weather === 'rain') t -= Math.round(3 * wIntensity);
+    if (state.weather === 'storm') t -= Math.round(5 * wIntensity);
+    if (state.weather === 'snow') t -= Math.round(2 * wIntensity);
     return t;
   }
 
@@ -2567,12 +2641,17 @@
     return false;
   }
 
+  function needsBathNow(o) {
+    return o.potty >= 78 && o.pottyLessons >= 2 && getBaths().length > 0;
+  }
+
   function canJoinBallGame(o) {
     // Umbrales más bajos que antes para que jueguen con la pelota más seguido.
     // Las de adentro de la cabaña pueden salir a jugar si la puerta está abierta.
     return o.sicknessLevel === 0 && o.energy > 22 && o.hunger > 22 && o.thirst > 22 &&
       o.state !== 'sleeping' && o.state !== 'eating' && o.state !== 'drinking' && o.state !== 'sick_bed' &&
-      o.state !== 'pooping' && o.state !== 'falling_asleep' && o.state !== 'waking_up' &&
+      o.state !== 'pooping' && o.state !== 'waiting_bath' && o.state !== 'falling_asleep' && o.state !== 'waking_up' &&
+      !needsBathNow(o) &&
       !o.injured && !o.playMode && (!isCreatureInsideCabin(o) || state.cabin.doorOpen); // desde una zona con techo siempre puede salir por cualquier lado
   }
 
@@ -2685,7 +2764,7 @@
     // Solo se juega afuera de la cabaña: si está adentro y la puerta está abierta, sale a jugar
     if (isCreatureInsideCabin(initiator)) {
       const extT = getExteriorTemp();
-      const badWeather = isNightTime() || state.weather === 'storm' ||
+      const badWeather = isNightTime() || isStormWeather() ||
         extT >= SICKNESS_CONFIG.minHeatTemp || extT <= SICKNESS_CONFIG.maxColdTemp;
       if (!state.cabin.doorOpen || badWeather) return false;
       const door = getCabinDoorTile();
@@ -2712,8 +2791,10 @@
       other.state !== 'drinking' &&
       other.state !== 'sick_bed' &&
       other.state !== 'pooping' &&
+      other.state !== 'waiting_bath' &&
       other.state !== 'falling_asleep' &&
       other.state !== 'waking_up' &&
+      !needsBathNow(other) &&
       !other.injured &&
       !other.playMode &&
       other.id !== initiator.id &&
@@ -2816,8 +2897,9 @@
   function canJoinZoneActivity(o) {
     return !!o && o.sicknessLevel === 0 && o.energy > 16 && o.hunger > 20 && o.thirst > 20 &&
       o.state !== 'sleeping' && o.state !== 'eating' && o.state !== 'drinking' &&
-      o.state !== 'sick_bed' && o.state !== 'pooping' &&
+      o.state !== 'sick_bed' && o.state !== 'pooping' && o.state !== 'waiting_bath' &&
       o.state !== 'falling_asleep' && o.state !== 'waking_up' &&
+      !needsBathNow(o) &&
       !o.injured && !o.playMode && (!isCreatureInsideCabin(o) || state.cabin.doorOpen);
   }
 
@@ -3152,6 +3234,123 @@
     };
   }
 
+  // Dos baños con fila: si un baño está ocupado, las demás esperan su
+  // turno en fila en el baño con menos gente.
+  let bathQueueSeq = 0;
+  function getBaths() {
+    return state.structures.filter(s => s.type === 'bath');
+  }
+  function getBathOccupant(bath, exceptId = null) {
+    return state.creatures.find(m => m.id !== exceptId &&
+      ((m.state === 'pooping' && m.poopInBath && m.poopBathId === bath.id) ||
+       (m.targetAction === 'potty_bath' && m.bathReservedId === bath.id)));
+  }
+  function getBathQueue(bath) {
+    return state.creatures
+      .filter(m => m.state === 'waiting_bath' && m.bathQueueId === bath.id)
+      .sort((a, b) => (a.bathQueueSince || 0) - (b.bathQueueSince || 0));
+  }
+  function getBathLoad(bath, exceptId = null) {
+    return (getBathOccupant(bath, exceptId) ? 1 : 0) +
+      getBathQueue(bath).filter(m => m.id !== exceptId).length;
+  }
+  function chooseBathForCreature(c) {
+    const baths = getBaths();
+    if (!baths.length) return null;
+    return baths.slice().sort((a, b) => {
+      const loadDiff = getBathLoad(a, c.id) - getBathLoad(b, c.id);
+      if (loadDiff !== 0) return loadDiff;
+      const ca = getBathCenter(a), cb = getBathCenter(b);
+      return Math.hypot(ca.x - c.x, ca.y - c.y) - Math.hypot(cb.x - c.x, cb.y - c.y);
+    })[0];
+  }
+  function getBathQueueSlot(bath, index) {
+    const center = getBathCenter(bath);
+    const candidates = [
+      { x: center.x, y: (bath.gy + bath.h + 0.55 + index * 0.9) * TILE_SIZE },
+      { x: center.x, y: (bath.gy - 0.55 - index * 0.9) * TILE_SIZE },
+      { x: (bath.gx + bath.w + 0.55 + index * 0.9) * TILE_SIZE, y: center.y },
+      { x: (bath.gx - 0.55 - index * 0.9) * TILE_SIZE, y: center.y }
+    ];
+    for (const slot of candidates) {
+      const gx = Math.floor(slot.x / TILE_SIZE), gy = Math.floor(slot.y / TILE_SIZE);
+      if (gx >= 0 && gy >= 0 && gx < GRID_COLS && gy < GRID_ROWS &&
+          isTileWalkable(gx, gy) && !isBathCell(gx, gy) && !getShelterIdAtCell(gx, gy)) {
+        return slot;
+      }
+    }
+    return candidates[0];
+  }
+  function joinBathQueue(c, bath) {
+    c.state = 'waiting_bath';
+    c.bathQueueId = bath.id;
+    c.bathQueueSince = ++bathQueueSeq;
+    c.bathReservedId = null;
+    c.path = [];
+    c.playPath = [];
+    c.targetAction = null;
+    c.targetObjId = null;
+    return true;
+  }
+  function goToBath(c, bath) {
+    c.bathQueueId = null;
+    c.bathReservedId = bath.id;
+    const cgx = Math.floor(c.x / TILE_SIZE), cgy = Math.floor(c.y / TILE_SIZE);
+    if (cgx >= bath.gx && cgx < bath.gx + bath.w && cgy >= bath.gy && cgy < bath.gy + bath.h) {
+      startPooping(c, true, bath.id);
+      return true;
+    }
+    const bathTiles = [];
+    for (let tx = bath.gx; tx < bath.gx + bath.w; tx++) {
+      for (let ty = bath.gy; ty < bath.gy + bath.h; ty++) bathTiles.push({ gx: tx, gy: ty });
+    }
+    bathTiles.sort((a, b) =>
+      Math.hypot(a.gx - cgx, a.gy - cgy) - Math.hypot(b.gx - cgx, b.gy - cgy));
+    allowBathEntry = true;
+    const ok = assignCreatureGoal(c, bathTiles[0].gx, bathTiles[0].gy, 'potty_bath', bath.id);
+    allowBathEntry = false;
+    if (!ok) {
+      c.bathReservedId = null;
+      c.state = 'idle';
+    }
+    return ok;
+  }
+  function requestBath(c) {
+    const bath = chooseBathForCreature(c);
+    if (!bath) return false;
+    if (getBathLoad(bath, c.id) === 0) return goToBath(c, bath);
+    return joinBathQueue(c, bath);
+  }
+  function updateBathQueue(c, dt, sp) {
+    let bath = getBaths().find(b => b.id === c.bathQueueId);
+    if (!bath) {
+      c.bathQueueId = null;
+      c.state = 'idle';
+      if (getBaths().length && c.potty >= 78) requestBath(c);
+      return;
+    }
+    // Si el otro baño se libera y este sigue ocupado, se cambia de fila.
+    const otherFree = getBaths().find(b => b.id !== bath.id && getBathLoad(b, c.id) === 0);
+    const queue = getBathQueue(bath);
+    const index = queue.findIndex(m => m.id === c.id);
+    if (otherFree && (getBathOccupant(bath, c.id) || index > 0)) {
+      goToBath(c, otherFree);
+      return;
+    }
+    if (index <= 0 && !getBathOccupant(bath, c.id)) {
+      goToBath(c, bath);
+      return;
+    }
+    const slot = getBathQueueSlot(bath, Math.max(0, index));
+    if (Math.hypot(slot.x - c.x, slot.y - c.y) > 6) {
+      moveCreatureToward(c, slot.x, slot.y, sp.speed, dt);
+    } else {
+      const center = getBathCenter(bath);
+      c.facing = center.x >= c.x ? 1 : -1;
+      c.bobPhase += dt * 3;
+    }
+  }
+
   function startPooping(c, inBath, bathId = null) {
     if (inBath) {
       const bath = state.structures.find(s => s.id === bathId && s.type === 'bath');
@@ -3166,6 +3365,8 @@
     c.actionTimer = 2.6 + Math.random() * 4.2;
     c.poopInBath = !!inBath;
     c.poopBathId = bathId;
+    c.bathQueueId = null;
+    c.bathReservedId = null;
     c.path = [];
     c.playPath = [];
     c.targetAction = null;
@@ -3281,7 +3482,7 @@
     const extTemp = getExteriorTemp();
     const cabTemp = getCabinTemp();
     const isNight = isNightTime();
-    const isStorm = state.weather === 'storm';
+    const isStorm = isStormWeather();
 
     let anyLevel3Sick = false;
 
@@ -3837,6 +4038,8 @@
           c.targetObjId = null;
           c.actionTimer = 0;
         }
+      } else if (c.state === 'waiting_bath') {
+        updateBathQueue(c, dt, sp);
       } else if (c.state === 'pooping') {
         // Se tarda un momento haciendo del baño y luego sale / termina.
         if (c.poopInBath && !state.structures.some(s => s.id === c.poopBathId && s.type === 'bath')) {
@@ -4049,21 +4252,10 @@
         }
 
         if (!decided && c.potty >= 78) {
-          const bath = state.structures.find(s => s.type === 'bath');
-          if (c.pottyLessons >= 2 && bath) {
-            // Entra por la casilla del baño más cercana y termina
-            // justo en medio del baño para hacer.
-            const bathTiles = [];
-            for (let tx = bath.gx; tx < bath.gx + bath.w; tx++) {
-              for (let ty = bath.gy; ty < bath.gy + bath.h; ty++) bathTiles.push({ gx: tx, gy: ty });
-            }
-            bathTiles.sort((a, b) =>
-              Math.hypot(a.gx - gx, a.gy - gy) - Math.hypot(b.gx - gx, b.gy - gy));
-            const bx = bathTiles[0].gx;
-            const by = bathTiles[0].gy;
-            allowBathEntry = true;
-            decided = assignCreatureGoal(c, bx, by, 'potty_bath', bath.id);
-            allowBathEntry = false;
+          if (c.pottyLessons >= 2 && getBaths().length) {
+            // Va al baño libre; si están ocupados, hace fila esperando
+            // su turno en el baño con menos gente.
+            decided = requestBath(c);
           } else if (c.potty >= 92) {
             // Hace donde sea, tardándose un momento distinto cada vez.
             startPooping(c, false);
@@ -4071,8 +4263,8 @@
           }
         }
 
-        if (!decided && c.potty >= 97) {
-          // Ya no aguantó aunque el baño exista pero no pueda llegar.
+        if (!decided && c.potty >= 97 && !(c.pottyLessons >= 2 && getBaths().length)) {
+          // Ya no aguantó y no hay baño que pueda usar.
           startPooping(c, false);
           decided = true;
         }
@@ -4260,7 +4452,12 @@
       }
       return;
     } else if (c.targetAction === 'potty_bath') {
-      // Se mete al baño, se tarda un momento haciendo y luego sale.
+      const bath = getBaths().find(b => b.id === c.targetObjId);
+      if (bath && getBathOccupant(bath, c.id)) {
+        joinBathQueue(c, bath);
+        return;
+      }
+      // Se mete en medio del baño, se tarda un momento haciendo y luego sale.
       startPooping(c, true, c.targetObjId);
       return;
     } else if (c.targetAction === 'explore') {
@@ -4360,7 +4557,7 @@
     if (state.timeOfDay >= 1) {
       state.timeOfDay -= 1;
       state.day++;
-      // Las especies se desbloquean por estación (5 por estación), abajo.
+      // Las especies se desbloquean por periodo de cuidado (5 por periodo), abajo.
       autoSaveDevice(false);
     }
 
@@ -4378,12 +4575,13 @@
       state.midSeasonSpawned = true;
       spawnPredatorGroup('midseason_alpha', 5);
       AudioFX.play('lobo_aparece');
-      showToast('🐺 ¡Mitad de estación! Manada de 5 Depredadores Alfa (8 toques, sueltan 5 🪙 c/u)');
+      showToast('🐺 ¡Manada de 5 Depredadores Alfa! (8 toques, sueltan 5 🪙 c/u)');
     }
     if (state.seasonElapsed >= SEASON_DURATION_SEC) {
       state.seasonElapsed = 0;
       state.midSeasonSpawned = false;
-      state.seasonIndex = (state.seasonIndex + 1) % 4;
+      // La estación NO cambia: solo avanza el periodo de cuidado para
+      // seguir desbloqueando especies y cupos.
       state.seasonsCompleted++;
       const unlockedBefore = state.unlockedSpecies || INITIAL_UNLOCKED_SPECIES;
       state.unlockedSpecies = getUnlockedSpeciesCount();
@@ -4409,8 +4607,8 @@
       const newSpecies = Math.max(0, state.unlockedSpecies - unlockedBefore);
       autoSaveDevice(false);
       showToast(newSpecies > 0
-        ? `🌎 ¡Nueva estación! Se desbloquean ${newSpecies} criaturas nuevas para adoptar y +${ADOPTION_SLOTS_PER_SEASON} cupos`
-        : `🌎 ¡Nueva estación! +${ADOPTION_SLOTS_PER_SEASON} cupos de adopción`);
+        ? `🌎 ¡Nuevo periodo de cuidado! Se desbloquean ${newSpecies} criaturas nuevas para adoptar y +${ADOPTION_SLOTS_PER_SEASON} cupos`
+        : `🌎 ¡Nuevo periodo de cuidado! +${ADOPTION_SLOTS_PER_SEASON} cupos de adopción`);
     }
 
     for (let i = state.predators.length - 1; i >= 0; i--) {
@@ -4515,18 +4713,17 @@
       }
     }
 
-    if (Math.random() < dt * 0.015) {
-      const weathers = ['clear', 'clear', 'rain', 'storm'];
-      state.weather = weathers[Math.floor(Math.random() * weathers.length)];
-    }
+    updateWeather(dt);
 
-    if (state.weather === 'rain' || state.weather === 'storm') {
+    if ((state.weather === 'rain' || state.weather === 'storm') &&
+        (state.weatherIntensity || 0) > 0.05) {
       AudioFX.startLoop('lluvia');
     } else {
       AudioFX.stopLoop('lluvia');
     }
 
-    if (state.weather === 'storm' && Math.random() < dt * 0.16) {
+    if (state.weather === 'storm' && (state.weatherIntensity || 0) > 0.55 &&
+        Math.random() < dt * 0.16) {
       state.lightningAlpha = 0.72;
       AudioFX.play('relampago');
       setTimeout(() => {
@@ -4825,18 +5022,37 @@
       ctx.fillStyle = `rgba(10, 18, 42, ${nightAlpha})`;
       ctx.fillRect(0, 0, w, h);
     }
-    if (state.weather === 'rain' || state.weather === 'storm') {
-      ctx.strokeStyle = 'rgba(186, 230, 253, 0.5)';
-      ctx.lineWidth = 1.3;
-      const t = performance.now() * 0.55;
+    const precipIntensity = state.weatherIntensity || 0;
+    if ((state.weather === 'rain' || state.weather === 'storm') && precipIntensity > 0.02) {
+      // Empieza con pocas gotas suaves y se hace fuerte poco a poco.
+      const maxDrops = state.weather === 'storm' ? 140 : 95;
+      const drops = Math.max(2, Math.round(maxDrops * precipIntensity));
+      ctx.strokeStyle = `rgba(186, 230, 253, ${0.18 + 0.45 * precipIntensity})`;
+      ctx.lineWidth = 1 + precipIntensity * 0.7;
+      const t = performance.now() * (0.35 + precipIntensity * 0.35);
+      const dropLen = 8 + precipIntensity * 10;
       ctx.beginPath();
-      for (let i = 0; i < 75; i++) {
+      for (let i = 0; i < drops; i++) {
         const rx = ((i * 73 + t * 0.4) % w);
         const ry = ((i * 137 + t * 1.45) % h);
         ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - 4, ry + 13);
+        ctx.lineTo(rx - 4, ry + dropLen);
       }
       ctx.stroke();
+    }
+    if (state.weather === 'snow' && precipIntensity > 0.02) {
+      // En invierno nieva: copos que caen suave y aumentan poco a poco.
+      const flakes = Math.max(2, Math.round(120 * precipIntensity));
+      const t = performance.now() * 0.001;
+      ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.55 * precipIntensity})`;
+      for (let i = 0; i < flakes; i++) {
+        const fx = ((i * 89 + Math.sin(t * 1.3 + i * 1.7) * 26 + t * 14) % w + w) % w;
+        const fy = ((i * 151 + t * (26 + precipIntensity * 30)) % h + h) % h;
+        const r = 1.4 + ((i * 7) % 3) * 0.7 + precipIntensity * 0.8;
+        ctx.beginPath();
+        ctx.arc(fx, fy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     if (state.lightningAlpha > 0) {
       ctx.fillStyle = `rgba(255, 255, 255, ${state.lightningAlpha})`;
@@ -7151,6 +7367,8 @@
           c.path = [];
           c.state = 'idle';
           c.playMode = null;
+          c.bathQueueId = null;
+          c.bathReservedId = null;
         }
       }
       return;
@@ -7618,15 +7836,31 @@
         syncUniqueButtonsVisibility();
         AudioFX.play('construir');
         if (rem.type === 'bath') {
-          // Sin baño hacen popó donde sea y olvidan lo aprendido: habrá que enseñarles otra vez
+          const remainingBaths = getBaths();
           for (const cr of state.creatures) {
-            cr.pottyLessons = 0;
-            if (cr.targetAction === 'potty_bath') { cr.targetAction = null; cr.path = []; cr.state = 'idle'; }
-            if (cr.state === 'pooping' && cr.poopInBath) { cr.poopInBath = false; cr.poopBathId = null; }
+            if (cr.state === 'pooping' && cr.poopBathId === rem.id) {
+              cr.poopInBath = false;
+              cr.poopBathId = null;
+            }
+            if (cr.bathQueueId === rem.id || cr.bathReservedId === rem.id ||
+                (cr.targetAction === 'potty_bath' && cr.targetObjId === rem.id)) {
+              cr.bathQueueId = null;
+              cr.bathReservedId = null;
+              cr.targetAction = null;
+              cr.path = [];
+              cr.state = 'idle';
+              if (remainingBaths.length && cr.potty >= 78) requestBath(cr);
+            }
           }
-          for (const pp of state.poops) pp.inBath = false;
+          if (!remainingBaths.length) {
+            // Sin baños hacen popó donde sea y olvidan lo aprendido.
+            for (const cr of state.creatures) cr.pottyLessons = 0;
+            for (const pp of state.poops) pp.inBath = false;
+            showToast('🚽 Baño retirado: harán popó donde sea y tendrás que enseñarles de nuevo a usar el baño');
+          } else {
+            showToast('🚽 Baño retirado: la fila se pasa al otro baño');
+          }
           autoSaveDevice(false);
-          showToast('🚽 Baño retirado: harán popó donde sea y tendrás que enseñarles de nuevo a usar el baño');
         } else {
           autoSaveDevice(false);
           showToast('🪓 Estructura retirada');
@@ -7675,8 +7909,8 @@
       showToast(`⚠️ Solo puede existir 1 ${ZONE_DEFS[zoneTypeByTool[activeTool]].name}`);
       return;
     }
-    if (activeTool === 'build_bath' && state.structures.some(s => s.type === 'bath')) {
-      showToast('⚠️ Solo puede existir 1 baño');
+    if (activeTool === 'build_bath' && state.structures.filter(s => s.type === 'bath').length >= MAX_BATHS) {
+      showToast(`⚠️ Solo pueden existir ${MAX_BATHS} baños`);
       return;
     }
     if (activeTool === 'build_table' && state.structures.some(s => s.type === 'table')) {
@@ -7782,7 +8016,9 @@
       (structType === 'food' && state.structures.filter(s => s.type === 'food').length >= MAX_FOOD_CONTAINERS) ||
       (structType === 'water' && state.structures.filter(s => s.type === 'water').length >= MAX_WATER_CONTAINERS) ||
       (structType === 'bed' && state.structures.filter(s => s.type === 'bed').length >= MAX_BEDS);
-    if (structType === 'bath' || structType === 'table' || isZoneType(structType) || reachedContainerLimit) {
+    const reachedBathLimit = structType === 'bath' &&
+      state.structures.filter(s => s.type === 'bath').length >= MAX_BATHS;
+    if (reachedBathLimit || structType === 'table' || isZoneType(structType) || reachedContainerLimit) {
       activeTool = null;
       document.getElementById('tool-banner').classList.remove('visible');
     }
@@ -8335,7 +8571,7 @@
         build_bed: 'Toca dentro de la cabaña para cama (15 🪙)',
         build_food: 'Toca dentro o fuera de la cabaña para comedero (20 🪙)',
         build_water: 'Toca dentro o fuera de la cabaña para bebedero (20 🪙)',
-        build_bath: 'Toca para colocar el baño 2x2 único (25 🪙)',
+        build_bath: 'Toca para colocar un baño 2x2 (25 🪙, máximo 2)',
         build_ball: 'Toca el mapa para colocar la pelota única (10 🪙)',
         build_table: 'Toca dentro o fuera para colocar la mesa 1x1 única (20 🪙)',
         build_tree: 'Toca el suelo para sembrar un árbol (5 🪙): crecerá y dará comida',
@@ -8614,6 +8850,7 @@
       falling_asleep: 'Quedándose dormida 🌙',
       waking_up: 'Despertándose 🌅',
       pooping: c.poopInBath ? 'Haciendo del baño 🚽' : 'Haciendo popó 💩',
+      waiting_bath: 'Esperando turno del baño 🚽',
       eating: 'Comiendo 🍎',
       drinking: 'Bebiendo 💧',
       playing: playLabel,
@@ -8668,7 +8905,7 @@
       const selectable = unlocked && !alreadyAdopted && !diedBefore;
       const statusLabel = diedBefore ? '💀 Fallecida' : (alreadyAdopted ? '✅ Adoptada' : (unlocked ? sp.name : '🔒 Bloqueado'));
       const seasonsNeeded = Math.max(1, Math.ceil((idx - (INITIAL_UNLOCKED_SPECIES - 1)) / SPECIES_UNLOCKED_PER_SEASON));
-      const traitLabel = diedBefore ? 'No readoptable' : (unlocked ? `${buildLabels[sp.build] || ''} • ${sp.quirk}` : `Se desbloquea tras ${seasonsNeeded} estación${seasonsNeeded === 1 ? '' : 'es'} (+5 por estación)`);
+      const traitLabel = diedBefore ? 'No readoptable' : (unlocked ? `${buildLabels[sp.build] || ''} • ${sp.quirk}` : `Se desbloquea tras ${seasonsNeeded} periodo${seasonsNeeded === 1 ? '' : 's'} de cuidado (+5 por periodo)`);
       const card = document.createElement('div');
       card.className = `species-card ${idx === selectedStartSpecies && selectable ? 'selected' : ''} ${!selectable ? 'locked' : ''}`;
       card.innerHTML = `
@@ -8700,7 +8937,7 @@
     closeDrawer();
     const maxSlots = getMaxAdoptionSlots();
     if (state.creatures.length >= maxSlots) {
-      showToast(`⚠️ Cupos llenos (${state.creatures.length}/${maxSlots}). Cuida 1 día o avanza estaciones.`);
+      showToast(`⚠️ Cupos llenos (${state.creatures.length}/${maxSlots}). Cuida 1 día o avanza periodos de cuidado.`);
       return;
     }
     document.getElementById('modal-heading').textContent = `🐾 Adoptar (${state.creatures.length}/${maxSlots} cupos)`;
@@ -8916,7 +9153,15 @@
     document.getElementById('hud-time').textContent = `${isNight ? '🌙' : '☀️'} D${state.day} ${hh}:${mm}`;
 
     const seasonIcons = ['🌸 Primavera', '☀️ Verano', '🍂 Otoño', '❄️ Invierno'];
-    document.getElementById('hud-season').textContent = seasonIcons[state.seasonIndex];
+    const wInt = state.weatherIntensity || 0;
+    const weatherTxt = state.weather === 'rain'
+      ? (wInt < 0.4 ? ' 🌦️ lluvia suave' : ' 🌧️ lloviendo')
+      : state.weather === 'storm'
+        ? (wInt < 0.55 ? ' 🌧️ lluvia fuerte' : ' ⛈️ tormenta')
+        : state.weather === 'snow'
+          ? (wInt < 0.45 ? ' 🌨️ nevada suave' : ' ❄️ nevando')
+          : '';
+    document.getElementById('hud-season').textContent = seasonIcons[state.seasonIndex] + weatherTxt;
     document.getElementById('hud-temp').textContent = `🌡️ Ext:${getExteriorTemp()}° | Cab:${getCabinTemp()}°`;
     document.getElementById('hud-bag').textContent = `${state.bagFood + state.bagWater}/${BAG_CAPACITY}`;
     document.getElementById('hud-food').textContent = state.bagFood;
