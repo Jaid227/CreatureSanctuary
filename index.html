@@ -734,6 +734,17 @@
     <button class="btn-tool" id="btn-tool-zone-music" data-tool="build_zone_music">🎸 Zona de Instrumentos<small>100 🪙 Batería, guitarra, bajo y teclado</small></button>
   </div>
 
+  <div class="drawer-title">Festejo de Temporada (sin costo • solo en su estación)</div>
+  <button class="btn-row" id="btn-festival-toggle"><span id="festival-toggle-txt">🎉 Activar festejo</span> <span>➔</span></button>
+  <div class="grid-2" id="festival-tools">
+    <button class="btn-tool hidden" id="btn-tool-zone-sled" data-tool="build_zone_sled">🛷 Zona del Trineo<small>Sin costo • Montaña de nieve</small></button>
+    <button class="btn-tool hidden" id="btn-tool-zone-pinata" data-tool="build_zone_pinata">🪅 Zona de Piñata<small>Sin costo • Una por una</small></button>
+    <button class="btn-tool hidden" id="btn-tool-christmas-tree" data-tool="build_christmas_tree">🎄 Árbol Navideño<small>Sin costo • Regalos y adornos</small></button>
+    <button class="btn-tool hidden" id="btn-tool-zone-ofrenda" data-tool="build_zone_ofrenda">🕯️ Zona de Ofrenda<small>Sin costo • Día de Muertos</small></button>
+    <button class="btn-tool hidden" id="btn-tool-zone-pollinator" data-tool="build_zone_pollinator">🐝 Jardín Polinizador<small>Sin costo • Miel para comer</small></button>
+    <button class="btn-tool hidden" id="btn-tool-zone-pool" data-tool="build_zone_pool">🏊 Zona de Alberca<small>Sin costo • Tobogán y donas</small></button>
+  </div>
+
   <div class="drawer-title">Criaturas y Adopción</div>
   <button class="btn-row" id="btn-open-creature-list"><span>📋 Lista de Criaturas (<b id="creature-list-count">0</b>)</span> <span>➔</span></button>
   <button class="btn-row" id="btn-open-adopt">🐾 Adoptar (<span id="adopt-slots-txt">1/1</span> cupos) <span>➔</span></button>
@@ -899,6 +910,22 @@
     <div class="grid-2" style="margin-top:4px;">
       <button class="btn-row" id="cancel-reset-btn" style="justify-content:center;">Cancelar</button>
       <button class="primary-btn" id="confirm-reset-btn" style="background:var(--danger);padding:8px;">Sí, reiniciar todo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Festival Confirm Modal -->
+<div id="festival-confirm-modal" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:340px;">
+    <div class="modal-title">
+      <span id="festival-confirm-title">🎉 Festejo de temporada</span>
+    </div>
+    <div id="festival-confirm-text" style="font-size:12.5px;color:var(--text-muted);line-height:1.4;">
+      ¿Estás seguro?
+    </div>
+    <div class="grid-2" style="margin-top:4px;">
+      <button class="btn-row" id="cancel-festival-btn" style="justify-content:center;">Cancelar</button>
+      <button class="primary-btn" id="confirm-festival-btn" style="padding:8px;">Sí, seguro</button>
     </div>
   </div>
 </div>
@@ -1297,8 +1324,58 @@
     zone_dance:   { mode: 'dance',   icon: '🪩', name: 'Zona de Baile',        capacity: 6, floor: '#312e81', roof: '#7c3aed' },
     zone_park:    { mode: 'park',    icon: '🛝', name: 'Zona de Parque',       capacity: 5, floor: '#14532d', roof: '#16a34a' },
     zone_reading: { mode: 'reading', icon: '📚', name: 'Zona de Lectura',      capacity: 4, floor: '#713f12', roof: '#b45309' },
-    zone_music:   { mode: 'music',   icon: '🎸', name: 'Zona de Instrumentos', capacity: 4, floor: '#3b0764', roof: '#9333ea' }
+    zone_music:   { mode: 'music',   icon: '🎸', name: 'Zona de Instrumentos', capacity: 4, floor: '#3b0764', roof: '#9333ea' },
+    zone_sled:    { mode: 'sled',    icon: '🛷', name: 'Zona del Trineo',      capacity: 4, floor: '#e0f2fe', roof: '#38bdf8', season: 3 },
+    zone_pinata:  { mode: 'pinata',  icon: '🪅', name: 'Zona de Piñata',       capacity: 6, floor: '#7f1d1d', roof: '#dc2626', season: 3 },
+    zone_ofrenda: { mode: 'ofrenda', icon: '🕯️', name: 'Zona de Ofrenda',      capacity: 6, floor: '#451a03', roof: '#f59e0b', season: 2 },
+    zone_pollinator:{ mode: 'pollinator', icon: '🐝', name: 'Jardín Polinizador', capacity: 6, floor: '#14532d', roof: '#facc15', season: 0 },
+    zone_pool:    { mode: 'pool',    icon: '🏊', name: 'Zona de Alberca',      capacity: 6, floor: '#0e7490', roof: '#22d3ee', season: 1 }
   };
+  const SEASONAL_ZONE_TYPES = ['zone_sled', 'zone_pinata', 'zone_ofrenda', 'zone_pollinator', 'zone_pool'];
+  const FESTIVALS = [
+    { icon: '🌸', name: 'Día de la Primavera' },
+    { icon: '☀️', name: 'Verano' },
+    { icon: '🕯️', name: 'Día de Muertos' },
+    { icon: '🎄', name: 'Navidad' }
+  ];
+  const CHRISTMAS_ORNAMENTS = [
+    'Guirnalda de la cabaña', 'Foquitos de la cabaña', 'Corona de la puerta',
+    'Guirnalda de la Zona de Baile', 'Guirnalda de la Zona de Parque',
+    'Guirnalda de la Zona de Lectura', 'Guirnalda de la Zona de Instrumentos',
+    'Foquitos de las zonas', 'Estrella del árbol', 'Esferas rojas del árbol',
+    'Esferas doradas del árbol', 'Esferas azules del árbol', 'Moños del árbol',
+    'Campanas del árbol', 'Bastones de dulce', 'Calcetas junto a la cabaña',
+    'Guirnalda del pozo', 'Foquitos del pozo', 'Muñeco de nieve', 'Regalos decorativos'
+  ];
+  const CHRISTMAS_ORNAMENT_ZONES = [
+    null, null, null, 'zone_dance', 'zone_park', 'zone_reading', 'zone_music',
+    'any_zone', null, null, null, null, null, null, null, null, null, null, null, null
+  ];
+  function getOrnamentsList() {
+    if (!Array.isArray(state.ornamentsList)) state.ornamentsList = [];
+    if (!state.ornamentsList.length && (state.ornamentsUnlocked || 0) > 0) {
+      state.ornamentsList = Array.from(
+        { length: Math.min(20, state.ornamentsUnlocked) }, (_, i) => i);
+    }
+    return state.ornamentsList;
+  }
+  function hasOrnament(idx) {
+    return getOrnamentsList().includes(idx);
+  }
+  function nextAvailableOrnament() {
+    const list = getOrnamentsList();
+    for (let i = 0; i < CHRISTMAS_ORNAMENTS.length; i++) {
+      if (list.includes(i)) continue;
+      const need = CHRISTMAS_ORNAMENT_ZONES[i];
+      if (need === 'any_zone') {
+        if (!state.structures.some(s => isZoneType(s.type) && !isSeasonalZoneType(s.type))) continue;
+      } else if (need && !state.structures.some(s => s.type === need)) {
+        continue; // No salen regalos de zonas que no hay compradas.
+      }
+      return i;
+    }
+    return -1;
+  }
   const ZONE_TYPES = Object.keys(ZONE_DEFS);
 
   function createFreshState() {
@@ -1323,6 +1400,19 @@
       lastNightPaidDay: 0,
       lastRaiderDay: 0,
       deceasedSpeciesIds: [],
+      festivalOn: false,
+      festivalAlpha: 0,
+      ornamentsUnlocked: 0,
+      sledUnlocked: false,
+      christmasGift: null,
+      giftTimer: 18,
+      giftsOpened: 0,
+      honeyTimer: 0,
+      honeyDrop: null,
+      treeGifts: [],
+      candies: [],
+      ornamentsList: [],
+      waterBalloons: [],
       cabin: {
         gx: 17,
         gy: 17,
@@ -1506,6 +1596,64 @@
     return currentlyAdopted || diedBefore;
   }
 
+  function getFestival() {
+    return FESTIVALS[state.seasonIndex] || FESTIVALS[0];
+  }
+  function isFestivalActive() {
+    return !!state.festivalOn && (state.festivalAlpha || 0) > 0.35;
+  }
+  function isSeasonalZoneType(type) {
+    return SEASONAL_ZONE_TYPES.includes(type);
+  }
+  function canPlaceSeasonal(type) {
+    if (!state.festivalOn) return false;
+    if (type === 'christmas_tree') return state.seasonIndex === 3;
+    const def = ZONE_DEFS[type];
+    if (!def || def.season === undefined) return true;
+    if (def.season !== state.seasonIndex) return false;
+    return true;
+  }
+  function syncFestivalUI() {
+    const fest = getFestival();
+    const txt = document.getElementById('festival-toggle-txt');
+    if (txt) {
+      txt.textContent = state.festivalOn
+        ? `${fest.icon} Desactivar ${fest.name}`
+        : `${fest.icon} Activar ${fest.name}`;
+    }
+    const show = (id, visible) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', !visible);
+    };
+    const has = type => state.structures.some(s => s.type === type);
+    show('btn-tool-zone-sled', canPlaceSeasonal('zone_sled') && !has('zone_sled'));
+    show('btn-tool-zone-pinata', canPlaceSeasonal('zone_pinata') && !has('zone_pinata'));
+    show('btn-tool-christmas-tree', canPlaceSeasonal('christmas_tree') && !has('christmas_tree'));
+    show('btn-tool-zone-ofrenda', canPlaceSeasonal('zone_ofrenda') && !has('zone_ofrenda'));
+    show('btn-tool-zone-pollinator', canPlaceSeasonal('zone_pollinator') && !has('zone_pollinator'));
+    show('btn-tool-zone-pool', canPlaceSeasonal('zone_pool') && !has('zone_pool'));
+  }
+  function setFestival(on) {
+    state.festivalOn = !!on;
+    if (!on) {
+      // Las actividades de temporada terminan y todo se difumina.
+      for (const c of state.creatures) {
+        if (c.playMode && ['sled', 'pinata', 'ofrenda', 'pollinator', 'pool'].includes(c.playMode)) {
+          endCreaturePlay(c);
+        }
+        c.giftTarget = false;
+      }
+      state.christmasGift = null;
+      state.waterBalloons = [];
+    }
+    syncFestivalUI();
+    autoSaveDevice(false);
+    const fest = getFestival();
+    showToast(on
+      ? `${fest.icon} ¡${fest.name} activado! Aparece poco a poco`
+      : `${fest.icon} ${fest.name} desactivado: se difumina poco a poco`);
+  }
+
   function syncUniqueButtonsVisibility() {
     const bathCount = state.structures.filter(s => s.type === 'bath').length;
     const hasTable = state.structures.some(s => s.type === 'table');
@@ -1529,9 +1677,11 @@
     document.getElementById('bed-count-txt').textContent = `${bedCount}/${MAX_BEDS}`;
     // Una sola zona de cada tipo: al comprarla, su botón ya no sale.
     for (const type of ZONE_TYPES) {
+      if (isSeasonalZoneType(type)) continue;
       const btn = document.getElementById('btn-tool-' + type.replace('_', '-'));
       if (btn) btn.classList.toggle('hidden', state.structures.some(s => s.type === type));
     }
+    syncFestivalUI();
 
     const upgradeBtn = document.getElementById('btn-upgrade-cabin');
     if (state.cabin.upgraded || (state.cabin.w >= 7 && state.cabin.h >= 5)) {
@@ -2748,6 +2898,10 @@
     c.zoneSpotIndex = null;
     c.zoneArrived = false;
     c.instrument = null;
+    c.onSled = false;
+    c.onDonut = false;
+    c.sitting = false;
+    c.giftTarget = false;
     // Descanso breve y a jugar otra vez: así juegan mucho más seguido.
     c.playCooldown = 5 + Math.random() * 7;
   }
@@ -2881,7 +3035,12 @@
     dance: [[2.5,1.15],[3.75,1.7],[3.75,2.95],[2.5,3.35],[1.25,2.95],[1.25,1.7]],
     park: [[1.07,0.86],[2.82,1.07],[4.27,1.07],[3.05,3.07],[4.09,3.07]],
     reading: [[1.15,2.55],[2.25,3.05],[3.25,2.55],[4.05,3.05]],
-    music: [[1.0,1.65],[2.05,2.8],[3.15,2.8],[4.1,1.65]]
+    music: [[1.0,1.65],[2.05,2.8],[3.15,2.8],[4.1,1.65]],
+    sled: [[1.0,0.8],[1.8,0.8],[2.6,0.8],[3.4,0.8]],
+    pinata: [[2.5,2.6],[1.2,2.2],[3.8,2.2],[1.2,3.3],[3.8,3.3],[2.5,3.45]],
+    ofrenda: [[1.0,2.9],[1.8,3.2],[2.5,3.35],[3.2,3.2],[4.0,2.9],[2.5,2.55]],
+    pollinator: [[1.0,2.4],[2.0,3.1],[3.0,2.4],[4.0,3.1],[1.6,1.4],[3.5,1.4]],
+    pool: [[2.2,1.6],[3.4,1.5],[2.6,2.8],[3.9,2.8],[1.7,3.2],[4.2,1.0]]
   };
   const INSTRUMENTS = [
     { key: 'bateria', name: 'Batería', icon: '🥁', beat: 0.55 },
@@ -2930,6 +3089,7 @@
   function startZoneActivity(initiator, zoneType) {
     const zone = state.structures.find(s => s.type === zoneType);
     if (!zone || !canJoinZoneActivity(initiator)) return false;
+    if (isSeasonalZoneType(zoneType) && !isFestivalActive()) return false;
     const def = ZONE_DEFS[zoneType];
     const current = getZoneMembers(zone.id, def.mode);
     if (current.length >= def.capacity) return false;
@@ -2999,12 +3159,32 @@
 
   function updateZoneActivity(c, dt, sp) {
     const zone = state.structures.find(s => s.id === c.zoneId && isZoneType(s.type));
-    if (!zone) return true;
+    if (!zone) {
+      c.zoneId = null;
+      c.zoneArrived = false;
+      c.onSled = false;
+      c.onDonut = false;
+      c.sitting = false;
+      return true;
+    }
+    if (isSeasonalZoneType(zone.type) && !isFestivalActive()) return true;
     const def = ZONE_DEFS[zone.type];
     const spot = getZoneSpotPosition(zone, def.mode, c.zoneSpotIndex);
     if (!c.zoneArrived) {
-      moveCreatureToward(c, spot.x, spot.y, sp.speed * 1.08, dt);
-      if (Math.hypot(spot.x - c.x, spot.y - c.y) < 8) {
+      const dest = (def.mode === 'ofrenda' || def.mode === 'pollinator')
+        ? { x: (zone.gx + 0.6 + (c.zoneSpotIndex || 0) * 0.76) * TILE_SIZE,
+            y: (zone.gy + zone.h + 0.55) * TILE_SIZE }
+        : spot;
+      const insideZone = c.x >= zone.gx * TILE_SIZE && c.x <= (zone.gx + zone.w) * TILE_SIZE &&
+        c.y >= zone.gy * TILE_SIZE && c.y <= (zone.gy + zone.h) * TILE_SIZE;
+      if ((def.mode === 'pinata' && insideZone) || Math.hypot(dest.x - c.x, dest.y - c.y) < TILE_SIZE * 1.2) {
+        const k = Math.min(1, dt * 4.5);
+        c.x += (dest.x - c.x) * k;
+        c.y += (dest.y - c.y) * k;
+      } else {
+        moveCreatureToward(c, dest.x, dest.y, sp.speed * 1.08, dt);
+      }
+      if (Math.hypot(dest.x - c.x, dest.y - c.y) < 10) {
         c.zoneArrived = true;
         c.soundTimer = 0.25 + Math.random() * 0.7;
         if (def.mode === 'dance') AudioFX.play('baile');
@@ -3081,12 +3261,180 @@
         c.facing = Math.cos(now * 2.2 + c.zoneSpotIndex) >= 0 ? 1 : -1;
       }
       c.bobPhase += dt * 6;
-    } else if (def.mode === 'reading') {
-      if (Math.hypot(spot.x - c.x, spot.y - c.y) > 5) {
-        moveCreatureToward(c, spot.x, spot.y, sp.speed * 0.7, dt);
+    } else if (def.mode === 'sled') {
+      // Montaña de nieve: una por una agarra el trineo y se desliza;
+      // las demás esperan su turno arriba.
+      const zx = zone.gx * TILE_SIZE, zy = zone.gy * TILE_SIZE;
+      const team = getZoneMembers(zone.id, 'sled').filter(m => m.zoneArrived)
+        .sort((a, b) => (a.zoneSpotIndex || 0) - (b.zoneSpotIndex || 0));
+      const cycle = 6;
+      if (team.length && team[0].id === c.id) {
+        zone.sledClock = (zone.sledClock || 0) + dt;
       }
-      if (Math.random() < dt * 0.35) c.facing *= -1;
-      c.bobPhase += dt * 1.6;
+      const sledClock = zone.sledClock || 0;
+      const turn = team.length ? Math.floor(sledClock / cycle) % team.length : 0;
+      const phase = sledClock % cycle;
+      const isSlider = team[turn] && team[turn].id === c.id;
+      c.onSled = false;
+      if (isSlider) {
+        let tx, ty;
+        if (phase < 2) {
+          const t = phase / 2;
+          tx = zx + 42 + t * 18;
+          ty = zy + 132 - t * 78;
+          c.facing = 1;
+        } else if (phase < 3.4) {
+          const t = (phase - 2) / 1.4;
+          tx = zx + 60 + t * 122;
+          ty = zy + 54 + t * t * 76;
+          c.facing = 1;
+          c.onSled = true; // Agarró el trineo y se desliza en él.
+        } else {
+          const t = (phase - 3.4) / 2.6;
+          tx = zx + 182 - t * 140;
+          ty = zy + 130 + Math.sin(t * Math.PI) * 12;
+          c.facing = -1;
+        }
+        c.x = tx; c.y = ty;
+      } else {
+        // Fila esperando turno arriba de la montaña.
+        const queueIdx = Math.max(0, team.findIndex(m => m.id === c.id));
+        const tx = zx + 34 + queueIdx * 26;
+        const ty = zy + 40 + (queueIdx % 2) * 12;
+        c.x += (tx - c.x) * Math.min(1, dt * 3);
+        c.y += (ty - c.y) * Math.min(1, dt * 3);
+        c.facing = 1;
+      }
+      c.bobPhase += dt * 7;
+    } else if (def.mode === 'pinata') {
+      // Pasan varias criaturas por turno (si solo hay una, ella sola en
+      // varios intentos) y después de varios golpes se rompe. Todas se
+      // avientan por los dulces a ver quién los gana, luego se van a otro
+      // lado y al rato regresan a otra piñata de colores diferentes.
+      const team = getZoneMembers(zone.id, 'pinata').filter(m => m.zoneArrived)
+        .sort((a, b) => (a.zoneSpotIndex || 0) - (b.zoneSpotIndex || 0));
+      if (zone.pinataHits === undefined) zone.pinataHits = 0;
+      if (!zone.pinataPhase) zone.pinataPhase = 'active';
+      const leader = team[0];
+      if (leader && leader.id === c.id) {
+        zone.pinataClock = (zone.pinataClock || 0) + dt;
+        if (zone.pinataPhase === 'candies') {
+          zone.pinataPhaseTimer = (zone.pinataPhaseTimer ?? 7) - dt;
+          if (zone.pinataPhaseTimer <= 0) {
+            zone.pinataTeamIds = team.map(m => m.id);
+            zone.pinataPhase = 'away';
+            zone.pinataRespawnTimer = 14;
+            zone.pinataColorSeed = (zone.pinataColorSeed || 0) + 1;
+            state.candies = [];
+            for (const m of team) {
+              endCreaturePlay(m);
+              const awayGx = Math.max(2, Math.min(GRID_COLS - 3,
+                zone.gx + (Math.random() < 0.5 ? -7 : zone.w + 5) + Math.floor(Math.random() * 4)));
+              const awayGy = Math.max(2, Math.min(GRID_ROWS - 3,
+                zone.gy + Math.floor(Math.random() * 9) - 3));
+              if (isTileWalkable(awayGx, awayGy)) assignCreatureGoal(m, awayGx, awayGy, 'wander');
+            }
+            showToast('🪅 Las criaturas se fueron a pasear: al rato colocan otra piñata');
+            return true;
+          }
+        }
+      }
+      const broken = zone.pinataPhase === 'candies';
+      const turn = team.length ? Math.floor((zone.pinataClock || 0) / 4) % team.length : 0;
+      const isHitter = !broken && team[turn] && team[turn].id === c.id;
+      let tx, ty;
+      if (broken && Array.isArray(state.candies) && state.candies.length) {
+        // Todas se avientan por los dulces a ver quién los gana.
+        const candy = state.candies.slice().sort((a, b) =>
+          Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
+        tx = candy.x; ty = candy.y;
+        if (Math.hypot(tx - c.x, ty - c.y) < 18) {
+          state.candies.splice(state.candies.indexOf(candy), 1);
+          c.hunger = Math.min(100, c.hunger + 6);
+          c.happiness = Math.min(100, c.happiness + 5);
+        }
+      } else if (isHitter) {
+        tx = centerX;
+        ty = (zone.gy + 2.35) * TILE_SIZE;
+        c.pinataHitTimer = (c.pinataHitTimer || 0) - dt;
+        if (Math.hypot(tx - c.x, ty - c.y) < 14 && c.pinataHitTimer <= 0) {
+          c.pinataHitTimer = 0.85;
+          zone.pinataHits++;
+          AudioFX.play('toque');
+          if (zone.pinataHits >= 36) {
+            zone.pinataHits = 0;
+            zone.pinataPhase = 'candies';
+            zone.pinataPhaseTimer = 7;
+            if (!Array.isArray(state.candies)) state.candies = [];
+            for (let i = 0; i < 34; i++) {
+              state.candies.push({
+                x: centerX + (Math.random() - 0.5) * 160,
+                y: (zone.gy + 2.1) * TILE_SIZE + Math.random() * 66,
+                vy: 40 + Math.random() * 70,
+                emoji: ['🍬', '🍭', '🍫', '🧁'][i % 4]
+              });
+            }
+            showToast('🪅🎉 ¡Se rompió la piñata! ¡Todas por los dulces!');
+          }
+        }
+      } else {
+        tx = spot.x; ty = spot.y;
+      }
+      const lerpK = Math.min(1, dt * (broken ? 7 : 4.5));
+      c.x += (tx - c.x) * lerpK;
+      c.y += (ty - c.y) * lerpK;
+      c.facing = centerX >= c.x ? 1 : -1;
+      c.bobPhase += dt * (isHitter || broken ? 12 : 4);
+    } else if (def.mode === 'ofrenda') {
+      // No se meten a la ofrenda: se quedan enfrente, afuera de la zona,
+      // mirándola tranquilas.
+      const tx = (zone.gx + 0.65 + (c.zoneSpotIndex || 0) * 0.74) * TILE_SIZE;
+      const ty = (zone.gy + zone.h + 0.55) * TILE_SIZE;
+      if (Math.hypot(tx - c.x, ty - c.y) > 5) {
+        moveCreatureToward(c, tx, ty, sp.speed * 0.7, dt);
+      }
+      c.facing = centerX >= c.x ? 1 : -1;
+      c.bobPhase += dt * 1.8;
+      if (Math.random() < dt * 0.08) c.happiness = Math.min(100, c.happiness + 1);
+    } else if (def.mode === 'pollinator') {
+      // No se meten al jardín: se quedan enfrente, afuera, mirando las
+      // flores y las abejas que van y vienen.
+      const tx = (zone.gx + 0.55 + (c.zoneSpotIndex || 0) * 0.78) * TILE_SIZE;
+      const ty = (zone.gy + zone.h + 0.55) * TILE_SIZE;
+      if (Math.hypot(tx - c.x, ty - c.y) > 5) {
+        moveCreatureToward(c, tx, ty, sp.speed * 0.7, dt);
+      }
+      c.facing = centerX >= c.x ? 1 : -1;
+      c.bobPhase += dt * 2.4;
+    } else if (def.mode === 'pool') {
+      // Alberca sin tobogán: flotan con solo la cabeza fuera del agua
+      // o arriba de una dona inflable.
+      c.onDonut = (c.zoneSpotIndex || 0) % 2 === 1;
+      c.x = spot.x + Math.sin(now * 1.1 + (c.zoneSpotIndex || 0) * 1.8) * 10;
+      c.y = spot.y + Math.cos(now * 1.4 + (c.zoneSpotIndex || 0)) * 5;
+      c.facing = Math.cos(now + (c.zoneSpotIndex || 0)) >= 0 ? 1 : -1;
+      c.bobPhase += dt * 4;
+      // Guerra de globos de agua entre las de la alberca.
+      c.soundTimer = (c.soundTimer || 0) - dt;
+      if (c.soundTimer <= 0) {
+        c.soundTimer = 2.5 + Math.random() * 3;
+        const team = getZoneMembers(zone.id, 'pool').filter(m => m.id !== c.id && m.zoneArrived);
+        if (team.length && Array.isArray(state.waterBalloons)) {
+          const target = team[Math.floor(Math.random() * team.length)];
+          state.waterBalloons.push({
+            x: c.x, y: c.y - 14, sx: c.x, sy: c.y - 14,
+            tx: target.x, ty: target.y - 8, t: 0, dur: 0.75,
+            color: ['#38bdf8', '#f472b6', '#facc15', '#4ade80'][Math.floor(Math.random() * 4)]
+          });
+        }
+      }
+    } else if (def.mode === 'reading') {
+      // Sentadas y quietas leyendo: sin caminar ni voltearse.
+      c.x = spot.x;
+      c.y = spot.y;
+      c.sitting = true;
+      c.facing = 1;
+      c.bobPhase += dt * 0.7;
     } else if (def.mode === 'music') {
       if (Math.hypot(spot.x - c.x, spot.y - c.y) > 5) {
         moveCreatureToward(c, spot.x, spot.y, sp.speed * 0.85, dt);
@@ -3667,7 +4015,7 @@
         const regroupPause = c.playMode === 'ball' && state.ball && state.ball.regrouping;
         if (!regroupPause) c.playTimer = (c.playTimer || 0) - dt;
         c.happiness = Math.min(100, c.happiness + dt * 3.8);
-        const zoneModes = ['dance', 'park', 'reading', 'music'];
+        const zoneModes = ['dance', 'park', 'reading', 'music', 'sled', 'pinata', 'ofrenda', 'pollinator', 'pool'];
         const longGame = c.playMode === 'tag_group' || c.playMode === 'ball' || zoneModes.includes(c.playMode);
         if (c.playMode === 'reading' && c.zoneArrived) {
           c.energy = Math.min(100, c.energy + dt * 1.1);
@@ -4587,8 +4935,274 @@
     lastAmbientWasNight = nightNow;
   }
 
+  function autoPlaceSledZone(tree) {
+    if (state.structures.some(s => s.type === 'zone_sled')) return true;
+    const candidates = [];
+    for (let gy = 1; gy < GRID_ROWS - ZONE_H; gy++) {
+      for (let gx = 1; gx < GRID_COLS - ZONE_W; gx++) {
+        let free = true;
+        for (let ix = gx; ix < gx + ZONE_W && free; ix++) {
+          for (let iy = gy; iy < gy + ZONE_H && free; iy++) {
+            if ((ix === state.well.gx && iy === state.well.gy) ||
+                isCellInsideCabin(ix, iy) || isBathCell(ix, iy) ||
+                state.structures.some(s => ix >= s.gx && ix < s.gx + s.w && iy >= s.gy && iy < s.gy + s.h) ||
+                state.trees.some(t => t.gx === ix && t.gy === iy) ||
+                state.bushes.some(b => b.gx === ix && b.gy === iy)) free = false;
+          }
+        }
+        if (free) {
+          candidates.push({ gx, gy, d: Math.hypot(gx - tree.gx, gy - tree.gy) });
+        }
+      }
+    }
+    candidates.sort((a, b) => a.d - b.d);
+    if (!candidates.length) return false;
+    state.structures.push({
+      id: Date.now() + Math.random(), type: 'zone_sled',
+      gx: candidates[0].gx, gy: candidates[0].gy, w: ZONE_W, h: ZONE_H, amount: 0
+    });
+    recomputeFenceSafeZones();
+    return true;
+  }
+
+  function getOrnamentLocation(idx) {
+    const cabinCenter = {
+      x: (state.cabin.gx + state.cabin.w / 2) * TILE_SIZE,
+      y: (state.cabin.gy + state.cabin.h / 2) * TILE_SIZE
+    };
+    if ([0, 1, 2, 15, 18].includes(idx)) return cabinCenter;
+    const zoneTypes = { 3: 'zone_dance', 4: 'zone_park', 5: 'zone_reading', 6: 'zone_music' };
+    if (zoneTypes[idx]) {
+      const zone = state.structures.find(s => s.type === zoneTypes[idx]);
+      if (zone) return { x: (zone.gx + zone.w / 2) * TILE_SIZE, y: (zone.gy + zone.h / 2) * TILE_SIZE };
+    }
+    if (idx === 7) {
+      const zone = state.structures.find(s => isZoneType(s.type) && !isSeasonalZoneType(s.type));
+      if (zone) return { x: (zone.gx + zone.w / 2) * TILE_SIZE, y: (zone.gy + zone.h / 2) * TILE_SIZE };
+    }
+    if (idx === 16 || idx === 17) {
+      return { x: (state.well.gx + 0.5) * TILE_SIZE, y: (state.well.gy + 0.5) * TILE_SIZE };
+    }
+    const tree = state.structures.find(s => s.type === 'christmas_tree');
+    if (tree) return { x: (tree.gx + tree.w / 2) * TILE_SIZE, y: (tree.gy + tree.h / 2) * TILE_SIZE };
+    return cabinCenter;
+  }
+
+  function startOrnamentReveal(idx, target) {
+    // La vista se dirige a ese lugar, el adorno aparece poco a poco
+    // y después la vista regresa a donde estaba.
+    state.ornamentReveal = {
+      idx: idx === undefined ? -1 : idx,
+      phase: 'go',
+      alpha: 0,
+      timer: 0,
+      targetX: target.x,
+      targetY: target.y,
+      returnX: cam.x,
+      returnY: cam.y
+    };
+    focusCameraOn(target.x, target.y);
+  }
+
+  function ornamentAlpha(idx) {
+    const reveal = state.ornamentReveal;
+    if (reveal && reveal.idx === idx && reveal.phase !== 'return') return reveal.alpha;
+    return 1;
+  }
+
+  function openChristmasGift(opener) {
+    state.giftsOpened = (state.giftsOpened || 0) + 1;
+    state.christmasGift = null;
+    state.giftTimer = 25 + Math.random() * 20;
+    if (opener) {
+      opener.giftTarget = false;
+      opener.happiness = Math.min(100, opener.happiness + 8);
+    }
+    for (const c of state.creatures) c.giftTarget = false;
+    AudioFX.play('moneda');
+    if (state.giftsOpened % 2 === 1 && nextAvailableOrnament() >= 0) {
+      const idx = nextAvailableOrnament();
+      getOrnamentsList().push(idx);
+      state.ornamentsUnlocked = getOrnamentsList().length;
+      showToast(`🎁 ¡Salió un adorno: ${CHRISTMAS_ORNAMENTS[idx]} (${state.ornamentsUnlocked}/20)! Mira dónde se coloca`);
+      startOrnamentReveal(idx, getOrnamentLocation(idx));
+    } else {
+      const clothing = [
+        ['calcetas', '🧦 unas calcetas navideñas'],
+        ['lentes', '👓 unos lentes navideños'],
+        ['bufanda', '🧣 una bufanda'],
+        ['sueter', '🧶 un suéter navideño'],
+        ['mono', '🎀 un moño']
+      ];
+      const [key, label] = clothing[Math.floor(Math.random() * clothing.length)];
+      if (!Array.isArray(state.treeGifts)) state.treeGifts = [];
+      state.treeGifts.push(key);
+      showToast(`🎁 Salieron ${label}: el regalo se colocó abajo del árbol`);
+    }
+    autoSaveDevice(false);
+  }
+
+  function updateFestival(dt) {
+    if (state.festivalAlpha === undefined) state.festivalAlpha = state.festivalOn ? 1 : 0;
+    const target = state.festivalOn ? 1 : 0;
+    const step = dt / 4;
+    state.festivalAlpha = target > state.festivalAlpha
+      ? Math.min(target, state.festivalAlpha + step)
+      : Math.max(target, state.festivalAlpha - step);
+    state.honeyTimer = Math.max(0, (state.honeyTimer || 0) - dt);
+    if (Array.isArray(state.candies)) {
+      for (const candy of state.candies) {
+        if (candy.vy > 0) {
+          candy.y += candy.vy * dt;
+          candy.vy = Math.max(0, candy.vy - dt * 90);
+        }
+      }
+    }
+
+    if (Array.isArray(state.waterBalloons)) {
+      for (const b of state.waterBalloons) {
+        b.t += dt / b.dur;
+        b.x = b.sx + (b.tx - b.sx) * Math.min(1, b.t);
+        b.y = b.sy + (b.ty - b.sy) * Math.min(1, b.t) - Math.sin(Math.min(1, b.t) * Math.PI) * 34;
+      }
+      state.waterBalloons = state.waterBalloons.filter(b => b.t < 1);
+    }
+
+    // Primavera: sale miel en el jardín y las criaturas van por ella
+    // solitas a comérsela, sin que tengas que dar clic.
+    if (state.seasonIndex === 0 && isFestivalActive()) {
+      const garden = state.structures.find(s => s.type === 'zone_pollinator');
+      if (garden && !state.honeyDrop && (state.honeyTimer || 0) <= 0) {
+        // Si un contenedor de comida está pegado al jardín, la miel lo
+        // llena solo; si no, la miel se coloca fuera del jardín.
+        const adjacentFood = state.structures.filter(s => s.type === 'food' &&
+          s.gx >= garden.gx - 1 && s.gx <= garden.gx + garden.w &&
+          s.gy >= garden.gy - 1 && s.gy <= garden.gy + garden.h &&
+          !(s.gx >= garden.gx && s.gx < garden.gx + garden.w &&
+            s.gy >= garden.gy && s.gy < garden.gy + garden.h));
+        const fillable = adjacentFood.filter(s => s.amount < CONTAINER_CAPACITY);
+        if (fillable.length) {
+          for (const cont of fillable) {
+            cont.amount = Math.min(CONTAINER_CAPACITY, cont.amount + 3);
+          }
+          state.honeyTimer = 40 + Math.random() * 20;
+          AudioFX.play('construir');
+          showToast('🍯 La miel llenó sola el contenedor de comida pegado al jardín');
+          autoSaveDevice(false);
+        } else {
+          state.honeyDrop = {
+            x: (garden.gx + 0.7 + Math.random() * (garden.w - 1.4)) * TILE_SIZE,
+            y: (garden.gy + garden.h + 0.55) * TILE_SIZE,
+            eaterId: null
+          };
+          showToast('🍯 ¡Salió miel fuera del Jardín Polinizador!');
+        }
+      }
+      if (state.honeyDrop) {
+        const drop = state.honeyDrop;
+        let eater = state.creatures.find(c => c.id === drop.eaterId);
+        if (!eater || eater.state === 'sleeping' || eater.sicknessLevel > 0 || eater.injured) {
+          eater = state.creatures
+            .filter(c => c.sicknessLevel === 0 && !c.injured &&
+              c.state !== 'sleeping' && c.state !== 'falling_asleep' &&
+              c.state !== 'pooping' && c.state !== 'waiting_bath')
+            .sort((a, b) => (a.hunger - b.hunger) ||
+              (Math.hypot(a.x - drop.x, a.y - drop.y) - Math.hypot(b.x - drop.x, b.y - drop.y)))[0];
+          if (eater) {
+            if (eater.playMode) endCreaturePlay(eater);
+            drop.eaterId = eater.id;
+          }
+        }
+        if (eater) {
+          if (Math.hypot(drop.x - eater.x, drop.y - eater.y) < 24) {
+            eater.hunger = Math.min(100, eater.hunger + 42);
+            eater.happiness = Math.min(100, eater.happiness + 7);
+            state.honeyDrop = null;
+            state.honeyTimer = 40 + Math.random() * 20;
+            AudioFX.play('comer');
+            showToast(`🍯 ${eater.name} fue por la miel y se la comió`);
+            autoSaveDevice(false);
+          } else {
+            moveCreatureToward(eater, drop.x, drop.y, 66, dt);
+          }
+        }
+      }
+    } else if (state.seasonIndex !== 0) {
+      state.honeyDrop = null;
+    }
+
+    // Piñata nueva de colores diferentes: las criaturas regresan.
+    if (state.seasonIndex === 3 && isFestivalActive()) {
+      const pinataZone = state.structures.find(s => s.type === 'zone_pinata');
+      if (pinataZone && pinataZone.pinataPhase === 'away') {
+        pinataZone.pinataRespawnTimer = (pinataZone.pinataRespawnTimer ?? 14) - dt;
+        if (pinataZone.pinataRespawnTimer <= 0) {
+          pinataZone.pinataPhase = 'active';
+          pinataZone.pinataHits = 0;
+          pinataZone.pinataClock = 0;
+          const returning = (pinataZone.pinataTeamIds || [])
+            .map(id => state.creatures.find(c => c.id === id))
+            .filter(c => c && c.sicknessLevel === 0 && !c.injured && c.state !== 'sleeping');
+          for (const c of returning) {
+            if (c.playMode === 'pinata') continue;
+            if (c.playMode) endCreaturePlay(c);
+            c.playCooldown = 0;
+            c.state = 'idle';
+            startZoneActivity(c, 'zone_pinata');
+          }
+          showToast('🪅 ¡Colocaron otra piñata de colores diferentes y ya regresaron!');
+        }
+      }
+    }
+
+    // Revelado de adorno: ir, aparecer poco a poco y regresar la vista.
+    if (state.ornamentReveal) {
+      const reveal = state.ornamentReveal;
+      reveal.timer += dt;
+      if (reveal.phase === 'go') {
+        if (Math.hypot(reveal.targetX - cam.x, reveal.targetY - cam.y) < 10 || reveal.timer > 3.5) {
+          reveal.phase = 'fade';
+          reveal.timer = 0;
+        }
+      } else if (reveal.phase === 'fade') {
+        reveal.alpha = Math.min(1, reveal.alpha + dt / 1.6);
+        if (reveal.alpha >= 1 && reveal.timer > 2) {
+          reveal.phase = 'return';
+          reveal.timer = 0;
+          focusCameraOn(reveal.returnX, reveal.returnY);
+        }
+      } else if (reveal.phase === 'return') {
+        if (Math.hypot(reveal.returnX - cam.x, reveal.returnY - cam.y) < 10 || reveal.timer > 3.5) {
+          state.ornamentReveal = null;
+        }
+      }
+    }
+
+    // Navidad: regalos junto al árbol, poco a poco.
+    if (state.seasonIndex !== 3 || !isFestivalActive()) return;
+    const tree = state.structures.find(s => s.type === 'christmas_tree');
+    if (!tree) return;
+    if (!state.christmasGift) {
+      state.giftTimer = (state.giftTimer ?? 18) - dt;
+      if (state.giftTimer <= 0) {
+        const cx = (tree.gx + tree.w / 2) * TILE_SIZE;
+        const cy = (tree.gy + tree.h) * TILE_SIZE + 18;
+        state.christmasGift = {
+          x: cx + (Math.random() - 0.5) * 70,
+          y: cy + Math.random() * 24,
+          openerId: null
+        };
+        showToast('🎁 ¡Apareció un regalo junto al árbol! Dale clic para abrirlo');
+      }
+      return;
+    }
+    // El regalo espera a que le des clic: ninguna criatura va por él,
+    // así ninguna se queda trabada.
+  }
+
   function updateEnvironmentAndPredators(dt) {
     updateAmbientSounds();
+    updateFestival(dt);
 
     state.timeOfDay += dt / DAY_DURATION_SEC;
     if (state.timeOfDay >= 1) {
@@ -4987,6 +5601,7 @@
       else if (s.type === 'food') drawDetailedContainer(px, py, 'food', s.amount);
       else if (s.type === 'water') drawDetailedContainer(px, py, 'water', s.amount);
       else if (s.type === 'table') drawDetailedTable(px, py);
+      else if (s.type === 'christmas_tree') drawChristmasTree(s);
       else if (isZoneType(s.type)) drawZoneStructure(s);
     }
 
@@ -5025,6 +5640,11 @@
       drawDetailedTree(t.gx * TILE_SIZE, t.gy * TILE_SIZE, t.type, t.fruit, t.growth ?? 1, !!t.planted);
     }
 
+    drawSpringAmbient();
+    drawChristmasDecorations();
+    drawChristmasGift();
+    drawHoneyDrop();
+    drawWaterBalloons();
     drawSkyLife();
 
     if (activeTool || movingTarget) {
@@ -5367,12 +5987,384 @@
   }
 
 
+  function drawGarland(x, y, w, lights, alphaMul) {
+    const now = performance.now() / 1000;
+    const alpha = (state.festivalAlpha || 0) * (alphaMul === undefined ? 1 : alphaMul);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#15803d';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + w / 2, y + 16, x + w, y);
+    ctx.stroke();
+    const cols = ['#ef4444', '#facc15', '#38bdf8', '#4ade80', '#f472b6'];
+    const n = Math.max(5, Math.floor(w / 18));
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const lx = x + t * w;
+      const ly = y + Math.sin(t * Math.PI) * 13;
+      if (lights) {
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.globalAlpha = alpha * (0.55 + Math.abs(Math.sin(now * 4 + i * 1.7)) * 0.45);
+        ctx.beginPath(); ctx.arc(lx, ly + 4, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = alpha * 0.25;
+        ctx.beginPath(); ctx.arc(lx, ly + 4, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = alpha;
+      } else {
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.beginPath(); ctx.arc(lx, ly + 3, 3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawChristmasDecorations() {
+    if (state.seasonIndex !== 3 || (state.festivalAlpha || 0) <= 0.02) return;
+    const unlocked = getOrnamentsList().length;
+    const has = hasOrnament;
+    const cabin = state.cabin;
+    const cx = cabin.gx * TILE_SIZE, cy = cabin.gy * TILE_SIZE;
+    const cw = cabin.w * TILE_SIZE;
+    if (has(0)) drawGarland(cx + 6, cy + 8, cw - 12, false, ornamentAlpha(0));
+    if (has(1)) drawGarland(cx + 6, cy + 26, cw - 12, true, ornamentAlpha(1));
+    if (has(2)) {
+      ctx.save();
+      ctx.globalAlpha = state.festivalAlpha || 0;
+      ctx.strokeStyle = '#15803d'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(cx + cw / 2, cy + cabin.h * TILE_SIZE - 34, 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.arc(cx + cw / 2, cy + cabin.h * TILE_SIZE - 20, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    const zoneGarlands = [
+      ['zone_dance', 3], ['zone_park', 4], ['zone_reading', 5], ['zone_music', 6]
+    ];
+    for (const [type, need] of zoneGarlands) {
+      if (!has(need)) continue;
+      const zone = state.structures.find(s => s.type === type);
+      if (zone) drawGarland(zone.gx * TILE_SIZE + 8, zone.gy * TILE_SIZE + 6, zone.w * TILE_SIZE - 16, has(7), Math.min(ornamentAlpha(need), ornamentAlpha(7)));
+    }
+    if (has(15)) {
+      ctx.save();
+      ctx.globalAlpha = state.festivalAlpha || 0;
+      ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🧦🧦', cx + cw - 24, cy + cabin.h * TILE_SIZE - 8);
+      ctx.restore();
+    }
+    if (has(16)) drawGarland(state.well.gx * TILE_SIZE - 8, state.well.gy * TILE_SIZE - 4, 60, false, ornamentAlpha(16));
+    if (has(17)) drawGarland(state.well.gx * TILE_SIZE - 8, state.well.gy * TILE_SIZE + 16, 60, true, ornamentAlpha(17));
+    if (has(18)) {
+      ctx.save();
+      ctx.globalAlpha = state.festivalAlpha || 0;
+      const sx = cx + cw + 34, sy = cy + cabin.h * TILE_SIZE - 16;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(sx, sy, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx, sy - 22, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.arc(sx - 3, sy - 24, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 3, sy - 24, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 21); ctx.lineTo(sx + 11, sy - 19); ctx.lineTo(sx, sy - 17);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawChristmasTree(tree) {
+    const alpha = state.festivalAlpha || 0;
+    if (alpha <= 0.02) return;
+    const px = tree.gx * TILE_SIZE, py = tree.gy * TILE_SIZE;
+    const pw = tree.w * TILE_SIZE, ph = tree.h * TILE_SIZE;
+    const cx = px + pw / 2;
+    const now = performance.now() / 1000;
+    const has = hasOrnament;
+    // Luces graduales al anochecer y al amanecer.
+    const darkness = getNightDarkness();
+    const lightAlpha = Math.max(0.18, Math.min(1, darkness * 1.8 + 0.18));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.beginPath(); ctx.ellipse(cx, py + ph - 8, 38, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(cx - 7, py + ph - 34, 14, 28);
+    const layers = [
+      [34, 18, 58], [52, 48, 76], [70, 80, 94]
+    ];
+    for (const [halfW, top, bottom] of layers) {
+      ctx.fillStyle = '#14532d';
+      ctx.beginPath();
+      ctx.moveTo(cx - halfW, py + bottom);
+      ctx.lineTo(cx, py + top);
+      ctx.lineTo(cx + halfW, py + bottom);
+      ctx.quadraticCurveTo(cx, py + bottom + 12, cx - halfW, py + bottom);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath();
+      ctx.moveTo(cx - halfW * 0.55, py + top + (bottom - top) * 0.45);
+      ctx.lineTo(cx, py + top);
+      ctx.lineTo(cx + halfW * 0.55, py + top + (bottom - top) * 0.45);
+      ctx.quadraticCurveTo(cx, py + top + (bottom - top) * 0.62, cx - halfW * 0.55, py + top + (bottom - top) * 0.45);
+      ctx.closePath(); ctx.fill();
+    }
+    // Esferas según adornos desbloqueados
+    const sphereSets = [
+      [9, '#ef4444'], [10, '#facc15'], [11, '#38bdf8']
+    ];
+    for (const [need, col] of sphereSets) {
+      if (!has(need)) continue;
+      ctx.fillStyle = col;
+      for (let i = 0; i < 8; i++) {
+        const yy = py + 42 + i * 10;
+        const spread = 12 + i * 5;
+        const xx = cx + Math.sin(i * 2.4 + need) * spread;
+        ctx.beginPath(); ctx.arc(xx, yy, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.beginPath(); ctx.arc(xx - 1.4, yy - 1.4, 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = col;
+      }
+    }
+    if (has(12)) {
+      ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🎀', cx - 28, py + 78);
+      ctx.fillText('🎀', cx + 30, py + 98);
+    }
+    if (has(13)) {
+      ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🔔', cx + 24, py + 66);
+      ctx.fillText('🔔', cx - 34, py + 108);
+    }
+    if (has(14)) {
+      ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🍬', cx - 18, py + 92);
+      ctx.fillText('🍬', cx + 18, py + 118);
+    }
+    // Foquitos del árbol
+    const cols = ['#ef4444', '#facc15', '#38bdf8', '#4ade80', '#f472b6'];
+    for (let i = 0; i < 26; i++) {
+      const t = i / 25;
+      const yy = py + 34 + t * 88;
+      const spread = 10 + t * 48;
+      const xx = cx + Math.sin(t * Math.PI * 5) * spread;
+      ctx.globalAlpha = alpha * lightAlpha * (0.55 + Math.abs(Math.sin(now * 4 + i * 1.6)) * 0.45);
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.beginPath(); ctx.arc(xx, yy, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = alpha * lightAlpha * 0.22;
+      ctx.beginPath(); ctx.arc(xx, yy, 9, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = alpha;
+    if (has(8)) {
+      ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('⭐', cx, py + 22 + Math.sin(now * 2.4) * 2);
+    }
+    if (has(19)) {
+      ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🎁🎁', cx, py + ph - 2);
+    }
+    // Regalos de ropa acomodados abajo del árbol, muy pegados entre sí
+    // en filas ordenadas, sin encimarse ni taparse.
+    const gifts = Array.isArray(state.treeGifts) ? state.treeGifts : [];
+    const giftCols = ['#dc2626', '#16a34a', '#2563eb', '#db2777', '#d97706', '#7c3aed'];
+    const giftEmojis = { calcetas: '🧦', lentes: '👓', bufanda: '🧣', sueter: '🧶', mono: '🎀' };
+    gifts.slice(-24).forEach((gift, i) => {
+      const perRow = 6;
+      const row = Math.floor(i / perRow);
+      const col = i % perRow;
+      const gx2 = cx - 62 + col * 25 + (row % 2) * 6;
+      const gy2 = py + ph + 12 + row * 21;
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.beginPath(); ctx.ellipse(gx2, gy2 + 9, 12, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+      const unwrapped = i % 2 === 0;
+      if (unwrapped) {
+        // Ya desenvuelto: caja abierta y se ve el regalo que es.
+        ctx.fillStyle = giftCols[i % giftCols.length];
+        ctx.beginPath(); ctx.roundRect(gx2 - 11, gy2 - 2, 22, 11, 3); ctx.fill();
+        ctx.save();
+        ctx.translate(gx2 - 13, gy2 - 6);
+        ctx.rotate(-0.7);
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath(); ctx.roundRect(-11, -4, 22, 7, 3); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#fff7ed';
+        ctx.beginPath(); ctx.ellipse(gx2, gy2 - 3, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(giftEmojis[gift] || '🎁', gx2, gy2 - 8);
+      } else {
+        // Todavía envuelto, con su moño.
+        ctx.fillStyle = giftCols[i % giftCols.length];
+        ctx.beginPath(); ctx.roundRect(gx2 - 11, gy2 - 7, 22, 16, 3); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath(); ctx.roundRect(gx2 - 12, gy2 - 11, 24, 7, 3); ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(gx2 - 2.2, gy2 - 11, 4.4, 20);
+        ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🎀', gx2, gy2 - 10);
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawChristmasGift() {
+    if (!state.christmasGift || (state.festivalAlpha || 0) <= 0.02) return;
+    const gift = state.christmasGift;
+    const now = performance.now() / 1000;
+    ctx.save();
+    ctx.globalAlpha = state.festivalAlpha || 0;
+    ctx.translate(gift.x, gift.y + Math.sin(now * 3.4) * 3);
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.beginPath(); ctx.ellipse(0, 14, 17, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.roundRect(-15, -8, 30, 22, 4); ctx.fill();
+    ctx.fillStyle = '#b91c1c';
+    ctx.beginPath(); ctx.roundRect(-17, -14, 34, 9, 4); ctx.fill();
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(-3, -14, 6, 28);
+    ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🎀', 0, -14);
+    ctx.strokeStyle = 'rgba(250,204,21,0.9)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24 + Math.sin(now * 4) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('👆 ¡Clic!', 0, -30 + Math.sin(now * 4) * 2);
+    ctx.restore();
+  }
+
+  function drawSpringAmbient() {
+    if (state.seasonIndex !== 0 || (state.festivalAlpha || 0) <= 0.02) return;
+    const alpha = state.festivalAlpha || 0;
+    const now = performance.now() / 1000;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Muchas plantas y flores por todos lados.
+    for (let i = 0; i < 130; i++) {
+      const gx = (i * 37) % GRID_COLS;
+      const gy = (i * 53) % GRID_ROWS;
+      if (isCellInsideCabin(gx, gy) || isCellInsideZone(gx, gy)) continue;
+      const fx = gx * TILE_SIZE + 10 + ((i * 17) % 24);
+      const fy = gy * TILE_SIZE + 12 + ((i * 23) % 22);
+      ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(fx, fy + 7); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.fillStyle = ['#f472b6', '#facc15', '#ffffff', '#c084fc', '#fb923c'][i % 5];
+      for (let pet = 0; pet < 5; pet++) {
+        const ang = pet / 5 * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(fx + Math.cos(ang) * 3.6, fy + Math.sin(ang) * 3.6, 2.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(fx, fy, 2.1, 0, Math.PI * 2); ctx.fill();
+    }
+    // Abejas volando entre flores.
+    for (let i = 0; i < 12; i++) {
+      const bx = ((i * 271 + now * (18 + i * 2)) % (GRID_COLS * TILE_SIZE));
+      const by = 120 + ((i * 173) % 1300) + Math.sin(now * 3 + i * 2) * 20;
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.ellipse(bx, by, 6, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(bx - 2, by - 4, 2.4, 8);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath(); ctx.ellipse(bx, by - 6, 6, 2.8, -0.4, 0, Math.PI * 2); ctx.fill();
+    }
+    // Aves posadas en árboles con nido y pollitos.
+    state.trees.slice(0, 40).forEach((tree, i) => {
+      if (i % 6 !== 0) return;
+      const tx = tree.gx * TILE_SIZE + 22;
+      const ty = tree.gy * TILE_SIZE + 8;
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(tx, ty + 8, 13, 6, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🐦', tx - 8, ty + 4 + Math.sin(now * 2 + i) * 1.5);
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('🐣🐣', tx + 8, ty + 8);
+    });
+    ctx.restore();
+  }
+
+  function drawHoneyDrop() {
+    if (!state.honeyDrop || (state.festivalAlpha || 0) <= 0.02) return;
+    const drop = state.honeyDrop;
+    const now = performance.now() / 1000;
+    ctx.save();
+    ctx.globalAlpha = state.festivalAlpha || 0;
+    ctx.translate(drop.x, drop.y + Math.sin(now * 3) * 2.5);
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath(); ctx.ellipse(0, 13, 15, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#b45309';
+    ctx.beginPath(); ctx.roundRect(-11, -4, 22, 17, 6); ctx.fill();
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.ellipse(0, -4, 12, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.ellipse(-3, -6, 6, 3, -0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(6, -14); ctx.lineTo(1, -5); ctx.stroke();
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.arc(7, -15, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🍯', 16, -12 + Math.sin(now * 4) * 2);
+    ctx.restore();
+  }
+
+  function drawWaterBalloons() {
+    if (!Array.isArray(state.waterBalloons)) return;
+    for (const b of state.waterBalloons) {
+      ctx.save();
+      ctx.globalAlpha = state.festivalAlpha || 0;
+      ctx.fillStyle = b.color || '#38bdf8';
+      ctx.beginPath(); ctx.ellipse(b.x, b.y, 7, 9, 0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.arc(b.x - 2, b.y - 3, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawFestivalAccessory(c) {
+    const alpha = state.festivalAlpha || 0;
+    if (alpha <= 0.02) return;
+    const dir = c.facing >= 0 ? 1 : -1;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(c.x, c.y);
+    ctx.scale(dir, 1);
+    if (state.seasonIndex === 2 && isFestivalActive()) {
+      // Disfraz de calavera de Día de Muertos: cara pintada con flores.
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.beginPath(); ctx.ellipse(8, -13, 10, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.arc(5, -15, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(12, -15, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(8.5, -11); ctx.lineTo(11, -7); ctx.lineTo(6, -7);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.2;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(3 + i * 3.4, -4);
+        ctx.lineTo(3 + i * 3.4, -1);
+        ctx.stroke();
+      }
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🏵️', 1, -23);
+      ctx.fillText('🏵️', 15, -23);
+    }
+    ctx.restore();
+  }
+
+
   function drawZoneStructure(zone) {
     const def = ZONE_DEFS[zone.type];
     const px = zone.gx * TILE_SIZE, py = zone.gy * TILE_SIZE;
     const pw = zone.w * TILE_SIZE, ph = zone.h * TILE_SIZE;
     const active = isZoneActive(zone);
     const now = performance.now() / 1000;
+    if (isSeasonalZoneType(zone.type)) {
+      if ((state.festivalAlpha || 0) <= 0.02) return;
+      ctx.globalAlpha = state.festivalAlpha || 0;
+    }
 
     // Sombra y piso de la zona (sin nombre y sin raya atravesando)
     ctx.fillStyle = 'rgba(0,0,0,0.24)';
@@ -5772,10 +6764,494 @@
           ctx.fillText(note, px + 42 + i * 38, ny);
         });
       }
+    } else if (zone.type === 'zone_sled') {
+      // Montaña de nieve grande y bien marcada, sin trineo en el dibujo:
+      // el trineo solo se ve cuando una criatura lo agarra y se desliza.
+      const grad = ctx.createLinearGradient(px, py, px, py + ph);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.55, '#e0f2fe');
+      grad.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(px + 6, py + ph - 8);
+      ctx.quadraticCurveTo(px + 34, py + 58, px + 72, py + 26);
+      ctx.quadraticCurveTo(px + 96, py + 8, px + 122, py + 24);
+      ctx.quadraticCurveTo(px + 172, py + 52, px + pw - 8, py + ph - 14);
+      ctx.closePath(); ctx.fill();
+      // Sombra de la ladera y brillo de la cima
+      ctx.fillStyle = 'rgba(125,211,252,0.4)';
+      ctx.beginPath();
+      ctx.moveTo(px + 104, py + 18);
+      ctx.quadraticCurveTo(px + 172, py + 52, px + pw - 8, py + ph - 14);
+      ctx.lineTo(px + 128, py + ph - 14);
+      ctx.quadraticCurveTo(px + 118, py + 70, px + 104, py + 18);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(px + 96, py + 22, 34, 13, -0.15, 0, Math.PI * 2); ctx.fill();
+      // Pista del trineo marcada en la nieve
+      ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px + 62, py + 54);
+      ctx.quadraticCurveTo(px + 122, py + 78, px + 186, py + 134);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(px + 62, py + 50);
+      ctx.quadraticCurveTo(px + 122, py + 74, px + 186, py + 130);
+      ctx.stroke();
+      // Huellas subiendo y banderitas de la pista
+      ctx.fillStyle = 'rgba(56,189,248,0.55)';
+      for (let i = 0; i < 7; i++) {
+        ctx.beginPath();
+        ctx.ellipse(px + 44 + i * 3, py + 128 - i * 11, 3.4, 2.2, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(px + 52 + i * 3, py + 122 - i * 11, 3.4, 2.2, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (let i = 0; i < 4; i++) {
+        const fx = px + 86 + i * 32, fy = py + 58 + i * 22;
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 16); ctx.stroke();
+        ctx.fillStyle = i % 2 ? '#38bdf8' : '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(fx, fy - 16); ctx.lineTo(fx + 13, fy - 12); ctx.lineTo(fx, fy - 8);
+        ctx.closePath(); ctx.fill();
+      }
+      // Copos brillando y muñequito de nieve chiquito
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      for (let i = 0; i < 18; i++) {
+        const sx = px + 16 + ((i * 47 + now * 12) % (pw - 32));
+        const sy = py + 14 + ((i * 31 + now * 18) % (ph - 28));
+        ctx.beginPath(); ctx.arc(sx, sy, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('⛄', px + pw - 24, py + ph - 16);
+    } else if (zone.type === 'zone_pinata') {
+      // Piñata con mucho detalle: papel picado, cuerda, capas de flecos,
+      // conos con listones, cara, dulces asomando y grietas al romperse.
+      const broken = zone.pinataPhase === 'candies';
+      const away = zone.pinataPhase === 'away';
+      const hits = zone.pinataHits || 0;
+      ctx.fillStyle = 'rgba(254,243,199,0.5)';
+      ctx.beginPath(); ctx.ellipse(px + pw / 2, py + ph - 26, pw * 0.44, 22, 0, 0, Math.PI * 2); ctx.fill();
+      // Postes del tendedero con guirnalda
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px + 20, py + ph - 12); ctx.lineTo(px + 20, py + 16);
+      ctx.moveTo(px + pw - 20, py + ph - 12); ctx.lineTo(px + pw - 20, py + 16);
+      ctx.stroke();
+      ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(px + 12, py + 18);
+      ctx.quadraticCurveTo(px + pw / 2, py + 34, px + pw - 12, py + 18);
+      ctx.stroke();
+      const papel = ['#ec4899', '#f59e0b', '#22c55e', '#38bdf8', '#a855f7', '#ef4444'];
+      for (let i = 0; i < 7; i++) {
+        const fx = px + 30 + i * 24;
+        const fy = py + 20 + Math.sin(i / 6 * Math.PI) * 9;
+        ctx.fillStyle = papel[i % papel.length];
+        ctx.beginPath();
+        ctx.moveTo(fx, fy); ctx.lineTo(fx + 19, fy);
+        ctx.lineTo(fx + 19, fy + 17); ctx.lineTo(fx + 9.5, fy + 12); ctx.lineTo(fx, fy + 17);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.beginPath(); ctx.arc(fx + 9.5, fy + 7, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+      const swing = Math.sin(now * (active && !broken ? 3.4 : 1.1)) * (active && !broken ? 14 : 5);
+      const pinX = px + pw / 2 + swing;
+      const pinY = py + 76 + Math.abs(Math.sin(now * 2)) * 4;
+      ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(px + pw / 2, py + 26); ctx.lineTo(pinX, pinY - 34); ctx.stroke();
+      if (away) {
+        ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🪅', px + pw / 2, py + 52 + Math.sin(now * 2) * 3);
+      } else if (!broken) {
+        // Conos con listones
+        const palettes = [
+          ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#ec4899', '#a855f7', '#facc15'],
+          ['#06b6d4', '#8b5cf6', '#f97316', '#84cc16', '#e11d48', '#facc15', '#2563eb'],
+          ['#db2777', '#059669', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#65a30d'],
+          ['#facc15', '#dc2626', '#16a34a', '#ffffff', '#2563eb', '#db2777', '#f97316']
+        ];
+        const cols = palettes[(zone.pinataColorSeed || 0) % palettes.length];
+        for (let i = 0; i < 7; i++) {
+          const ang = i / 7 * Math.PI * 2 + 0.22;
+          const tipX = pinX + Math.cos(ang) * 46;
+          const tipY = pinY + Math.sin(ang) * 46;
+          ctx.fillStyle = cols[i % cols.length];
+          ctx.beginPath();
+          ctx.moveTo(pinX + Math.cos(ang - 0.3) * 18, pinY + Math.sin(ang - 0.3) * 18);
+          ctx.lineTo(tipX, tipY);
+          ctx.lineTo(pinX + Math.cos(ang + 0.3) * 18, pinY + Math.sin(ang + 0.3) * 18);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = cols[(i + 2) % cols.length]; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          ctx.quadraticCurveTo(tipX + Math.sin(now * 6 + i) * 6, tipY + 12, tipX + Math.cos(now * 5 + i) * 5, tipY + 22);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(tipX, tipY, 3.4, 0, Math.PI * 2); ctx.fill();
+        }
+        // Cuerpo con capas de flecos de colores
+        for (let layer = 0; layer < 5; layer++) {
+          const ly = pinY - 22 + layer * 10;
+          const lw = 25 - Math.abs(layer - 2) * 3.5;
+          ctx.fillStyle = cols[layer % cols.length];
+          ctx.beginPath(); ctx.roundRect(pinX - lw, ly, lw * 2, 11, 5); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.55)';
+          for (let f = 0; f < 7; f++) {
+            ctx.fillRect(pinX - lw + 3 + f * (lw * 2 - 6) / 6, ly + 8, 2, 4);
+          }
+        }
+        ctx.fillStyle = '#fff7ed';
+        ctx.beginPath(); ctx.ellipse(pinX, pinY, 17, 19, 0, 0, Math.PI * 2); ctx.fill();
+        // Centro sin cara: estrella y puntos de colores
+        ctx.fillStyle = cols[3];
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const ang = i / 10 * Math.PI * 2 - Math.PI / 2;
+          const r = i % 2 ? 6 : 13;
+          const sx2 = pinX + Math.cos(ang) * r;
+          const sy2 = pinY + Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(sx2, sy2); else ctx.lineTo(sx2, sy2);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(pinX, pinY, 3.4, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 6; i++) {
+          const ang = i / 6 * Math.PI * 2;
+          ctx.fillStyle = cols[i % cols.length];
+          ctx.beginPath();
+          ctx.arc(pinX + Math.cos(ang) * 15, pinY + Math.sin(ang) * 15, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Grietas según los golpes
+        if (hits >= 12) {
+          ctx.strokeStyle = 'rgba(69,26,3,0.8)'; ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(pinX - 12, pinY - 16); ctx.lineTo(pinX - 4, pinY - 6); ctx.lineTo(pinX - 10, pinY + 4);
+          ctx.stroke();
+        }
+        if (hits >= 24) {
+          ctx.beginPath();
+          ctx.moveTo(pinX + 13, pinY - 14); ctx.lineTo(pinX + 5, pinY - 3); ctx.lineTo(pinX + 12, pinY + 8);
+          ctx.moveTo(pinX - 4, pinY + 14); ctx.lineTo(pinX + 3, pinY + 20);
+          ctx.stroke();
+          ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🍬', pinX, pinY + 34 + Math.sin(now * 6) * 2);
+        }
+      } else {
+        // Piñata rota colgando, abierta
+        ctx.save();
+        ctx.translate(pinX, pinY);
+        ctx.rotate(0.5);
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.ellipse(-12, 0, 15, 20, 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath(); ctx.ellipse(13, 4, 14, 18, -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🎉', pinX, pinY - 38);
+      }
+      // Dulces en el suelo
+      if (Array.isArray(state.candies)) {
+        ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+        for (const candy of state.candies) {
+          if (candy.x >= px && candy.x <= px + pw && candy.y >= py && candy.y <= py + ph) {
+            ctx.fillText(candy.emoji || '🍬', candy.x, candy.y);
+          }
+        }
+      }
+    } else if (zone.type === 'zone_ofrenda') {
+      // Ofrenda de Día de Muertos con mucho detalle: arco de cempasúchil,
+      // niveles, velas, fotos, pan de muerto, calaveritas, papel picado,
+      // camino de pétalos y copal. Nada de Halloween.
+      // Camino de pétalos hacia la ofrenda
+      for (let i = 0; i < 22; i++) {
+        const fx = px + pw / 2 + Math.sin(i * 1.7) * 26;
+        const fy = py + ph - 10 - i * 3.2;
+        ctx.fillStyle = i % 3 ? '#f59e0b' : '#ea580c';
+        ctx.beginPath(); ctx.ellipse(fx, fy, 5, 3, i, 0, Math.PI * 2); ctx.fill();
+      }
+      // Arco de flores
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(px + 34, py + 108);
+      ctx.quadraticCurveTo(px + pw / 2, py - 6, px + pw - 34, py + 108);
+      ctx.stroke();
+      for (let i = 0; i <= 14; i++) {
+        const t = i / 14;
+        const ax = px + 34 + t * (pw - 68);
+        const ay = py + 108 - Math.sin(t * Math.PI) * 92;
+        ctx.fillStyle = i % 3 ? '#f59e0b' : '#ea580c';
+        for (let pet = 0; pet < 6; pet++) {
+          const ang = pet / 6 * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(ax + Math.cos(ang) * 4, ay + Math.sin(ang) * 4, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.arc(ax, ay, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      // Niveles con mantel bordado
+      const levels = [
+        [28, 96, pw - 56, 50, '#7c2d12'],
+        [48, 62, pw - 96, 42, '#92400e'],
+        [72, 34, pw - 144, 34, '#b45309']
+      ];
+      for (const [lx, ly, lw, lh, col] of levels) {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.roundRect(px + lx, py + ly, lw, lh, 6); ctx.fill();
+        ctx.fillStyle = '#fff7ed';
+        ctx.fillRect(px + lx, py + ly, lw, 7);
+        ctx.fillStyle = '#ec4899';
+        for (let d = 0; d < lw - 8; d += 14) {
+          ctx.beginPath(); ctx.arc(px + lx + 7 + d, py + ly + 3.5, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // Papel picado
+      const papel = ['#ec4899', '#f59e0b', '#22c55e', '#38bdf8', '#a855f7'];
+      for (let i = 0; i < 8; i++) {
+        const fx = px + 22 + i * 25;
+        ctx.fillStyle = papel[i % papel.length];
+        ctx.beginPath();
+        ctx.moveTo(fx, py + 10);
+        ctx.lineTo(fx + 20, py + 10);
+        ctx.lineTo(fx + 20, py + 28 + Math.sin(now * 3 + i) * 2);
+        ctx.lineTo(fx + 10, py + 22);
+        ctx.lineTo(fx, py + 28 + Math.cos(now * 3 + i) * 2);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.beginPath(); ctx.arc(fx + 10, py + 18, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(fx + 5, py + 23, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(fx + 15, py + 23, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+      // Fotos enmarcadas con velita
+      for (const fx of [px + 62, px + pw / 2 - 14, px + pw - 90]) {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.roundRect(fx, py + 38, 28, 24, 3); ctx.fill();
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(fx + 3, py + 41, 22, 18);
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath(); ctx.arc(fx + 14, py + 49, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(fx + 14, py + 58, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // Cruz de flores, pan de muerto, calaveritas, fruta y copal
+      ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('✝️', px + pw / 2, py + 34);
+      ctx.fillText('🍞', px + 56, py + 90);
+      ctx.fillText('💀', px + pw - 56, py + 90);
+      ctx.fillText('🍊', px + 84, py + 92);
+      ctx.fillText('🍎', px + pw - 84, py + 92);
+      ctx.fillText('🏵️', px + pw / 2, py + 92);
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        const sx = px + pw / 2 - 34 + i * 34;
+        ctx.moveTo(sx, py + 82);
+        ctx.quadraticCurveTo(sx + Math.sin(now * 2.4 + i * 2) * 7, py + 62, sx + Math.cos(now * 2 + i) * 5, py + 46);
+        ctx.stroke();
+      }
+      // Veladoras con flama que parpadea y resplandor
+      for (let i = 0; i < 8; i++) {
+        const vx = px + 40 + i * 21, vy = py + 128;
+        ctx.fillStyle = 'rgba(249,115,22,0.28)';
+        ctx.beginPath(); ctx.arc(vx, vy - 18, 12 + Math.sin(now * 7 + i) * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = i % 2 ? '#dc2626' : '#f59e0b';
+        ctx.beginPath(); ctx.roundRect(vx - 5.5, vy - 14, 11, 17, 3); ctx.fill();
+        ctx.fillStyle = '#fff7ed';
+        ctx.beginPath(); ctx.ellipse(vx, vy - 14, 5.5, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        const flick = Math.sin(now * 9 + i * 2.1) * 1.8;
+        ctx.fillStyle = 'rgba(253,224,71,0.95)';
+        ctx.beginPath(); ctx.ellipse(vx + flick * 0.4, vy - 21, 3.6, 6.5 + flick, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      // Cempasúchil y nube blanca por todos lados
+      for (let i = 0; i < 34; i++) {
+        const fx = px + 20 + ((i * 41) % (pw - 40));
+        const fy = py + 58 + ((i * 29) % 84);
+        ctx.fillStyle = i % 4 === 0 ? '#ffffff' : i % 3 ? '#f59e0b' : '#ea580c';
+        for (let pet = 0; pet < 6; pet++) {
+          const ang = pet / 6 * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(fx + Math.cos(ang) * 3.6, fy + Math.sin(ang) * 3.6, 2.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.arc(fx, fy, 2.3, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (zone.type === 'zone_pollinator') {
+      // Jardín polinizador: flores en TODA la zona, sin panal visible,
+      // muchas abejas que van y vienen, mariposas y pasto con detalle.
+      // Camitas de flores en cuadrícula con variación
+      for (let row = 0; row < 7; row++) {
+        for (let col = 0; col < 10; col++) {
+          const i = row * 10 + col;
+          const fx = px + 16 + col * 21 + Math.sin(i * 2.7) * 5;
+          const fy = py + 18 + row * 23 + Math.cos(i * 1.9) * 4;
+          ctx.fillStyle = 'rgba(34,197,94,0.5)';
+          ctx.beginPath(); ctx.ellipse(fx, fy + 6, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.7;
+          ctx.beginPath(); ctx.moveTo(fx, fy + 8); ctx.lineTo(fx, fy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(fx, fy + 5); ctx.quadraticCurveTo(fx - 6, fy + 2, fx - 8, fy - 2); ctx.stroke();
+          ctx.fillStyle = ['#f472b6', '#facc15', '#ffffff', '#c084fc', '#fb923c', '#f87171'][i % 6];
+          for (let pet = 0; pet < 6; pet++) {
+            const ang = pet / 6 * Math.PI * 2 + Math.sin(now + i) * 0.08;
+            ctx.beginPath();
+            ctx.arc(fx + Math.cos(ang) * 4.4, fy + Math.sin(ang) * 4.4, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(fx, fy, 2.7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#a16207';
+          ctx.beginPath(); ctx.arc(fx, fy, 1.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // Arbustos floridos en las orillas
+      for (const [bx, by] of [[18, 24], [pw - 18, 24], [18, ph - 22], [pw - 18, ph - 22], [pw / 2, 16]]) {
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.arc(px + bx, py + by, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.arc(px + bx - 6, py + by - 6, 10, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = ['#f472b6', '#ffffff', '#facc15'][i % 3];
+          ctx.beginPath();
+          ctx.arc(px + bx + Math.cos(i * 2.2) * 10, py + by + Math.sin(i * 2.2) * 8, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // Muchas abejas que van y vienen cruzando la zona
+      for (let i = 0; i < 16; i++) {
+        const speed = 26 + (i % 5) * 9;
+        const dir = i % 2 ? 1 : -1;
+        let bx = ((i * 83 + now * speed * dir) % (pw + 60));
+        if (bx < 0) bx += pw + 60;
+        bx += px - 30;
+        const by = py + 26 + ((i * 37) % (ph - 52)) + Math.sin(now * 4 + i * 2.3) * 13;
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(dir, 1);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 4.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(-2.4, -4.4, 2.6, 8.8);
+        ctx.fillRect(1.8, -4.4, 2.6, 8.8);
+        ctx.beginPath(); ctx.arc(6.5, -1, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        const flap = Math.sin(now * 30 + i * 3) * 3;
+        ctx.beginPath(); ctx.ellipse(-2, -6 - flap * 0.35, 5.5, 2.8, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(3, -6 - flap * 0.35, 5.5, 2.8, 0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      // Mariposas y libélulas
+      ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🦋', px + 52 + Math.sin(now * 1.6) * 34, py + 52 + Math.cos(now * 2.2) * 16);
+      ctx.fillText('🦋', px + pw - 70 + Math.cos(now * 1.3) * 30, py + ph - 46 + Math.sin(now * 2) * 12);
+      ctx.fillText('🦋', px + pw / 2 + Math.sin(now * 1.1 + 2) * 44, py + 96 + Math.cos(now * 1.8) * 18);
+      // Gotas de miel brillando entre flores (sin panal)
+      if (!state.honeyDrop && (state.honeyTimer || 0) > 0) {
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('🍯', px + pw - 26, py + 30 + Math.sin(now * 3) * 3);
+      }
+    } else if (zone.type === 'zone_pool') {
+      // Alberca sin tobogán, con mucho detalle: mosaicos, orilla, agua
+      // que se mueve, donas inflables, pelota de playa, sombrilla y toallas.
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(px, py, pw, ph);
+      // Piso de mosaicos alrededor
+      ctx.strokeStyle = 'rgba(217,119,6,0.35)'; ctx.lineWidth = 1.4;
+      for (let x = px; x <= px + pw; x += 22) {
+        ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x, py + ph); ctx.stroke();
+      }
+      for (let y = py; y <= py + ph; y += 22) {
+        ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + pw, y); ctx.stroke();
+      }
+      const poolGrad = ctx.createLinearGradient(px, py, px, py + ph);
+      poolGrad.addColorStop(0, '#7dd3fc');
+      poolGrad.addColorStop(0.5, '#38bdf8');
+      poolGrad.addColorStop(1, '#0284c7');
+      ctx.fillStyle = poolGrad;
+      ctx.beginPath(); ctx.roundRect(px + 24, py + 24, pw - 48, ph - 48, 24); ctx.fill();
+      ctx.strokeStyle = '#f0f9ff'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.roundRect(px + 24, py + 24, pw - 48, ph - 48, 24); ctx.stroke();
+      ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(px + 30, py + 30, pw - 60, ph - 60, 20); ctx.stroke();
+      // Líneas del fondo y olas
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(px + 44, py + 62 + i * 36);
+        ctx.lineTo(px + pw - 44, py + 62 + i * 36);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 7; i++) {
+        const wy = py + 44 + i * 18;
+        ctx.beginPath();
+        for (let x = 0; x <= pw - 76; x += 12) {
+          const yy = wy + Math.sin(now * 3.2 + x * 0.08 + i * 1.4) * 2.6;
+          if (x === 0) ctx.moveTo(px + 38 + x, yy); else ctx.lineTo(px + 38 + x, yy);
+        }
+        ctx.stroke();
+      }
+      // Escalera de la alberca
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(px + 38, py + 30); ctx.lineTo(px + 38, py + 66);
+      ctx.moveTo(px + 54, py + 30); ctx.lineTo(px + 54, py + 66);
+      ctx.moveTo(px + 38, py + 44); ctx.lineTo(px + 54, py + 44);
+      ctx.moveTo(px + 38, py + 58); ctx.lineTo(px + 54, py + 58);
+      ctx.stroke();
+      // Donas inflables en los lugares de dona
+      const donutSpots = [[3.4, 1.5, '#f472b6'], [3.9, 2.8, '#facc15'], [4.2, 1.0, '#4ade80']];
+      for (const [dx, dy, col] of donutSpots) {
+        const cx2 = px + dx * TILE_SIZE + Math.sin(now * 1.1 + dx * 3) * 6;
+        const cy2 = py + dy * TILE_SIZE + Math.cos(now * 1.4 + dx) * 4;
+        ctx.strokeStyle = col; ctx.lineWidth = 13;
+        ctx.beginPath(); ctx.arc(cx2, cy2 + 8, 17, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
+        for (let i = 0; i < 5; i++) {
+          const ang = i / 5 * Math.PI * 2 + now * 0.35;
+          ctx.beginPath();
+          ctx.arc(cx2 + Math.cos(ang) * 17, cy2 + 8 + Math.sin(ang) * 17, 3.4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(cx2, cy2 + 24, 24, 6, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      // Pelota de playa, sombrilla, toallas y salvavidas
+      ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🏖️', px + 24, py + 26);
+      ctx.fillText('⛱️', px + pw - 22, py + ph - 14);
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath(); ctx.roundRect(px + 12, py + ph - 34, 34, 18, 4); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px + 12, py + ph - 28, 34, 4);
+      ctx.fillRect(px + 12, py + ph - 20, 34, 4);
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(px + pw - 26, py + 30, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 8;
+      for (let i = 0; i < 4; i++) {
+        const ang = i / 4 * Math.PI * 2 + 0.4;
+        ctx.beginPath();
+        ctx.arc(px + pw - 26 + Math.cos(ang) * 12, py + 30 + Math.sin(ang) * 12, 3.6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const ballX = px + 76 + Math.sin(now * 1.7) * 18;
+      const ballY = py + 128 + Math.cos(now * 2.1) * 8;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(ballX, ballY, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(ballX, ballY, 11, -0.4, 0.9); ctx.lineTo(ballX, ballY); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(ballX, ballY, 11, 1.6, 2.8); ctx.lineTo(ballX, ballY); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(ballX, ballY, 11, 3.6, 4.8); ctx.lineTo(ballX, ballY); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
+    ctx.globalAlpha = 1;
 
-    // Borde bajo de piedras/postes en las esquinas: abierto por todos
+    // Borde bajo de piedritas: abierto por todos
     // los lados, sin puerta y sin pared que atraviese la zona.
     ctx.fillStyle = 'rgba(255,255,255,0.28)';
     for (let x = px + 12; x < px + pw - 6; x += 22) {
@@ -5786,15 +7262,10 @@
       ctx.beginPath(); ctx.ellipse(px + 5, y, 3, 6, 0, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.ellipse(px + pw - 5, y, 3, 6, 0, 0, Math.PI * 2); ctx.fill();
     }
-    for (const [cx, cy] of [[px + 7, py + 7], [px + pw - 7, py + 7], [px + 7, py + ph - 7], [px + pw - 7, py + ph - 7]]) {
-      ctx.fillStyle = '#78350f';
-      ctx.beginPath(); ctx.roundRect(cx - 5, cy - 12, 10, 24, 4); ctx.fill();
-      ctx.fillStyle = def.roof;
-      ctx.beginPath(); ctx.arc(cx, cy - 14, 7, 0, Math.PI * 2); ctx.fill();
-    }
   }
 
   function drawZoneRoofOverlay(zone) {
+    if (isSeasonalZoneType(zone.type)) return;
     const def = ZONE_DEFS[zone.type];
     const px = zone.gx * TILE_SIZE, py = zone.gy * TILE_SIZE;
     const pw = zone.w * TILE_SIZE, ph = zone.h * TILE_SIZE;
@@ -5823,7 +7294,9 @@
       ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(bx, py + 4); ctx.lineTo(bx, by - 18); ctx.stroke();
       if (active) {
-        const beamCols = ['rgba(244,114,182,0.32)', 'rgba(56,189,248,0.32)', 'rgba(250,204,21,0.32)', 'rgba(74,222,128,0.32)'];
+        const beamCols = (state.seasonIndex === 3 && isFestivalActive())
+          ? ['rgba(239,68,68,0.34)', 'rgba(34,197,94,0.34)', 'rgba(250,204,21,0.34)', 'rgba(255,255,255,0.34)']
+          : ['rgba(244,114,182,0.32)', 'rgba(56,189,248,0.32)', 'rgba(250,204,21,0.32)', 'rgba(74,222,128,0.32)'];
         beamCols.forEach((col, i) => {
           const ang = now * 1.6 + i * Math.PI / 2;
           ctx.fillStyle = col;
@@ -6918,9 +8391,46 @@
 
   // Libro, instrumento o juego en uso, dibujado junto a la criatura.
   function drawHeldActivityItem(c) {
+    if (c.playMode === 'sled' && c.onSled) {
+      ctx.save();
+      ctx.translate(c.x, c.y + 12);
+      ctx.rotate(0.32);
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-24, 8); ctx.lineTo(22, 8);
+      ctx.quadraticCurveTo(31, 8, 30, -2);
+      ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.roundRect(-21, -4, 42, 11, 4); ctx.fill();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-21, 2, 42, 3.4);
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-14, 7); ctx.lineTo(-14, 1);
+      ctx.moveTo(12, 7); ctx.lineTo(12, 1);
+      ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.arc(c.x - 22 - i * 7, c.y + 14 + Math.sin(performance.now() / 90 + i) * 3, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     if (c.state !== 'playing' || !c.zoneArrived) return;
     const now = performance.now() / 1000;
     const dir = c.facing >= 0 ? 1 : -1;
+    if (c.playMode === 'reading' && c.sitting) {
+      ctx.save();
+      ctx.translate(c.x, c.y + 13);
+      ctx.fillStyle = '#db2777';
+      ctx.beginPath(); ctx.ellipse(0, 0, 19, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f9a8d4';
+      ctx.beginPath(); ctx.ellipse(0, -2, 16, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.scale(dir, 1);
@@ -7030,6 +8540,22 @@
         }
       }
     } else if (c.playMode === 'dance') {
+      if (state.seasonIndex === 3 && isFestivalActive()) {
+        // Cascabeles navideños en vez de maracas.
+        for (const [mx, phase] of [[13, 0], [-11, Math.PI]]) {
+          const my = -14 + Math.sin(now * 8 + phase + c.bobPhase) * 4;
+          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(mx * 0.45, -4); ctx.lineTo(mx, my + 5); ctx.stroke();
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(mx, my + 1, 4.4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+          ctx.fillStyle = '#fff7ed';
+          ctx.beginPath(); ctx.arc(mx - 2, my - 2, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
       // Maracas en alto al bailar.
       for (const [mx, phase] of [[13, 0], [-11, Math.PI]]) {
         const my = -14 + Math.sin(now * 8 + phase + c.bobPhase) * 4;
@@ -7052,7 +8578,14 @@
     const bob = isMovingOrPlaying ? Math.abs(Math.sin(c.bobPhase)) * 1.4 : 0;
     const halfW = form.L ? form.L + 3 : 11;
 
+    const poolHeadOnly = c.playMode === 'pool' && c.zoneArrived && !c.onDonut;
     ctx.save();
+    if (poolHeadOnly) {
+      // En la alberca sin dona solo se ve su cabeza flotando.
+      ctx.beginPath();
+      ctx.rect(c.x - 34, c.y - 46, 68, 40);
+      ctx.clip();
+    }
     ctx.translate(c.x, c.y);
 
     if (c.id === selectedCreatureId) {
@@ -7080,7 +8613,22 @@
     });
 
     ctx.restore();
+    if (poolHeadOnly) {
+      const nowP = performance.now() / 1000;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y - 4, 20 + Math.sin(nowP * 3 + c.bobPhase) * 3, 6, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(186,230,253,0.8)';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y - 2, 28 + Math.cos(nowP * 2.4 + c.bobPhase) * 4, 8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     drawHeldActivityItem(c);
+    drawFestivalAccessory(c);
 
     const topOffset = (shapeTop + bob) * scale + 5;
     if (c.state === 'sleeping' || c.state === 'falling_asleep' || c.state === 'waking_up') {
@@ -7458,6 +9006,17 @@
         const c = state.creatures.find(x => x.id === draggingEntity.id);
         if (c) {
           const bed = state.structures.find(s => s.type === 'bed' && s.gx === gx && s.gy === gy);
+          const droppedZoneEarly = !bed ? getZoneAtCell(gx, gy) : null;
+          if (movedDist >= 10 && c.playMode &&
+              !(droppedZoneEarly && c.zoneId === droppedZoneEarly.id)) {
+            // La quitaron de su zona/juego: deja de hacer la actividad,
+            // sin regresar sola ni quedarse en el aire.
+            endCreaturePlay(c);
+            c.targetAction = null;
+            c.path = [];
+            c.playPath = [];
+            c.state = 'idle';
+          }
           if (bed) {
             c.x = (bed.gx + 0.5) * TILE_SIZE;
             c.y = (bed.gy + 0.5) * TILE_SIZE;
@@ -7567,6 +9126,13 @@
     closeDrawer();
     const { wx, wy, gx, gy } = screenToWorld(clientX, clientY);
     if (gx < 0 || gy < 0 || gx >= GRID_COLS || gy >= GRID_ROWS) return;
+
+    // Clic al regalo navideño para abrirlo.
+    if (state.christmasGift && state.seasonIndex === 3 && isFestivalActive() &&
+        Math.hypot(wx - state.christmasGift.x, wy - state.christmasGift.y) < 36) {
+      openChristmasGift(null);
+      return;
+    }
 
     for (const p of state.predators) {
       if (Math.hypot(wx - p.x, wy - p.y) < 28) {
@@ -7854,21 +9420,44 @@
       if (idx !== -1) {
         const rem = state.structures.splice(idx, 1)[0];
         if (isZoneType(rem.type)) {
-          const door = getZoneDoorTiles(rem);
-          for (const c of state.creatures) {
-            if (c.zoneId === rem.id || (c.x >= rem.gx * TILE_SIZE && c.x < (rem.gx + rem.w) * TILE_SIZE &&
-                c.y >= rem.gy * TILE_SIZE && c.y < (rem.gy + rem.h) * TILE_SIZE)) {
-              if (c.playMode) endCreaturePlay(c);
-              c.x = (door.out.gx + 0.5) * TILE_SIZE;
-              c.y = (door.out.gy + 0.5) * TILE_SIZE;
-              c.path = [];
+          // Solo quienes estaban en esa zona salen, cada una a un lugar
+          // distinto enfrente, sin encimarse ni seguir haciendo la
+          // actividad de una zona que ya no existe.
+          const members = state.creatures.filter(c => c.zoneId === rem.id);
+          members.forEach((c, i) => {
+            if (c.playMode) endCreaturePlay(c);
+            c.x = (rem.gx + 0.6 + i * 0.8) * TILE_SIZE;
+            c.y = (rem.gy + rem.h + 0.6) * TILE_SIZE;
+            c.path = [];
+            c.playPath = [];
+            c.targetAction = null;
+            c.state = 'idle';
+          });
+          if (rem.type === 'zone_pinata') state.candies = [];
+        }
+        // Cualquier estructura retirada limpia referencias de criaturas.
+        for (const c of state.creatures) {
+          if (c.assignedBedId === rem.id) {
+            c.assignedBedId = null;
+            if (c.state === 'sleeping' || c.state === 'falling_asleep' ||
+                c.state === 'waking_up' || c.state === 'sick_bed') {
               c.state = 'idle';
             }
           }
+          if (c.targetObjId === rem.id) {
+            c.targetObjId = null;
+            c.targetAction = null;
+            c.path = [];
+            if (c.state === 'moving') c.state = 'idle';
+          }
+          if (rem.type === 'christmas_tree') c.giftTarget = false;
         }
+        if (rem.type === 'christmas_tree') state.christmasGift = null;
         const refunds = { fence: 2, bed: 7, food: 10, water: 10, bath: 12, table: 10,
-          zone_dance: 50, zone_park: 50, zone_reading: 50, zone_music: 50 };
-        state.coins += refunds[rem.type] || 2;
+          zone_dance: 50, zone_park: 50, zone_reading: 50, zone_music: 50,
+          zone_sled: 0, zone_pinata: 0, zone_ofrenda: 0, zone_pollinator: 0,
+          zone_pool: 0, christmas_tree: 0 };
+        state.coins += refunds[rem.type] ?? 2;
         recomputeFenceSafeZones();
         syncUniqueButtonsVisibility();
         AudioFX.play('construir');
@@ -7918,7 +9507,13 @@
       build_zone_dance: ZONE_COST,
       build_zone_park: ZONE_COST,
       build_zone_reading: ZONE_COST,
-      build_zone_music: ZONE_COST
+      build_zone_music: ZONE_COST,
+      build_zone_sled: 0,
+      build_zone_pinata: 0,
+      build_christmas_tree: 0,
+      build_zone_ofrenda: 0,
+      build_zone_pollinator: 0,
+      build_zone_pool: 0
     };
     const cost = costs[activeTool];
     if (state.coins < cost) {
@@ -7940,14 +9535,29 @@
     }
     const zoneTypeByTool = {
       build_zone_dance: 'zone_dance', build_zone_park: 'zone_park',
-      build_zone_reading: 'zone_reading', build_zone_music: 'zone_music'
+      build_zone_reading: 'zone_reading', build_zone_music: 'zone_music',
+      build_zone_sled: 'zone_sled', build_zone_pinata: 'zone_pinata',
+      build_zone_ofrenda: 'zone_ofrenda', build_zone_pollinator: 'zone_pollinator',
+      build_zone_pool: 'zone_pool'
     };
+    const seasonalType = zoneTypeByTool[activeTool] ||
+      (activeTool === 'build_christmas_tree' ? 'christmas_tree' : null);
+    if (seasonalType && isSeasonalZoneType(seasonalType) || seasonalType === 'christmas_tree') {
+      if (!canPlaceSeasonal(seasonalType)) {
+        showToast('🎉 Esa zona solo se puede colocar con su festejo activado en su estación');
+        return;
+      }
+    }
     if (zoneTypeByTool[activeTool] && state.structures.some(s => s.type === zoneTypeByTool[activeTool])) {
       showToast(`⚠️ Solo puede existir 1 ${ZONE_DEFS[zoneTypeByTool[activeTool]].name}`);
       return;
     }
     if (activeTool === 'build_bath' && state.structures.filter(s => s.type === 'bath').length >= MAX_BATHS) {
       showToast(`⚠️ Solo pueden existir ${MAX_BATHS} baños`);
+      return;
+    }
+    if (activeTool === 'build_christmas_tree' && state.structures.some(s => s.type === 'christmas_tree')) {
+      showToast('⚠️ Solo puede existir 1 árbol navideño');
       return;
     }
     if (activeTool === 'build_table' && state.structures.some(s => s.type === 'table')) {
@@ -7966,12 +9576,13 @@
       build_water: 'water',
       build_bath: 'bath',
       build_table: 'table',
+      build_christmas_tree: 'christmas_tree',
       ...zoneTypeByTool
     };
     const structType = typeMap[activeTool];
 
-    const w = activeTool === 'build_bath' ? 2 : (isZoneType(structType) ? ZONE_W : 1);
-    const h = activeTool === 'build_bath' ? 2 : (isZoneType(structType) ? ZONE_H : 1);
+    const w = activeTool === 'build_bath' || structType === 'christmas_tree' ? 2 : (isZoneType(structType) ? ZONE_W : 1);
+    const h = structType === 'christmas_tree' ? 3 : activeTool === 'build_bath' ? 2 : (isZoneType(structType) ? ZONE_H : 1);
     if (gx + w > GRID_COLS || gy + h > GRID_ROWS) return;
 
     for (let ix = gx; ix < gx + w; ix++) {
@@ -8055,7 +9666,7 @@
       (structType === 'bed' && state.structures.filter(s => s.type === 'bed').length >= MAX_BEDS);
     const reachedBathLimit = structType === 'bath' &&
       state.structures.filter(s => s.type === 'bath').length >= MAX_BATHS;
-    if (reachedBathLimit || structType === 'table' || isZoneType(structType) || reachedContainerLimit) {
+    if (reachedBathLimit || structType === 'table' || structType === 'christmas_tree' || isZoneType(structType) || reachedContainerLimit) {
       activeTool = null;
       document.getElementById('tool-banner').classList.remove('visible');
     }
@@ -8064,7 +9675,9 @@
     autoSaveDevice(false);
     if (isZoneType(structType)) {
       const def = ZONE_DEFS[structType];
-      showToast(`${def.icon} ¡${def.name} construida con techo! Tócala para invitar a una criatura; mantén presionado para moverla`);
+      showToast(isSeasonalZoneType(structType)
+        ? `${def.icon} ¡${def.name} colocada sin costo! Tócala para invitar a una criatura; mantén presionado para moverla`
+        : `${def.icon} ¡${def.name} construida con techo! Tócala para invitar a una criatura; mantén presionado para moverla`);
     } else if (reachedContainerLimit) {
       showToast(structType === 'food'
         ? `🥣 ¡Ya tienes los ${MAX_FOOD_CONTAINERS} comederos!`
@@ -8616,6 +10229,12 @@
         build_zone_park: 'Toca el mapa para colocar la Zona de Parque 5x4 con techo (100 🪙)',
         build_zone_reading: 'Toca el mapa para colocar la Zona de Lectura 5x4 con techo (100 🪙)',
         build_zone_music: 'Toca el mapa para colocar la Zona de Instrumentos 5x4 con techo (100 🪙)',
+        build_zone_sled: 'Toca el mapa para colocar la Zona del Trineo 5x4 (sin costo)',
+        build_zone_pinata: 'Toca el mapa para colocar la Zona de Piñata 5x4 (sin costo)',
+        build_christmas_tree: 'Toca el mapa para colocar el Árbol Navideño 2x3 (sin costo)',
+        build_zone_ofrenda: 'Toca el mapa para colocar la Zona de Ofrenda 5x4 (sin costo)',
+        build_zone_pollinator: 'Toca el mapa para colocar el Jardín Polinizador 5x4 (sin costo)',
+        build_zone_pool: 'Toca el mapa para colocar la Zona de Alberca 5x4 (sin costo)',
         bulldoze: 'Toca estructura, zona o árbol a retirar'
       };
       document.getElementById('tool-banner-text').textContent = hints[tool];
@@ -8653,6 +10272,24 @@
     closeDrawer();
     AudioFX.play('toque');
     document.getElementById('reset-modal').classList.remove('hidden');
+  });
+
+  document.getElementById('btn-festival-toggle').addEventListener('click', () => {
+    const fest = getFestival();
+    document.getElementById('festival-confirm-title').textContent =
+      `${fest.icon} ${state.festivalOn ? 'Desactivar' : 'Activar'} ${fest.name}`;
+    document.getElementById('festival-confirm-text').textContent = state.festivalOn
+      ? `¿Estás seguro de que quieres desactivar el festejo de ${fest.name}? Los objetos y adornos se difuminarán poco a poco.`
+      : `¿Estás seguro de que quieres activar el festejo de ${fest.name}? Solo está disponible en esta estación y sus zonas no tienen costo.`;
+    document.getElementById('festival-confirm-modal').classList.remove('hidden');
+  });
+  document.getElementById('cancel-festival-btn').addEventListener('click', () => {
+    AudioFX.play('toque');
+    document.getElementById('festival-confirm-modal').classList.add('hidden');
+  });
+  document.getElementById('confirm-festival-btn').addEventListener('click', () => {
+    document.getElementById('festival-confirm-modal').classList.add('hidden');
+    setFestival(!state.festivalOn);
   });
 
   document.getElementById('cancel-reset-btn').addEventListener('click', () => {
@@ -8879,6 +10516,16 @@
     } else if (c.playMode === 'music') {
       const inst = c.instrument ? `${c.instrument.icon} ${c.instrument.name}` : '🎵 Instrumento';
       playLabel = c.zoneArrived ? `Tocando: ${inst}` : 'Yendo a la Zona de Instrumentos 🎸';
+    } else if (c.playMode === 'sled') {
+      playLabel = c.zoneArrived ? 'Deslizándose en trineo 🛷' : 'Yendo a la Zona del Trineo 🛷';
+    } else if (c.playMode === 'pinata') {
+      playLabel = c.zoneArrived ? 'En la piñata, una por una 🪅' : 'Yendo a la Zona de Piñata 🪅';
+    } else if (c.playMode === 'ofrenda') {
+      playLabel = c.zoneArrived ? 'En la ofrenda 🕯️🏵️' : 'Yendo a la Zona de Ofrenda 🕯️';
+    } else if (c.playMode === 'pollinator') {
+      playLabel = c.zoneArrived ? 'Entre flores y abejas 🐝🌸' : 'Yendo al Jardín Polinizador 🐝';
+    } else if (c.playMode === 'pool') {
+      playLabel = c.zoneArrived ? 'En la alberca 🏊💦' : 'Yendo a la Zona de Alberca 🏊';
     }
     const labels = {
       idle: 'Libre',
