@@ -694,7 +694,7 @@
   <div class="pill" id="hud-time">☀️ D1 08:00</div>
   <div class="pill" id="hud-season">🌸 Primavera</div>
   <div class="pill" id="hud-temp">🌡️ Ext:22° | Cab:22°</div>
-  <div class="pill">🎒 <span id="hud-bag">0/10</span> (🍎<span id="hud-food">0</span> 💧<span id="hud-water">0</span>)</div>
+  <div class="pill">🎒 <span id="hud-bag">0/20</span> (🍎<span id="hud-food">0</span> 💧<span id="hud-water">0</span>)</div>
   <div class="pill" id="hud-door-pill">🚪 Puertas Abiertas</div>
 </div>
 
@@ -716,7 +716,7 @@
   <div class="drawer-title">Construir y Objetos</div>
   <div class="grid-2">
     <button class="btn-tool" data-tool="build_fence">🪵 Cerca Madera<small>5 🪙 (Conecta)</small></button>
-    <button class="btn-tool" data-tool="build_bed">🛏️ Cama (Dormir/Curar)<small>15 🪙</small></button>
+    <button class="btn-tool" id="btn-tool-bed" data-tool="build_bed">🛏️ Cama (Dormir/Curar)<small>15 🪙 • <span id="bed-count-txt">0/30</span></small></button>
     <button class="btn-tool" id="btn-tool-food" data-tool="build_food">🥣 Comedero (10) <span id="food-count-txt">0/5</span><small>20 🪙 (Cabaña/Fuera)</small></button>
     <button class="btn-tool" id="btn-tool-water" data-tool="build_water">🪣 Bebedero (10) <span id="water-count-txt">0/5</span><small>20 🪙 (Cabaña/Fuera)</small></button>
     <button class="btn-tool" id="btn-tool-bath" data-tool="build_bath">🚽 Baño 2x2 (1 máx)<small>25 🪙</small></button>
@@ -819,11 +819,11 @@
     <div style="font-size:11.5px;font-weight:800;">1. Sube la imagen que quieres armar:</div>
     <input type="file" id="puzzle-file-input" accept="image/*" class="input-field">
 
-    <div style="font-size:11.5px;font-weight:800;">2. Elige el tamaño (Premios: 9p = 1🪙, 16p = 2🪙, 25p = 5🪙):</div>
+    <div style="font-size:11.5px;font-weight:800;">2. Elige el nivel (Premios: Nv.1 = 10🪙, Nv.2 = 20🪙, Nv.3 = 30🪙):</div>
     <div class="grid-3">
-      <button class="season-btn puzzle-size-btn selected" data-size="3">9 piezas (+1🪙)</button>
-      <button class="season-btn puzzle-size-btn" data-size="4">16 piezas (+2🪙)</button>
-      <button class="season-btn puzzle-size-btn" data-size="5">25 piezas (+5🪙)</button>
+      <button class="season-btn puzzle-size-btn selected" data-size="3">Nivel 1<br>9 piezas (+10🪙)</button>
+      <button class="season-btn puzzle-size-btn" data-size="4">Nivel 2<br>16 piezas (+20🪙)</button>
+      <button class="season-btn puzzle-size-btn" data-size="5">Nivel 3<br>25 piezas (+30🪙)</button>
     </div>
 
     <button class="primary-btn" id="puzzle-start-btn">▶ Comenzar Rompecabezas</button>
@@ -841,10 +841,11 @@
     <input type="file" id="memory-file-input" accept="image/*" multiple class="input-field">
     <div id="memory-files-status" style="font-size:10.5px;color:var(--text-muted);">Usando íconos por defecto si no subes imágenes.</div>
 
-    <div style="font-size:11.5px;font-weight:800;">2. Elige el tamaño (Premios: 5 pares = 1🪙, 10 pares = 5🪙):</div>
-    <div class="grid-2">
-      <button class="season-btn memory-size-btn selected" data-pairs="5">10 cartas / 5 pares (+1🪙)</button>
-      <button class="season-btn memory-size-btn" data-pairs="10">20 cartas / 10 pares (+5🪙)</button>
+    <div style="font-size:11.5px;font-weight:800;">2. Elige el nivel (Premios: Nv.1 = 5🪙, Nv.2 = 10🪙, Nv.3 = 20🪙):</div>
+    <div class="grid-3">
+      <button class="season-btn memory-size-btn selected" data-pairs="5">Nivel 1<br>10 cartas / 5 pares (+5🪙)</button>
+      <button class="season-btn memory-size-btn" data-pairs="10">Nivel 2<br>20 cartas / 10 pares (+10🪙)</button>
+      <button class="season-btn memory-size-btn" data-pairs="15">Nivel 3<br>30 cartas / 15 pares (+20🪙)</button>
     </div>
 
     <button class="primary-btn" id="memory-start-btn">▶ Comenzar Memorama</button>
@@ -1285,6 +1286,8 @@
   const CONTAINER_CAPACITY = 10; // capacidad de cada comedero y bebedero
   const MAX_FOOD_CONTAINERS = 5;
   const MAX_WATER_CONTAINERS = 5;
+  const MAX_BEDS = 30;
+  const BAG_CAPACITY = 20;
   const ZONE_COST = 100;
   const TREE_PLANT_COST = 5;
   const ZONE_W = 5;
@@ -1505,6 +1508,7 @@
     const hasBall = state.ball !== null;
     const foodCount = state.structures.filter(s => s.type === 'food').length;
     const waterCount = state.structures.filter(s => s.type === 'water').length;
+    const bedCount = state.structures.filter(s => s.type === 'bed').length;
 
     document.getElementById('btn-tool-bath').classList.toggle('hidden', hasBath);
     document.getElementById('btn-tool-table').classList.toggle('hidden', hasTable);
@@ -1514,6 +1518,9 @@
     document.getElementById('btn-tool-water').classList.toggle('hidden', waterCount >= MAX_WATER_CONTAINERS);
     document.getElementById('food-count-txt').textContent = `${foodCount}/${MAX_FOOD_CONTAINERS}`;
     document.getElementById('water-count-txt').textContent = `${waterCount}/${MAX_WATER_CONTAINERS}`;
+    // Al comprar las 30 camas (una por criatura), su botón ya no sale.
+    document.getElementById('btn-tool-bed').classList.toggle('hidden', bedCount >= MAX_BEDS);
+    document.getElementById('bed-count-txt').textContent = `${bedCount}/${MAX_BEDS}`;
     // Una sola zona de cada tipo: al comprarla, su botón ya no sale.
     for (const type of ZONE_TYPES) {
       const btn = document.getElementById('btn-tool-' + type.replace('_', '-'));
@@ -1667,9 +1674,45 @@
     return type === 'bed' || type === 'table' || type === 'food' || type === 'water';
   }
 
+  // Transición gradual de estación: en los últimos 10 minutos de la
+  // estación, colores y temperatura cambian poco a poco a la siguiente.
+  const SEASON_TRANSITION_SEC = 600;
+  function getSeasonTransition() {
+    const elapsed = state.seasonElapsed || 0;
+    const remaining = SEASON_DURATION_SEC - elapsed;
+    if (remaining > SEASON_TRANSITION_SEC) {
+      return { from: state.seasonIndex, to: state.seasonIndex, progress: 0 };
+    }
+    const raw = Math.max(0, Math.min(1, 1 - remaining / SEASON_TRANSITION_SEC));
+    const progress = raw * raw * (3 - 2 * raw);
+    return {
+      from: state.seasonIndex,
+      to: (state.seasonIndex + 1) % 4,
+      progress
+    };
+  }
+
+  function blendHexColors(a, b, t) {
+    const parse = hex => {
+      const n = parseInt(String(hex).replace('#', ''), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    };
+    const ca = parse(a), cb = parse(b);
+    const mix = ca.map((v, i) => Math.round(v + (cb[i] - v) * t));
+    return `rgb(${mix[0]},${mix[1]},${mix[2]})`;
+  }
+
+  function getSeasonColor(colors) {
+    const tr = getSeasonTransition();
+    if (tr.progress <= 0 || tr.from === tr.to) return colors[tr.from];
+    return blendHexColors(colors[tr.from], colors[tr.to], tr.progress);
+  }
+
   function getExteriorTemp() {
     const baseTemps = [22, 31, 16, 4];
-    let t = baseTemps[state.seasonIndex];
+    const tr = getSeasonTransition();
+    let t = baseTemps[tr.from] + (baseTemps[tr.to] - baseTemps[tr.from]) * tr.progress;
+    t = Math.round(t);
     if (isNightTime()) t -= 5;
     if (state.weather === 'rain') t -= 3;
     if (state.weather === 'storm') t -= 5;
@@ -2755,7 +2798,7 @@
   // ==========================================
   const ZONE_SPOTS = {
     dance: [[2.5,1.15],[3.75,1.7],[3.75,2.95],[2.5,3.35],[1.25,2.95],[1.25,1.7]],
-    park: [[1.05,1.35],[2.65,1.55],[4.05,1.55],[2.95,3.05],[4.05,3.05]],
+    park: [[1.07,0.86],[2.82,1.07],[4.27,1.07],[3.05,3.07],[4.09,3.07]],
     reading: [[1.15,2.55],[2.25,3.05],[3.25,2.55],[4.05,3.05]],
     music: [[1.0,1.65],[2.05,2.8],[3.15,2.8],[4.1,1.65]]
   };
@@ -2908,30 +2951,52 @@
         }
       }
     } else if (def.mode === 'park') {
-      c.parkPhase = ((c.parkPhase || 0) + dt) % 4.4;
+      c.parkPhase = ((c.parkPhase || 0) + dt) % 5.4;
+      const zx = zone.gx * TILE_SIZE, zy = zone.gy * TILE_SIZE;
       if (c.zoneSpotIndex === 0) {
-        // Resbaladilla: sube, se desliza y vuelve a subir.
+        // Resbaladilla en su coordenada exacta: sube por la escalera a
+        // la plataforma, se desliza por la rampa y regresa caminando.
         const phase = c.parkPhase;
         let tx, ty;
         if (phase < 1.5) {
           const t = phase / 1.5;
-          tx = (zone.gx + 0.85 + t * 1.05) * TILE_SIZE;
-          ty = (zone.gy + 1.15 + t * 1.35) * TILE_SIZE;
+          tx = zx + 41 + t * 6;
+          ty = zy + 100 - t * 62;
+          c.facing = 1;
+        } else if (phase < 2.7) {
+          const t = (phase - 1.5) / 1.2;
+          const mt = 1 - t;
+          tx = zx + mt * mt * 55 + 2 * mt * t * 88 + t * t * 112;
+          ty = zy + mt * mt * 40 + 2 * mt * t * 78 + t * t * 96;
+          c.facing = 1;
         } else {
-          const t = (phase - 1.5) / 2.9;
-          tx = (zone.gx + 1.9 - t * 1.05) * TILE_SIZE;
-          ty = (zone.gy + 2.5 - t * 1.35) * TILE_SIZE;
+          const t = (phase - 2.7) / 2.7;
+          if (t < 0.45) {
+            const u = t / 0.45;
+            tx = zx + 112 - u * 42;
+            ty = zy + 96 + u * 26;
+          } else {
+            const u = (t - 0.45) / 0.55;
+            tx = zx + 70 - u * 29;
+            ty = zy + 122 - u * 22;
+          }
+          c.facing = -1;
         }
-        moveCreatureToward(c, tx, ty, sp.speed * 1.15, dt);
+        c.x = tx;
+        c.y = ty;
       } else if (c.zoneSpotIndex === 1 || c.zoneSpotIndex === 2) {
-        // Sube y baja: los extremos se mueven en sentidos opuestos.
-        const dir = c.zoneSpotIndex === 1 ? 1 : -1;
-        const ty = spot.y + Math.sin(now * 2.6) * 9 * dir;
-        moveCreatureToward(c, spot.x, ty, sp.speed * 0.8, dt);
+        // Sube y baja: sentada justo en su asiento, en el mismo ángulo
+        // que se dibuja la tabla.
+        const tilt = Math.sin(now * 2.6) * 9;
+        c.x = spot.x;
+        c.y = spot.y + (c.zoneSpotIndex === 1 ? -tilt : tilt);
+        c.facing = c.zoneSpotIndex === 1 ? 1 : -1;
       } else {
-        // Columpios: se mecen de un lado a otro.
-        const tx = spot.x + Math.sin(now * 2.2 + c.zoneSpotIndex) * 13;
-        moveCreatureToward(c, tx, spot.y, sp.speed * 0.85, dt);
+        // Columpios: sentada justo en el asiento, meciéndose con él.
+        const sway = Math.sin(now * 2.2 + c.zoneSpotIndex) * 13;
+        c.x = spot.x + sway;
+        c.y = spot.y;
+        c.facing = Math.cos(now * 2.2 + c.zoneSpotIndex) >= 0 ? 1 : -1;
       }
       c.bobPhase += dt * 6;
     } else if (def.mode === 'reading') {
@@ -3080,7 +3145,23 @@
 
 
   // Hacer del baño toma un momento distinto cada vez, en el baño o donde sea.
+  function getBathCenter(bath) {
+    return {
+      x: (bath.gx + bath.w / 2) * TILE_SIZE,
+      y: (bath.gy + bath.h / 2) * TILE_SIZE
+    };
+  }
+
   function startPooping(c, inBath, bathId = null) {
+    if (inBath) {
+      const bath = state.structures.find(s => s.id === bathId && s.type === 'bath');
+      if (bath) {
+        // Justo en medio del baño 2x2 para hacer.
+        const center = getBathCenter(bath);
+        c.x = center.x;
+        c.y = center.y;
+      }
+    }
     c.state = 'pooping';
     c.actionTimer = 2.6 + Math.random() * 4.2;
     c.poopInBath = !!inBath;
@@ -3970,8 +4051,16 @@
         if (!decided && c.potty >= 78) {
           const bath = state.structures.find(s => s.type === 'bath');
           if (c.pottyLessons >= 2 && bath) {
-            const bx = bath.gx + Math.floor(Math.random() * 2);
-            const by = bath.gy + Math.floor(Math.random() * 2);
+            // Entra por la casilla del baño más cercana y termina
+            // justo en medio del baño para hacer.
+            const bathTiles = [];
+            for (let tx = bath.gx; tx < bath.gx + bath.w; tx++) {
+              for (let ty = bath.gy; ty < bath.gy + bath.h; ty++) bathTiles.push({ gx: tx, gy: ty });
+            }
+            bathTiles.sort((a, b) =>
+              Math.hypot(a.gx - gx, a.gy - gy) - Math.hypot(b.gx - gx, b.gy - gy));
+            const bx = bathTiles[0].gx;
+            const by = bathTiles[0].gy;
             allowBathEntry = true;
             decided = assignCreatureGoal(c, bx, by, 'potty_bath', bath.id);
             allowBathEntry = false;
@@ -4039,8 +4128,10 @@
         // nuevo que lo esquive en vez de atravesarlo o quedarse atorada.
         const firstNode = c.path[0];
         const curGx = Math.floor(c.x / TILE_SIZE), curGy = Math.floor(c.y / TILE_SIZE);
-        if (!canStepBetween(curGx, curGy, firstNode.gx, firstNode.gy) &&
-            !(firstNode.gx === curGx && firstNode.gy === curGy)) {
+        allowBathEntry = c.targetAction === 'potty_bath';
+        const firstStepBlocked = !canStepBetween(curGx, curGy, firstNode.gx, firstNode.gy) &&
+            !(firstNode.gx === curGx && firstNode.gy === curGy);
+        if (firstStepBlocked) {
           if (c.goalGx !== null && c.goalGx !== undefined) {
             const newPath = findPath(curGx, curGy, c.goalGx, c.goalGy, 2600);
             if (newPath.length > 0) {
@@ -4057,6 +4148,7 @@
             c.targetAction = null;
           }
         }
+        allowBathEntry = false;
       }
 
       if (c.state === 'moving' && c.path.length > 0) {
@@ -4094,7 +4186,9 @@
               c.lastNodeDist = Infinity;
               let retried = false;
               if (c.goalGx !== null && c.goalGx !== undefined) {
+                allowBathEntry = c.targetAction === 'potty_bath';
                 const newPath = findPath(Math.floor(c.x / TILE_SIZE), Math.floor(c.y / TILE_SIZE), c.goalGx, c.goalGy, 2600);
+                allowBathEntry = false;
                 if (newPath.length > 0) {
                   c.path = newPath;
                   retried = true;
@@ -4473,20 +4567,78 @@
       state.timeOfDay >= 0.25 && state.timeOfDay <= 0.75;
   }
 
-  // Sombras de nubes avanzando por el suelo y aves volando, solo de
-  // día con sol: sin lluvia, sin tormenta y sin noche.
-  function drawSkyLife() {
-    if (!isSunnyDaytime()) return;
-    const now = performance.now() / 1000;
+  // Aves y sombras de nubes con llegada y salida gradual: al llover o
+  // anochecer terminan de pasar difuminándose poco a poco y ya no salen
+  // más hasta que vuelve el sol de la mañana, cuando aparecen igual
+  // de poco a poco.
+  const skyState = {
+    alpha: 0,
+    lastTime: null,
+    clouds: null,
+    flocks: null
+  };
+
+  function ensureSkyObjects() {
+    if (skyState.clouds && skyState.flocks) return;
     const worldW = GRID_COLS * TILE_SIZE;
-    const worldH = GRID_ROWS * TILE_SIZE;
+    skyState.clouds = Array.from({ length: 6 }, (_, i) => ({
+      x: (i * 397) % (worldW + 300) - 150,
+      y: 120 + i * 245,
+      speed: 13 + i * 2.2,
+      phase: i * 1.7
+    }));
+    skyState.flocks = Array.from({ length: 3 }, (_, i) => ({
+      x: (i * 613) % (worldW + 300) - 150,
+      y: 150 + i * 430,
+      speed: 34 + i * 9,
+      phase: i * 2
+    }));
+  }
+
+  function updateSkyLife(dt) {
+    ensureSkyObjects();
+    const sunny = isSunnyDaytime();
+    const worldW = GRID_COLS * TILE_SIZE;
+    // Difuminado gradual: unos 7 segundos para aparecer o desaparecer.
+    const target = sunny ? 1 : 0;
+    const step = dt / 7;
+    skyState.alpha = target > skyState.alpha
+      ? Math.min(target, skyState.alpha + step)
+      : Math.max(target, skyState.alpha - step);
+
+    for (const cloud of skyState.clouds) {
+      cloud.x += cloud.speed * dt;
+      if (cloud.x > worldW + 280) {
+        // Solo vuelven a salir si hay sol de día; si no, esperan fuera
+        // del mapa hasta la mañana.
+        cloud.x = sunny ? -280 : worldW + 280;
+      }
+    }
+    for (const flock of skyState.flocks) {
+      flock.x += flock.speed * dt;
+      if (flock.x > worldW + 220) {
+        flock.x = sunny ? -220 : worldW + 220;
+      }
+    }
+    return skyState.alpha;
+  }
+
+  function drawSkyLife() {
+    const nowMs = performance.now();
+    const dt = skyState.lastTime === null
+      ? 0.016
+      : Math.min(0.1, Math.max(0, (nowMs - skyState.lastTime) / 1000));
+    skyState.lastTime = nowMs;
+    updateSkyLife(dt);
+    if (skyState.alpha <= 0.01) return;
+    const now = nowMs / 1000;
+    const alpha = skyState.alpha;
 
     // Sombras suaves de nubes que se mueven con el viento.
-    for (let i = 0; i < 6; i++) {
-      const speed = 13 + i * 2.2;
-      const cx = ((i * 397 + now * speed) % (worldW + 520)) - 260;
-      const cy = 120 + i * 245 + Math.sin(now * 0.12 + i * 1.7) * 36;
-      ctx.fillStyle = 'rgba(15,23,42,0.13)';
+    for (const cloud of skyState.clouds) {
+      const cx = cloud.x;
+      const cy = cloud.y + Math.sin(now * 0.12 + cloud.phase) * 36;
+      ctx.fillStyle = `rgba(15,23,42,${0.13 * alpha})`;
       for (const [ox, oy, rx, ry] of [[0,0,118,34],[72,10,88,27],[-76,12,82,25],[28,-18,76,24]]) {
         ctx.beginPath();
         ctx.ellipse(cx + ox, cy + oy, rx, ry, 0, 0, Math.PI * 2);
@@ -4495,11 +4647,10 @@
     }
 
     // Bandadas de aves cruzando el cielo con alas que se mueven.
-    for (let flock = 0; flock < 3; flock++) {
-      const speed = 34 + flock * 9;
-      const baseX = ((flock * 613 + now * speed) % (worldW + 420)) - 210;
-      const baseY = 150 + flock * 430 + Math.sin(now * 0.35 + flock * 2) * 34;
-      const birds = 5 + flock;
+    skyState.flocks.forEach((flock, flockIndex) => {
+      const baseX = flock.x;
+      const baseY = flock.y + Math.sin(now * 0.35 + flock.phase) * 34;
+      const birds = 5 + flockIndex;
       for (let i = 0; i < birds; i++) {
         const row = Math.floor(i / 2);
         const side = i % 2 ? 1 : -1;
@@ -4507,7 +4658,7 @@
         const by = baseY + side * row * 20 + Math.sin(now * 2.4 + i * 1.3) * 4;
         const flap = Math.sin(now * 10 + i * 1.7) * 7;
         const size = 10 - row * 0.7;
-        ctx.strokeStyle = 'rgba(30,41,59,0.82)';
+        ctx.strokeStyle = `rgba(30,41,59,${0.82 * alpha})`;
         ctx.lineWidth = 2.2;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -4515,7 +4666,7 @@
         ctx.quadraticCurveTo(bx - size * 0.35, by + 2, bx, by);
         ctx.quadraticCurveTo(bx + size * 0.35, by + 2, bx + size, by - flap);
         ctx.stroke();
-        ctx.fillStyle = 'rgba(30,41,59,0.9)';
+        ctx.fillStyle = `rgba(30,41,59,${0.9 * alpha})`;
         ctx.beginPath(); ctx.ellipse(bx, by + 1, 3.4, 2.2, 0, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath();
         ctx.moveTo(bx + 3, by);
@@ -4523,7 +4674,7 @@
         ctx.lineTo(bx + 3, by + 2.4);
         ctx.closePath(); ctx.fill();
       }
-    }
+    });
   }
 
   function drawWorld() {
@@ -4535,7 +4686,8 @@
 
     const groundColors = ['#4ade80', '#84cc16', '#d97706', '#e2e8f0'];
     const patchColors = ['#22c55e', '#65a30d', '#b45309', '#cbd5e1'];
-    ctx.fillStyle = groundColors[state.seasonIndex];
+    const seasonTr = getSeasonTransition();
+    ctx.fillStyle = getSeasonColor(groundColors);
     ctx.fillRect(0, 0, w, h);
 
     ctx.translate(w / 2, h / 2);
@@ -4547,7 +4699,7 @@
         const px = gx * TILE_SIZE;
         const py = gy * TILE_SIZE;
         if ((gx + gy) % 2 === 0) {
-          ctx.fillStyle = patchColors[state.seasonIndex];
+          ctx.fillStyle = getSeasonColor(patchColors);
           ctx.globalAlpha = 0.2;
           ctx.fillRect(px, py, TILE_SIZE, TILE_SIZE);
           ctx.globalAlpha = 1;
@@ -4558,17 +4710,25 @@
         }
         const hash = (gx * 17 + gy * 31) % 11;
         if (hash === 0) {
-          ctx.strokeStyle = state.seasonIndex === 3 ? '#94a3b8' : '#15803d';
+          ctx.strokeStyle = getSeasonColor(['#15803d', '#15803d', '#b45309', '#94a3b8']);
           ctx.lineWidth = 1.5;
           ctx.beginPath();
           ctx.moveTo(px + 12, py + 28); ctx.lineTo(px + 9, py + 21);
           ctx.moveTo(px + 15, py + 28); ctx.lineTo(px + 18, py + 20);
           ctx.stroke();
-        } else if (hash === 3 && state.seasonIndex !== 3) {
-          ctx.fillStyle = state.seasonIndex === 2 ? '#fb923c' : '#fef08a';
-          ctx.beginPath();
-          ctx.arc(px + 26, py + 16, 2.3, 0, Math.PI * 2);
-          ctx.fill();
+        } else if (hash === 3) {
+          // Las flores aparecen y desaparecen poco a poco con la estación.
+          const flowerAlpha = seasonTr.to === 3 && seasonTr.progress > 0
+            ? 1 - seasonTr.progress
+            : seasonTr.from === 3 ? seasonTr.progress : 1;
+          if (flowerAlpha > 0.02) {
+            ctx.globalAlpha = flowerAlpha;
+            ctx.fillStyle = getSeasonColor(['#fef08a', '#fef08a', '#fb923c', '#fef08a']);
+            ctx.beginPath();
+            ctx.arc(px + 26, py + 16, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
         }
       }
     }
@@ -5029,6 +5189,9 @@
       }
       ctx.globalAlpha = 1;
     } else if (zone.type === 'zone_park') {
+      const arrivedParkSpots = new Set(
+        getZoneMembers(zone.id, 'park').filter(m => m.zoneArrived).map(m => m.zoneSpotIndex)
+      );
       // Pasto con textura, caminito de arena y flores
       for (let i = 0; i < 46; i++) {
         const gx2 = px + ((i * 47) % pw), gy2 = py + ((i * 31) % ph);
@@ -5077,8 +5240,10 @@
       ctx.quadraticCurveTo(px + 92, py + 70, px + 68, py + 42);
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 2; ctx.stroke();
-      // Sube y baja con asientos, agarraderas y base
-      const tilt = Math.sin(now * 2.6) * 9;
+      // Sube y baja con asientos, agarraderas y base. Se queda quieto
+      // hasta que una criatura llegue y se suba.
+      const tilt = (arrivedParkSpots.has(1) || arrivedParkSpots.has(2))
+        ? Math.sin(now * 2.6) * 9 : 0;
       ctx.fillStyle = '#78350f';
       ctx.beginPath();
       ctx.moveTo(px + 148, py + 62); ctx.lineTo(px + 132, py + 96); ctx.lineTo(px + 164, py + 96);
@@ -5109,7 +5274,9 @@
         ctx.beginPath(); ctx.arc(px + fx, py + 108, 5, 0, Math.PI * 2); ctx.fill();
       }
       for (const [swingX, phase, col] of [[134, 3, '#f97316'], [180, 4, '#0ea5e9']]) {
-        const sway = Math.sin(now * 2.2 + phase) * 13;
+        // Cada columpio se queda quieto hasta que su criatura llegue.
+        const sway = arrivedParkSpots.has(phase)
+          ? Math.sin(now * 2.2 + phase) * 13 : 0;
         ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(px + swingX - 10, py + 112); ctx.lineTo(px + swingX - 10 + sway, py + 146);
@@ -5570,7 +5737,7 @@
     ctx.ellipse(px + 22, py + 35, 16, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = state.seasonIndex === 3 ? '#cbd5e1' : '#15803d';
+    ctx.fillStyle = getSeasonColor(['#15803d', '#15803d', '#65a30d', '#cbd5e1']);
     ctx.beginPath();
     ctx.arc(px + 14, py + 25, 10, 0, Math.PI * 2);
     ctx.arc(px + 30, py + 25, 10, 0, Math.PI * 2);
@@ -5617,7 +5784,7 @@
     ctx.fillRect(px + 21, py + 21, 2, 16);
 
     if (type === 'pine') {
-      const col = state.seasonIndex === 3 ? '#e2e8f0' : '#065f46';
+      const col = getSeasonColor(['#065f46', '#065f46', '#065f46', '#e2e8f0']);
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.moveTo(px + 5, py + 25); ctx.lineTo(px + 22, py + 4); ctx.lineTo(px + 39, py + 25);
@@ -5625,7 +5792,7 @@
       ctx.fill();
     } else {
       const leafCols = ['#15803d', '#16a34a', '#ea580c', '#f1f5f9'];
-      ctx.fillStyle = leafCols[state.seasonIndex];
+      ctx.fillStyle = getSeasonColor(leafCols);
       ctx.beginPath();
       ctx.arc(px + 13, py + 14, 12.5, 0, Math.PI * 2);
       ctx.arc(px + 31, py + 14, 12.5, 0, Math.PI * 2);
@@ -7287,11 +7454,11 @@
     }
 
     if (Math.abs(gx - state.well.gx) <= 1 && Math.abs(gy - state.well.gy) <= 1) {
-      if (state.bagFood + state.bagWater < 10) {
+      if (state.bagFood + state.bagWater < BAG_CAPACITY) {
         state.bagWater++;
         AudioFX.play('pozo');
         autoSaveDevice(false);
-        showToast(`💧 Agua recogida (${state.bagFood + state.bagWater}/10: 🍎${state.bagFood} 💧${state.bagWater})`);
+        showToast(`💧 Agua recogida (${state.bagFood + state.bagWater}/20: 🍎${state.bagFood} 💧${state.bagWater})`);
       } else if (state.bagFood > 0) {
         state.bagFood--;
         state.bagWater++;
@@ -7299,7 +7466,7 @@
         autoSaveDevice(false);
         showToast(`💧 Cambiaste 1 fruto por 1 agua (🍎${state.bagFood} 💧${state.bagWater})`);
       } else {
-        showToast('🎒 Ya llevas 10/10 de agua');
+        showToast('🎒 Ya llevas 20/20 de agua');
       }
       return;
     }
@@ -7311,12 +7478,12 @@
     }
     const tree = state.trees.find(t => t.gx === gx && t.gy === gy && t.type === 'berry' && t.fruit > 0);
     if (tree) {
-      if (state.bagFood + state.bagWater < 10) {
+      if (state.bagFood + state.bagWater < BAG_CAPACITY) {
         tree.fruit--;
         state.bagFood++;
         AudioFX.play('toque');
         autoSaveDevice(false);
-        showToast(`🍎 Fruto cosechado (${state.bagFood + state.bagWater}/10: 🍎${state.bagFood} 💧${state.bagWater})`);
+        showToast(`🍎 Fruto cosechado (${state.bagFood + state.bagWater}/20: 🍎${state.bagFood} 💧${state.bagWater})`);
       } else if (state.bagWater > 0) {
         tree.fruit--;
         state.bagWater--;
@@ -7325,19 +7492,19 @@
         autoSaveDevice(false);
         showToast(`🍎 Cambiaste 1 agua por 1 fruto (🍎${state.bagFood} 💧${state.bagWater})`);
       } else {
-        showToast('🎒 Ya llevas 10/10 de comida');
+        showToast('🎒 Ya llevas 20/20 de comida');
       }
       return;
     }
 
     const bush = state.bushes.find(b => b.gx === gx && b.gy === gy && b.berry);
     if (bush) {
-      if (state.bagFood + state.bagWater < 10) {
+      if (state.bagFood + state.bagWater < BAG_CAPACITY) {
         bush.berry = false;
         state.bagFood++;
         AudioFX.play('toque');
         autoSaveDevice(false);
-        showToast(`🍓 Baya recogida (${state.bagFood + state.bagWater}/10: 🍎${state.bagFood} 💧${state.bagWater})`);
+        showToast(`🍓 Baya recogida (${state.bagFood + state.bagWater}/20: 🍎${state.bagFood} 💧${state.bagWater})`);
       } else if (state.bagWater > 0) {
         bush.berry = false;
         state.bagWater--;
@@ -7346,7 +7513,7 @@
         autoSaveDevice(false);
         showToast(`🍓 Cambiaste 1 agua por 1 baya (🍎${state.bagFood} 💧${state.bagWater})`);
       } else {
-        showToast('🎒 Ya llevas 10/10 de comida');
+        showToast('🎒 Ya llevas 20/20 de comida');
       }
       return;
     }
@@ -7496,6 +7663,10 @@
       showToast(`⚠️ Ya tienes los ${MAX_WATER_CONTAINERS} bebederos`);
       return;
     }
+    if (activeTool === 'build_bed' && state.structures.filter(s => s.type === 'bed').length >= MAX_BEDS) {
+      showToast(`⚠️ Ya tienes las ${MAX_BEDS} camas, una por cada criatura`);
+      return;
+    }
     const zoneTypeByTool = {
       build_zone_dance: 'zone_dance', build_zone_park: 'zone_park',
       build_zone_reading: 'zone_reading', build_zone_music: 'zone_music'
@@ -7609,7 +7780,8 @@
     recomputeFenceSafeZones();
     const reachedContainerLimit =
       (structType === 'food' && state.structures.filter(s => s.type === 'food').length >= MAX_FOOD_CONTAINERS) ||
-      (structType === 'water' && state.structures.filter(s => s.type === 'water').length >= MAX_WATER_CONTAINERS);
+      (structType === 'water' && state.structures.filter(s => s.type === 'water').length >= MAX_WATER_CONTAINERS) ||
+      (structType === 'bed' && state.structures.filter(s => s.type === 'bed').length >= MAX_BEDS);
     if (structType === 'bath' || structType === 'table' || isZoneType(structType) || reachedContainerLimit) {
       activeTool = null;
       document.getElementById('tool-banner').classList.remove('visible');
@@ -7623,7 +7795,9 @@
     } else if (reachedContainerLimit) {
       showToast(structType === 'food'
         ? `🥣 ¡Ya tienes los ${MAX_FOOD_CONTAINERS} comederos!`
-        : `🪣 ¡Ya tienes los ${MAX_WATER_CONTAINERS} bebederos!`);
+        : structType === 'water'
+          ? `🪣 ¡Ya tienes los ${MAX_WATER_CONTAINERS} bebederos!`
+          : `🛏️ ¡Ya tienes las ${MAX_BEDS} camas, una por cada criatura!`);
     } else if (structType === 'fence' && safeZoneGrid.size > 0) {
       showToast(`🛡️ ¡Zona segura cercada activa! (${safeZoneGrid.size} celdas protegidas)`);
     } else if (structType === 'table') {
@@ -7905,7 +8079,7 @@
   function checkPuzzleWin() {
     if (puzzleTiles.every((val, idx) => val === idx)) {
       puzzleActive = false;
-      const rewards = { 3: 1, 4: 2, 5: 5 };
+      const rewards = { 3: 10, 4: 20, 5: 30 };
       const reward = rewards[puzzleGridSize] || 1;
       state.coins += reward;
       document.getElementById('bg-coins').textContent = state.coins;
@@ -7991,7 +8165,7 @@
 
     const board = document.getElementById('memory-board');
     board.style.display = 'grid';
-    board.style.gridTemplateColumns = memoryCards.length > 10 ? 'repeat(5, minmax(0, 1fr))' : 'repeat(5, minmax(0, 1fr))';
+    board.style.gridTemplateColumns = memoryCards.length > 20 ? 'repeat(6, minmax(0, 1fr))' : 'repeat(5, minmax(0, 1fr))';
     renderMemoryBoard();
     AudioFX.play('construir');
   });
@@ -8054,7 +8228,7 @@
             updateMemoryCounters();
             if (memoryCards.every(c => c.matched)) {
               memoryActive = false;
-              const reward = memoryPairsCount === 5 ? 1 : 5;
+              const reward = memoryPairsCount === 5 ? 5 : memoryPairsCount === 10 ? 10 : 20;
               state.coins += reward;
               document.getElementById('bg-coins').textContent = state.coins;
               autoSaveDevice(false);
@@ -8744,7 +8918,7 @@
     const seasonIcons = ['🌸 Primavera', '☀️ Verano', '🍂 Otoño', '❄️ Invierno'];
     document.getElementById('hud-season').textContent = seasonIcons[state.seasonIndex];
     document.getElementById('hud-temp').textContent = `🌡️ Ext:${getExteriorTemp()}° | Cab:${getCabinTemp()}°`;
-    document.getElementById('hud-bag').textContent = `${state.bagFood + state.bagWater}/10`;
+    document.getElementById('hud-bag').textContent = `${state.bagFood + state.bagWater}/${BAG_CAPACITY}`;
     document.getElementById('hud-food').textContent = state.bagFood;
     document.getElementById('hud-water').textContent = state.bagWater;
     document.getElementById('hud-door-pill').textContent = state.cabin.doorOpen ? '🚪 Puertas abiertas' : '🔒 Puertas cerradas (21°C)';
