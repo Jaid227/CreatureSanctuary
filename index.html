@@ -1274,7 +1274,7 @@
   const GRID_COLS = 40;
   const GRID_ROWS = 40;
   const TILE_SIZE = 44;
-  const SEASON_DURATION_SEC = 7200;
+  const SEASON_DURATION_SEC = 3600; // 1 hora real
   const DAY_DURATION_SEC = 300;
   const STORAGE_KEY = 'santuario_silvestre_v8';
   const IDB_NAME = 'SantuarioSilvestreDB';
@@ -3823,6 +3823,42 @@
                 c.facing *= -1;
               }
             } else {
+              // Esquiva: si quien la trae se acerca mucho, hace una finta
+              // lateral rápida hacia el lado más abierto y luego sigue
+              // huyendo. Así trata de esquivarla un poco, no solo correr
+              // en línea recta.
+              const dodgeFd = Math.hypot(c.x - tagger.x, c.y - tagger.y);
+              c.dodgeCooldown = Math.max(0, (c.dodgeCooldown || 0) - dt);
+              if (c.dodgeTimer > 0 && c.dodgeTarget) {
+                c.dodgeTimer -= dt;
+                moveCreatureToward(c, c.dodgeTarget.x, c.dodgeTarget.y, sp.speed * 1.5, dt);
+                c.bobPhase += dt * 10;
+              } else if (dodgeFd < TILE_SIZE * 3.2 && c.dodgeCooldown <= 0 && c.tagGraceTimer <= 0) {
+                const awayAngDodge = Math.atan2(c.y - tagger.y, c.x - tagger.x);
+                let bestDodge = null, bestDodgeScore = -Infinity;
+                for (const side of [1, -1]) {
+                  const ang = awayAngDodge + side * (Math.PI / 2) + (Math.random() - 0.5) * 0.35;
+                  const tx = c.x + Math.cos(ang) * TILE_SIZE * 1.7 + Math.cos(awayAngDodge) * TILE_SIZE * 0.7;
+                  const ty = c.y + Math.sin(ang) * TILE_SIZE * 1.7 + Math.sin(awayAngDodge) * TILE_SIZE * 0.7;
+                  const tgx = Math.floor(tx / TILE_SIZE), tgy = Math.floor(ty / TILE_SIZE);
+                  if (!isOpenPlayCell(tgx, tgy)) continue;
+                  const score = Math.hypot(tx - tagger.x, ty - tagger.y) + Math.random() * TILE_SIZE * 0.4;
+                  if (score > bestDodgeScore) {
+                    bestDodgeScore = score;
+                    bestDodge = { x: tx, y: ty };
+                  }
+                }
+                if (bestDodge) {
+                  c.dodgeTarget = bestDodge;
+                  c.dodgeTimer = 0.38;
+                  c.dodgeCooldown = 1.1 + Math.random() * 0.7;
+                  c.escapeWaypoint = null;
+                  c.escapeTimer = 0;
+                  moveCreatureToward(c, bestDodge.x, bestDodge.y, sp.speed * 1.5, dt);
+                  c.bobPhase += dt * 10;
+                }
+              }
+              if (!(c.dodgeTimer > 0)) {
               // Huir eligiendo un punto de escape en un claro abierto:
               // lejos de la que la trae, sin meterse atrás de cercas y
               // prefiriendo zonas nuevas para recorrer todo el mapa.
@@ -3869,6 +3905,7 @@
               if (c.escapeWaypoint) {
                 const runSpd = sp.speed * (fd < TILE_SIZE * 5 ? 1.24 : 0.92);
                 moveCreatureToward(c, c.escapeWaypoint.x, c.escapeWaypoint.y, runSpd, dt);
+              }
               }
             }
           }
@@ -7671,7 +7708,7 @@
       return;
     }
 
-    if (Math.abs(gx - state.well.gx) <= 1 && Math.abs(gy - state.well.gy) <= 1) {
+    if (gx === state.well.gx && gy === state.well.gy) {
       if (state.bagFood + state.bagWater < BAG_CAPACITY) {
         state.bagWater++;
         AudioFX.play('pozo');
